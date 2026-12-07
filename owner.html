@@ -500,16 +500,16 @@ function doGet(e) {
 }
 
 function doPost(e) {
-  var lock = LockService.getScriptLock();
-  lock.waitLock(10000);
-  try {
-    var payload = JSON.parse(e.postData.contents || '{}');
-    var ss = SpreadsheetApp.getActiveSpreadsheet();
-    purgeClutterTabs_(ss);
-    var tz = ss.getSpreadsheetTimeZone() || 'Asia/Kolkata';
-    var targetTab = payload.tab || Utilities.formatDate(new Date(), tz, 'dd-MM-yyyy');
+  var payload = JSON.parse(e.postData.contents || '{}');
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  purgeClutterTabs_(ss);
+  var tz = ss.getSpreadsheetTimeZone() || 'Asia/Kolkata';
+  var targetTab = payload.tab || Utilities.formatDate(new Date(), tz, 'dd-MM-yyyy');
 
-    if (payload.action === 'deleteTab') {
+  if (payload.action === 'deleteTab') {
+    var lockDel = LockService.getScriptLock();
+    lockDel.waitLock(5000);
+    try {
       var delSheet = ss.getSheetByName(targetTab);
       if (delSheet) {
         if (ss.getSheets().length > 1) {
@@ -520,20 +520,32 @@ function doPost(e) {
       }
       clearDirectSequenceState_(targetTab);
       return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
+    } finally {
+      lockDel.releaseLock();
     }
+  }
 
-    var pivotSheet = getTargetSheet_(ss, targetTab);
+  var pivotSheet = getTargetSheet_(ss, targetTab);
 
-    if (payload.action === 'reserveDirect') {
+  if (payload.action === 'reserveDirect') {
+    var lockRes = LockService.getScriptLock();
+    lockRes.waitLock(4000);
+    try {
       var parsedForRes = readPivotSheetEntries_(pivotSheet, targetTab);
-      var nextNum = allocateNextDirectNumber_(targetTab, parsedForRes.usedDirect, payload.deviceId || '', payload.minCandidate || 1);
+      var nextNum = allocateNextDirectNumber_(targetTab, parsedForRes.usedDirect);
       return ContentService.createTextOutput(JSON.stringify({
         ok: true,
         directNum: nextNum,
         label: 'Direct ' + nextNum
       })).setMimeType(ContentService.MimeType.JSON);
+    } finally {
+      lockRes.releaseLock();
     }
+  }
 
+  var lockWrite = LockService.getScriptLock();
+  lockWrite.waitLock(6000);
+  try {
     var parsedCurrent = readPivotSheetEntries_(pivotSheet, targetTab);
     var entryMap = {};
     parsedCurrent.entries.forEach(function(item) {
@@ -585,7 +597,7 @@ function doPost(e) {
     rebuildPivotSheetFromEntries_(pivotSheet, outEntries);
     return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
   } finally {
-    lock.releaseLock();
+    lockWrite.releaseLock();
   }
 }
 
@@ -710,7 +722,7 @@ function readReservedDirectNumbers_(dayTab) {
 
 function saveReservedDirectNumbers_(dayTab, usedMap) {
   var key = getDirectSeqKey_(dayTab);
-  var list = Object.keys(usedMap).map(function(k) { return parseInt(k, 10) || 0; }).filter(function(n) { return n > 0; });
+  var list = Object.keys(usedMap).map(function(k) { return parseInt(k, 10) || 0; }).filter(function(n) { return n > 0; }).sort(function(a, b) { return a - b; });
   var serialized = list.join(',');
   try { CacheService.getScriptCache().put(key, serialized, 21600); } catch (e) {}
   try { PropertiesService.getScriptProperties().setProperty(key, serialized); } catch (e) {}
@@ -727,7 +739,7 @@ function getUsedDirectNumbers_(dayTab, sheetUsedMap) {
   return combined;
 }
 
-function allocateNextDirectNumber_(dayTab, sheetUsedMap, devId, minCandidate) {
+function allocateNextDirectNumber_(dayTab, sheetUsedMap) {
   var used = getUsedDirectNumbers_(dayTab, sheetUsedMap);
   var candidate = 1;
   while (used[candidate]) {
