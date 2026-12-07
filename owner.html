@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VaarLog Owner — Floor Supervision &amp; Worker Link Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+
+  <!-- TOP OWNER HEADER -->
+  <header class="bg-slate-950 text-white shadow-md sticky top-0 z-30 border-b border-amber-500/30">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-amber-500 flex items-center justify-center font-extrabold text-slate-950 text-base shadow-sm shrink-0">
+          👑
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-extrabold tracking-tight leading-tight flex items-center gap-2">
+            <span>VaarLog Owner Portal</span>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">
+              Supervision
+            </span>
+          </h1>
+          <p class="text-[11px] text-slate-400 truncate">Live Floor Monitoring, Master Pivot Audit &amp; Worker Link Generator</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="flex items-center gap-1 bg-slate-900 border border-slate-700 rounded-xl px-2 py-1">
+          <span class="text-[10px] font-bold uppercase text-slate-400">Sheet Tab:</span>
+          <select id="sheetTabSelect" onchange="changeActiveSheetTab(this.value)" class="mono text-xs font-extrabold bg-transparent text-amber-300 focus:outline-none">
+          </select>
+        </div>
+        <button
+          type="button"
+          onclick="syncNowManual()"
+          class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold flex items-center gap-1.5 transition"
+        >
+          <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+          <span id="syncHeaderText">Refresh Live</span>
+        </button>
+        <button
+          type="button"
+          onclick="openSetupModal()"
+          class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow-sm transition"
+        >
+          ⚙ Sheet Setup
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN SUPERVISION WORKSPACE -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 space-y-4">
+
+    <!-- CONNECTION ALERT BANNER (SHOWN IF NOT CONNECTED YET) -->
+    <div id="setupBanner" class="hidden rounded-2xl bg-amber-50 border border-amber-300 p-4 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <div class="text-xs font-extrabold uppercase tracking-wider text-amber-900">Google Sheet Not Connected Yet</div>
+        <p class="text-xs text-amber-800 mt-0.5">Connect your Google Apps Script Web App URL once to watch live worker entries and generate permanent worker links.</p>
+      </div>
+      <button type="button" onclick="openSetupModal()" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold shadow-sm shrink-0">
+        Connect Google Sheet →
+      </button>
+    </div>
+
+    <!-- 1. KPI OVERVIEW CARDS -->
+    <section class="grid grid-cols-2 lg:grid-cols-5 gap-2.5 sm:gap-3">
+      <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-xs">
+        <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Grand Total Pieces</div>
+        <div id="kpiTotalPieces" class="mono text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">0</div>
+        <div id="kpiCategoryMini" class="mono text-[10px] text-slate-500 mt-1 truncate">1V:0 • 2V:0 • 3V:0 • 4V:0</div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-xs">
+        <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Main Packages</div>
+        <div id="kpiMainPkgs" class="mono text-2xl sm:text-3xl font-extrabold text-amber-600 mt-1">0</div>
+        <div class="text-[10px] text-slate-500 mt-1">Active bundles today</div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-xs">
+        <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Total Sub-Packets</div>
+        <div id="kpiSubPackets" class="mono text-2xl sm:text-3xl font-extrabold text-sky-600 mt-1">0</div>
+        <div id="kpiDirectSplit" class="text-[10px] text-slate-500 mt-1">0 Numbered • 0 Direct</div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-xs">
+        <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Active Workers</div>
+        <div id="kpiWorkers" class="mono text-2xl sm:text-3xl font-extrabold text-indigo-600 mt-1">0</div>
+        <div class="text-[10px] text-slate-500 mt-1">Reporting live today</div>
+      </div>
+
+      <div class="col-span-2 lg:col-span-1 bg-slate-900 text-white rounded-2xl border border-slate-800 p-3.5 shadow-xs flex flex-col justify-between">
+        <div>
+          <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-400">Owner Portal Link</div>
+          <p class="text-[11px] text-slate-300 mt-1">Bookmark this private page on your phone/PC.</p>
+        </div>
+        <button type="button" onclick="copyOwnerBookmarkLink()" class="mt-2.5 w-full py-1.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold transition">
+          🔒 Copy Owner URL
+        </button>
+      </div>
+    </section>
+
+    <!-- 2. WORKER LINK GENERATOR & LIVE WORKER SUPERVISION -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
+      <!-- Create & Forward Worker Links -->
+      <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-3">
+        <div>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-600">Worker Onboarding</span>
+          <h2 class="text-sm sm:text-base font-extrabold text-slate-900">Create &amp; Forward Worker Links</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Generates a worker-only link pointing to <code>index.html</code> with their name baked in.</p>
+        </div>
+
+        <form onsubmit="createWorkerLink(event)" class="flex gap-2">
+          <input
+            id="workerNameInput"
+            type="text"
+            required
+            maxlength="16"
+            placeholder="Worker Name (e.g. Ramesh)"
+            class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+          <button type="submit" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm shrink-0 transition">
+            📋 Copy Link
+          </button>
+        </form>
+
+        <div class="pt-1">
+          <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">Saved Worker Roster (1-Tap Copy)</div>
+          <div id="workerRosterList" class="flex flex-wrap gap-1.5">
+            <span class="text-xs text-slate-400">No workers added yet.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Worker Leaderboard & Productivity -->
+      <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-600">Live Floor Supervision</span>
+            <h2 class="text-sm sm:text-base font-extrabold text-slate-900">Worker Output Breakdown</h2>
+          </div>
+          <span id="lastSyncTimestamp" class="mono text-[11px] text-slate-400">Waiting for sync…</span>
+        </div>
+
+        <div id="workerLeaderboardBody" class="space-y-2">
+          <div class="py-6 text-center text-xs text-slate-400">No worker activity synced yet today.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. MAIN PACKAGE SUMMARY CARDS -->
+    <section class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-extrabold text-slate-900">Main Package Progress</h2>
+          <p class="text-xs text-slate-500">Tap any Main Package card to filter the master sheet below.</p>
+        </div>
+        <button type="button" onclick="resetFilters()" class="text-xs font-bold text-indigo-600 hover:underline">Show All</button>
+      </div>
+      <div id="mainPkgCardsGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
+        <div class="col-span-full py-4 text-center text-xs text-slate-400">No Main Packages logged yet.</div>
+      </div>
+    </section>
+
+    <!-- 4. MASTER SUPERVISION SHEET (FILTERABLE & EDITABLE) -->
+    <section class="bg-white rounded-2xl shadow-xs border border-slate-200 overflow-hidden">
+      <div class="p-3.5 sm:p-4 border-b border-slate-200 bg-slate-50/80 flex flex-wrap items-center justify-between gap-2.5">
+        <!-- View Tabs -->
+        <div class="flex items-center gap-1.5 bg-slate-200/80 p-1 rounded-xl">
+          <button
+            id="tabPivotBtn"
+            type="button"
+            onclick="switchTab('pivot')"
+            class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition bg-white text-slate-900 shadow-xs"
+          >
+            Master Package Summary (Pivot)
+          </button>
+          <button
+            id="tabRawBtn"
+            type="button"
+            onclick="switchTab('raw')"
+            class="px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900"
+          >
+            Audit Log (<span id="rawLogCountBadge">0</span>)
+          </button>
+        </div>
+
+        <!-- Filters & Exports -->
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button
+            id="deleteSelectedBtn"
+            type="button"
+            onclick="openDeleteConfirmModal('selected')"
+            class="hidden px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-xs transition"
+          >
+            🗑 Delete Selected (<span id="selectedCountSpan">0</span>)
+          </button>
+          <button
+            type="button"
+            onclick="openDeleteConfirmModal('day')"
+            class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-extrabold transition"
+            title="Delete all rows or tab for the selected date"
+          >
+            🗑 Clear Day Sheet
+          </button>
+          <select id="filterWorkerSelect" onchange="applyFilter('worker', this.value)" class="px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800">
+            <option value="ALL">All Workers</option>
+          </select>
+          <select id="filterMainSelect" onchange="applyFilter('mainPkg', this.value)" class="px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800">
+            <option value="ALL">All Main Packages</option>
+          </select>
+          <button type="button" onclick="copyMasterForSheets()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition">
+            📋 Copy Summary
+          </button>
+          <button type="button" onclick="downloadMasterCSV()" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-xs transition">
+            ⬇ Export CSV
+          </button>
+        </div>
+      </div>
+
+      <!-- PIVOT TABLE PANEL -->
+      <div id="pivotPanel" class="overflow-x-auto max-h-[520px]">
+        <div class="px-4 py-2 bg-amber-50/70 border-b border-amber-100 text-[11px] font-semibold text-amber-900 flex items-center justify-between gap-2">
+          <span>Supervisor Override: Check packets to delete or tap any count cell to edit directly in Google Sheets.</span>
+          <span id="filterSummaryText" class="mono font-bold text-amber-800 shrink-0">All Entries</span>
+        </div>
+        <table class="w-full text-left border-collapse">
+          <thead class="bg-slate-100 sticky top-0 z-10 border-b border-slate-200 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+            <tr>
+              <th class="py-2.5 px-3 w-8 text-center">
+                <input id="selectAllPacketsChk" type="checkbox" onchange="toggleSelectAllPackets(this.checked)" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+              </th>
+              <th class="py-2.5 px-3">Main #</th>
+              <th class="py-2.5 px-3">Packet #</th>
+              <th class="py-2.5 px-3">Worker &amp; Tags</th>
+              <th class="py-2.5 px-2 text-right">1V</th>
+              <th class="py-2.5 px-2 text-right">2V</th>
+              <th class="py-2.5 px-2 text-right">3V</th>
+              <th class="py-2.5 px-2 text-right">4V All</th>
+              <th class="py-2.5 px-2 text-right">4V Brd</th>
+              <th class="py-2.5 px-3 text-right">Total</th>
+            </tr>
+          </thead>
+          <tbody id="pivotTableBody" class="divide-y divide-slate-100 text-xs sm:text-sm">
+            <tr>
+              <td colspan="10" class="py-12 text-center text-slate-400 text-xs sm:text-sm">
+                No entries synced yet today.
+              </td>
+            </tr>
+          </tbody>
+          <tfoot id="pivotTableFoot" class="hidden bg-slate-950 text-white text-xs sm:text-sm font-extrabold"></tfoot>
+        </table>
+      </div>
+
+      <!-- RAW AUDIT LOG PANEL -->
+      <div id="rawPanel" class="hidden overflow-x-auto max-h-[520px]">
+        <table class="w-full text-left border-collapse">
+          <thead class="bg-slate-100 sticky top-0 z-10 border-b border-slate-200 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+            <tr>
+              <th class="py-2.5 px-3">Time</th>
+              <th class="py-2.5 px-3">Main #</th>
+              <th class="py-2.5 px-3">Packet #</th>
+              <th class="py-2.5 px-3">Worker</th>
+              <th class="py-2.5 px-3">Poly</th>
+              <th class="py-2.5 px-3">44"</th>
+              <th class="py-2.5 px-3">Category</th>
+              <th class="py-2.5 px-3 text-right">Pieces</th>
+            </tr>
+          </thead>
+          <tbody id="rawTableBody" class="divide-y divide-slate-100 text-xs sm:text-sm">
+            <tr>
+              <td colspan="8" class="py-12 text-center text-slate-400 text-xs sm:text-sm">
+                No audit rows yet.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL 1: SUPERVISOR CELL OVERRIDE -->
+  <div id="cellEditModal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200">
+      <h3 id="cellEditTitle" class="text-base font-extrabold text-slate-900">Supervisor Edit</h3>
+      <p id="cellEditSubtitle" class="mono text-xs text-slate-500 mt-1"></p>
+      <form onsubmit="saveSupervisorCellEdit(event)" class="mt-4 space-y-3">
+        <div>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Corrected Piece Count (0 clears)</label>
+          <input
+            id="cellEditInput"
+            type="number"
+            min="0"
+            required
+            class="mono w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xl font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500"
+          />
+        </div>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="closeModal('cellEditModal')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold shadow-xs">Save &amp; Push to Sheet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: GOOGLE SHEET CONNECTION & SCRIPT SETUP -->
+  <div id="setupModal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+          <textarea id="appsScriptBox" readonly rows="8" class="mono w-full p-2 rounded-lg bg-slate-900 text-emerald-300 text-[10px] leading-relaxed focus:outline-none">function getTargetSheet_(ss, tabName, createIfMissing) {
+  var tz = ss.getSpreadsheetTimeZone() || 'Asia/Kolkata';
+  var name = tabName || Utilities.formatDate(new Date(), tz, 'dd-MM-yyyy');
+  var sheet = ss.getSheetByName(name);
+  if (!sheet && createIfMissing) {
+    sheet = ss.insertSheet(name);
+    sheet.appendRow(['Key', 'Date', 'Time', 'Main_Pkg', 'Sub_Packet', 'Device_ID', 'Polyester', 'Width_44', 'Category', 'Pieces', 'Updated_At']);
+    sheet.setFrozenRows(1);
+    sheet.getRange('1:1').setFontWeight('bold').setBackground('#f1f5f9');
+  }
+  return sheet;
+}
+
+function doGet(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var reqTab = (e && e.parameter && e.parameter.tab) ? String(e.parameter.tab) : '';
+  var sheet = getTargetSheet_(ss, reqTab, !reqTab);
+  var tabs = ss.getSheets().map(function(s) { return s.getName(); });
+  var out = [];
+  if (sheet) {
+    var rows = sheet.getDataRange().getValues();
+    for (var i = 1; i < rows.length; i++) {
+      out.push({
+        key: rows[i][0], date: rows[i][1], time: rows[i][2],
+        mainPkg: String(rows[i][3]), subPkg: String(rows[i][4]),
+        deviceId: String(rows[i][5]), polyester: rows[i][6] === true || rows[i][6] === 'Yes',
+        inch44: rows[i][7] === true || rows[i][7] === 'Yes',
+        category: String(rows[i][8]), pieces: Number(rows[i][9]) || 0,
+        updatedAt: Number(rows[i][10]) || 0
+      });
+    }
+  }
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, tabs: tabs, entries: out })).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    var payload = JSON.parse(e.postData.contents);
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var tz = ss.getSpreadsheetTimeZone() || 'Asia/Kolkata';
+    var targetTab = payload.tab || Utilities.formatDate(new Date(), tz, 'dd-MM-yyyy');
+
+    if (payload.action === 'deleteTab') {
+      var delSheet = ss.getSheetByName(targetTab);
+      if (delSheet) {
+        if (ss.getSheets().length > 1) {
+          ss.deleteSheet(delSheet);
+        } else {
+          delSheet.clearContents();
+          delSheet.appendRow(['Key', 'Date', 'Time', 'Main_Pkg', 'Sub_Packet', 'Device_ID', 'Polyester', 'Width_44', 'Category', 'Pieces', 'Updated_At']);
+        }
+      }
+      return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    var sheet = getTargetSheet_(ss, targetTab, true);
+    var data = sheet.getDataRange().getValues();
+
+    if (payload.action === 'deletePrefixes' && Array.isArray(payload.prefixes)) {
+      for (var r = data.length - 1; r >= 1; r--) {
+        var rowKey = String(data[r][0]);
+        var match = payload.prefixes.some(function(pref) { return rowKey.indexOf(pref) === 0; });
+        if (match) sheet.deleteRow(r + 1);
+      }
+      return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    var rowMap = {};
+    for (var i = 1; i < data.length; i++) { rowMap[String(data[i][0])] = i + 1; }
+    (payload.entries || []).forEach(function(item) {
+      var vals = [item.key, targetTab, item.time, item.mainPkg, item.subPkg, item.deviceId, item.polyester ? 'Yes' : 'No', item.inch44 ? 'Yes' : 'No', item.category, item.pieces, item.updatedAt];
+      if (rowMap[item.key]) {
+        if (Number(item.pieces) === 0) {
+          sheet.deleteRow(rowMap[item.key]);
+        } else {
+          sheet.getRange(rowMap[item.key], 1, 1, 11).setValues([vals]);
+        }
+      } else if (Number(item.pieces) > 0) {
+        sheet.appendRow(vals);
+      }
+    });
+    return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
+  } finally {
+    lock.releaseLock();
+  }
+}</textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: DELETE SELECTED OR CLEAR DAY CONFIRMATION -->
+  <div id="deleteConfirmModal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 space-y-3">
+      <h3 id="deleteConfirmTitle" class="text-base font-extrabold text-slate-900">Delete From Google Sheet?</h3>
+      <p id="deleteConfirmDesc" class="text-xs text-slate-600">This will permanently remove the selected rows from your Google Sheet tab.</p>
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" onclick="closeModal('deleteConfirmModal')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Cancel</button>
+        <button type="button" onclick="executeConfirmedSheetDelete()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold">Confirm Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST & CLIPBOARD HELPER -->
+  <div id="toastBanner" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold shadow-xl border border-slate-700 max-w-[92vw] text-center"></div>
+  <textarea id="clipboardHelper" class="sr-only" aria-hidden="true"></textarea>
+
+  <script>
+    const SYNC_URL_KEY = 'vaarlog_sync_webhook_url_v1';
+    const WORKER_BASE_KEY = 'vaarlog_worker_base_url_v1';
+    const ROSTER_KEY = 'vaarlog_owner_roster_v1';
+
+    function getTodayDDMMYYYY() {
+      const d = new Date();
+      return `${String(d.getDate()).padStart(2, '0')}-${String(d.getMonth() + 1).padStart(2, '0')}-${d.getFullYear()}`;
+    }
+
+    function detectDefaultWorkerBaseUrl() {
+      const saved = localStorage.getItem(WORKER_BASE_KEY);
+      if (saved) return saved;
+      const u = new URL(window.location.href);
+      u.search = '';
+      u.hash = '';
+      if (u.pathname.endsWith('owner.html')) {
+        u.pathname = u.pathname.replace(/owner\.html$/, 'index.html');
+      } else if (u.pathname.endsWith('/')) {
+        u.pathname = u.pathname + 'index.html';
+      } else {
+        u.pathname = u.pathname.replace(/\/[^/]*$/, '/index.html');
+      }
+      return u.toString();
+    }
+
+    function getInitialSyncUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const fromUrl = (params.get('sync') || '').trim();
+      if (fromUrl) {
+        localStorage.setItem(SYNC_URL_KEY, fromUrl);
+        return fromUrl;
+      }
+      return localStorage.getItem(SYNC_URL_KEY) || '';
+    }
+
+    const ownerState = {
+      syncUrl: getInitialSyncUrl(),
+      workerBaseUrl: detectDefaultWorkerBaseUrl(),
+      activeSheetTab: getTodayDDMMYYYY(),
+      availableTabs: [getTodayDDMMYYYY()],
+      entries: [],
+      roster: JSON.parse(localStorage.getItem(ROSTER_KEY) || '[]'),
+      filterWorker: 'ALL',
+      filterMainPkg: 'ALL',
+      selectedPacketPrefixes: new Set(),
+      pendingDeleteMode: 'selected',
+      activeTab: 'pivot',
+      pollTimer: null,
+      isFetching: false,
+      editingCell: null
+    };
+
+    // =========================================================================
+    // WORKER LINK GENERATOR
+    // =========================================================================
+    function createWorkerLink(e) {
+      e.preventDefault();
+      const inp = document.getElementById('workerNameInput');
+      const cleanName = (inp.value || '').trim().replace(/[^a-zA-Z0-9 _-]/g, '').slice(0, 16);
+      if (!cleanName) return;
+      if (!ownerState.syncUrl) {
+        showToast('Connect your Google Sheet URL in Sheet Setup first', 'error');
+        openSetupModal();
+        return;
+      }
+      if (!ownerState.roster.includes(cleanName)) {
+        ownerState.roster.push(cleanName);
+        localStorage.setItem(ROSTER_KEY, JSON.stringify(ownerState.roster));
+      }
+      inp.value = '';
+      copyWorkerLinkFor(cleanName);
+      renderRoster();
+    }
+
+    function copyWorkerLinkFor(workerName) {
+      if (!ownerState.syncUrl) {
+        showToast('Connect your Google Sheet URL first', 'error');
+        openSetupModal();
+        return;
+      }
+      const url = new URL(ownerState.workerBaseUrl);
+      url.searchParams.set('sync', ownerState.syncUrl);
+      url.searchParams.set('dev', workerName);
+      copyToClipboard(url.toString(), `📋 Copied worker link for "${workerName}" — forward on WhatsApp!`);
+    }
+
+    function copyOwnerBookmarkLink() {
+      const url = new URL(window.location.href);
+      if (ownerState.syncUrl) url.searchParams.set('sync', ownerState.syncUrl);
+      copyToClipboard(url.toString(), '🔒 Copied Owner Portal URL — bookmark this on your device!');
+    }
+
+    function renderRoster() {
+      const box = document.getElementById('workerRosterList');
+      const liveWorkers = ownerState.entries.map(r => r.deviceId).filter(Boolean);
+      const allWorkers = Array.from(new Set([...ownerState.roster, ...liveWorkers])).filter(w => w && w !== 'Owner');
+      if (allWorkers.length === 0) {
+        box.innerHTML = '<span class="text-xs text-slate-400">No workers added yet.</span>';
+        return;
+      }
+      box.innerHTML = allWorkers.map(w => `
+        <button type="button" onclick="copyWorkerLinkFor('${escapeAttr(w)}')" class="px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-bold flex items-center gap-1.5 transition">
+          <span>🔗 ${w}</span>
+        </button>
+      `).join('');
+    }
+
+    // =========================================================================
+    // LIVE SYNC WITH GOOGLE SHEET
+    // =========================================================================
+    function renderSheetTabSelector() {
+      const sel = document.getElementById('sheetTabSelect');
+      if (!sel) return;
+      const today = getTodayDDMMYYYY();
+      const tabs = Array.from(new Set([today, ...ownerState.availableTabs, ownerState.activeSheetTab]));
+      sel.innerHTML = tabs.map(t => `<option value="${escapeAttr(t)}" ${t === ownerState.activeSheetTab ? 'selected' : ''}>${t}${t === today ? ' (Today)' : ''}</option>`).join('');
+    }
+
+    function changeActiveSheetTab(tabName) {
+      ownerState.activeSheetTab = tabName;
+      ownerState.selectedPacketPrefixes.clear();
+      updateSelectionBar();
+      pullFromSheet();
+    }
+
+    async function pullFromSheet() {
+      if (!ownerState.syncUrl || ownerState.isFetching) return;
+      ownerState.isFetching = true;
+      try {
+        const res = await fetch(`${ownerState.syncUrl}?tab=${encodeURIComponent(ownerState.activeSheetTab)}&t=${Date.now()}`);
+        const data = await res.json();
+        if (data && data.ok && Array.isArray(data.entries)) {
+          ownerState.entries = data.entries;
+          if (Array.isArray(data.tabs) && data.tabs.length > 0) {
+            ownerState.availableTabs = data.tabs;
+            renderSheetTabSelector();
+          }
+          const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+          document.getElementById('syncStatusDot').className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+          document.getElementById('syncHeaderText').textContent = `Live • ${nowStr}`;
+          document.getElementById('lastSyncTimestamp').textContent = `Tab ${ownerState.activeSheetTab} • ${nowStr}`;
+          renderDashboard();
+        }
+      } catch (err) {
+        document.getElementById('syncStatusDot').className = 'w-2 h-2 rounded-full bg-amber-400';
+      } finally {
+        ownerState.isFetching = false;
+      }
+    }
+
+    async function syncNowManual() {
+      if (!ownerState.syncUrl) {
+        openSetupModal();
+        return;
+      }
+      await pullFromSheet();
+      showToast('Refreshed live sheet data!', 'success');
+    }
+
+    function startPolling() {
+      if (ownerState.pollTimer) clearInterval(ownerState.pollTimer);
+      if (!ownerState.syncUrl) {
+        document.getElementById('setupBanner').classList.remove('hidden');
+        return;
+      }
+      document.getElementById('setupBanner').classList.add('hidden');
+      pullFromSheet();
+      ownerState.pollTimer = setInterval(() => {
+        if (!document.hidden) pullFromSheet();
+      }, 4500);
+    }
+
+    // =========================================================================
+    // SUPERVISION ANALYTICS & TABLES
+    // =========================================================================
+    function getFilteredEntries() {
+      return ownerState.entries.filter(r => {
+        if (ownerState.filterWorker !== 'ALL' && String(r.deviceId || '') !== ownerState.filterWorker) return false;
+        if (ownerState.filterMainPkg !== 'ALL' && String(r.mainPkg || '') !== ownerState.filterMainPkg) return false;
+        return true;
+      });
+    }
+
+    function getGroupedPackets(entriesList) {
+      const map = new Map();
+      entriesList.forEach(r => {
+        const pcs = Number(r.pieces) || 0;
+        const key = `${r.mainPkg}||${r.subPkg}||${r.polyester ? 1 : 0}||${r.inch44 ? 1 : 0}`;
+        if (!map.has(key)) {
+          map.set(key, {
+            mainPkg: String(r.mainPkg),
+            subPkg: String(r.subPkg),
+            polyester: Boolean(r.polyester),
+            inch44: Boolean(r.inch44),
+            workers: new Set(),
+            c1: 0, c2: 0, c3: 0, c4All: 0, c4Brd: 0, total: 0
+          });
+        }
+        const g = map.get(key);
+        if (r.deviceId) g.workers.add(String(r.deviceId));
+        if (r.category === '1 Vaar') g.c1 += pcs;
+        else if (r.category === '2 Vaar') g.c2 += pcs;
+        else if (r.category === '3 Vaar') g.c3 += pcs;
+        else if (r.category === '4 Vaar Allover') g.c4All += pcs;
+        else if (r.category === '4 Vaar Border') g.c4Brd += pcs;
+        g.total += pcs;
+      });
+      return Array.from(map.values()).filter(g => g.total > 0);
+    }
+
+    function renderDashboard() {
+      renderRoster();
+
+      // Global KPIs across all today's entries
+      let grandTotal = 0;
+      let cat1 = 0, cat2 = 0, cat3 = 0, cat4 = 0;
+      const mainMap = new Map();
+      const workerMap = new Map();
+      const allPacketsSet = new Set();
+      let directPacketsCount = 0;
+      let numberedPacketsCount = 0;
+
+      ownerState.entries.forEach(r => {
+        const pcs = Number(r.pieces) || 0;
+        if (pcs <= 0) return;
+        grandTotal += pcs;
+        if (r.category === '1 Vaar') cat1 += pcs;
+        else if (r.category === '2 Vaar') cat2 += pcs;
+        else if (r.category === '3 Vaar') cat3 += pcs;
+        else cat4 += pcs;
+
+        const mKey = String(r.mainPkg);
+        if (!mainMap.has(mKey)) mainMap.set(mKey, { pieces: 0, packets: new Set() });
+        mainMap.get(mKey).pieces += pcs;
+        mainMap.get(mKey).packets.add(String(r.subPkg));
+
+        const wKey = String(r.deviceId || 'Unknown');
+        if (!workerMap.has(wKey)) workerMap.set(wKey, { pieces: 0, packets: new Set() });
+        workerMap.get(wKey).pieces += pcs;
+        workerMap.get(wKey).packets.add(`${r.mainPkg}||${r.subPkg}`);
+
+        const pktId = `${r.mainPkg}||${r.subPkg}||${r.polyester ? 1 : 0}||${r.inch44 ? 1 : 0}`;
+        if (!allPacketsSet.has(pktId)) {
+          allPacketsSet.add(pktId);
+          if (String(r.subPkg).startsWith('Direct')) directPacketsCount++;
+          else numberedPacketsCount++;
+        }
+      });
+
+      document.getElementById('kpiTotalPieces').textContent = grandTotal;
+      document.getElementById('kpiCategoryMini').textContent = `1V:${cat1} • 2V:${cat2} • 3V:${cat3} • 4V:${cat4}`;
+      document.getElementById('kpiMainPkgs').textContent = mainMap.size;
+      document.getElementById('kpiSubPackets').textContent = allPacketsSet.size;
+      document.getElementById('kpiDirectSplit').textContent = `${numberedPacketsCount} Numbered • ${directPacketsCount} Direct`;
+      document.getElementById('kpiWorkers').textContent = workerMap.size;
+
+      // Worker Leaderboard
+      const lbEl = document.getElementById('workerLeaderboardBody');
+      if (workerMap.size === 0) {
+        lbEl.innerHTML = '<div class="py-6 text-center text-xs text-slate-400">No worker activity synced yet today.</div>';
+      } else {
+        const sorted = Array.from(workerMap.entries()).sort((a, b) => b[1].pieces - a[1].pieces);
+        lbEl.innerHTML = sorted.map(([wName, info]) => {
+          const share = grandTotal > 0 ? Math.round((info.pieces / grandTotal) * 100) : 0;
+          const active = ownerState.filterWorker === wName;
+          return `
+            <div onclick="applyFilter('worker', '${active ? 'ALL' : escapeAttr(wName)}')" class="cursor-pointer p-2.5 rounded-xl border transition ${active ? 'bg-indigo-50 border-indigo-400' : 'bg-slate-50 border-slate-200 hover:bg-slate-100'}">
+              <div class="flex items-center justify-between text-xs mb-1">
+                <span class="font-extrabold text-slate-900">👤 ${wName} <span class="font-normal text-slate-500">(${info.packets.size} packets)</span></span>
+                <span class="mono font-extrabold text-indigo-700">${info.pieces} pcs (${share}%)</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-slate-200 overflow-hidden">
+                <div class="h-full bg-indigo-600 rounded-full" style="width: ${share}%"></div>
+              </div>
+            </div>`;
+        }).join('');
+      }
+
+      // Main Package Cards
+      const mainGrid = document.getElementById('mainPkgCardsGrid');
+      if (mainMap.size === 0) {
+        mainGrid.innerHTML = '<div class="col-span-full py-4 text-center text-xs text-slate-400">No Main Packages logged yet.</div>';
+      } else {
+        mainGrid.innerHTML = Array.from(mainMap.entries()).map(([mNo, info]) => {
+          const active = ownerState.filterMainPkg === mNo;
+          return `
+            <button type="button" onclick="applyFilter('mainPkg', '${active ? 'ALL' : escapeAttr(mNo)}')" class="text-left p-3 rounded-xl border transition ${active ? 'bg-amber-50 border-amber-500 ring-1 ring-amber-400' : 'bg-slate-50 border-slate-200 hover:bg-slate-100'}">
+              <div class="text-[10px] font-bold uppercase text-slate-400">Main #</div>
+              <div class="mono text-base font-extrabold text-amber-700">${mNo}</div>
+              <div class="mono text-xs font-bold text-slate-800 mt-1">${info.pieces} pcs <span class="text-[10px] font-normal text-slate-500">(${info.packets.size} pkts)</span></div>
+            </button>`;
+        }).join('');
+      }
+
+      // Populate Filter Dropdowns
+      const wSel = document.getElementById('filterWorkerSelect');
+      wSel.innerHTML = ['<option value="ALL">All Workers</option>', ...Array.from(workerMap.keys()).map(w => `<option value="${escapeAttr(w)}" ${ownerState.filterWorker === w ? 'selected' : ''}>👤 ${w}</option>`)].join('');
+
+      const mSel = document.getElementById('filterMainSelect');
+      mSel.innerHTML = ['<option value="ALL">All Main Packages</option>', ...Array.from(mainMap.keys()).map(m => `<option value="${escapeAttr(m)}" ${ownerState.filterMainPkg === m ? 'selected' : ''}>Main #${m}</option>`)].join('');
+
+      const activeNotes = [];
+      if (ownerState.filterWorker !== 'ALL') activeNotes.push(`Worker: ${ownerState.filterWorker}`);
+      if (ownerState.filterMainPkg !== 'ALL') activeNotes.push(`Main #${ownerState.filterMainPkg}`);
+      document.getElementById('filterSummaryText').textContent = activeNotes.length ? activeNotes.join(' • ') : 'All Entries';
+
+      renderTables();
+    }
+
+    function renderTables() {
+      const filtered = getFilteredEntries().filter(r => (Number(r.pieces) || 0) > 0);
+      document.getElementById('rawLogCountBadge').textContent = filtered.length;
+
+      const grouped = getGroupedPackets(filtered);
+      const tbody = document.getElementById('pivotTableBody');
+      const tfoot = document.getElementById('pivotTableFoot');
+
+      if (grouped.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="10" class="py-12 text-center text-slate-400 text-xs sm:text-sm">No matching entries found.</td></tr>';
+        tfoot.classList.add('hidden');
+      } else {
+        const totals = { c1: 0, c2: 0, c3: 0, c4All: 0, c4Brd: 0, total: 0 };
+        tbody.innerHTML = grouped.map(g => {
+          totals.c1 += g.c1; totals.c2 += g.c2; totals.c3 += g.c3;
+          totals.c4All += g.c4All; totals.c4Brd += g.c4Brd; totals.total += g.total;
+
+          const workerStr = Array.from(g.workers).join(', ');
+          const badges = [
+            workerStr ? `<span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 mono text-[10px] font-extrabold">👤 ${workerStr}</span>` : '',
+            g.polyester ? '<span class="px-1.5 py-0.5 rounded bg-purple-100 text-purple-800 text-[10px] font-bold">Poly</span>' : '',
+            g.inch44 ? '<span class="px-1.5 py-0.5 rounded bg-teal-100 text-teal-800 text-[10px] font-bold">44"</span>' : ''
+          ].filter(Boolean).join(' ');
+
+          const sMain = escapeAttr(g.mainPkg);
+          const sSub = escapeAttr(g.subPkg);
+          const pF = g.polyester ? 1 : 0;
+          const iF = g.inch44 ? 1 : 0;
+          const pktPrefix = `${g.mainPkg}||${g.subPkg}||${pF}||${iF}||`;
+          const isChecked = ownerState.selectedPacketPrefixes.has(pktPrefix);
+
+          return `
+            <tr class="${isChecked ? 'bg-rose-50/60' : 'hover:bg-slate-50'} transition-colors">
+              <td class="py-2.5 px-3 text-center">
+                <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="togglePacketSelection('${escapeAttr(pktPrefix)}', this.checked)" class="rounded border-slate-300 text-rose-600 focus:ring-rose-500" />
+              </td>
+              <td class="py-2.5 px-3 mono font-bold text-amber-700">${g.mainPkg}</td>
+              <td class="py-2.5 px-3 mono font-bold ${g.subPkg.startsWith('Direct') ? 'text-slate-600' : 'text-sky-700'}">${g.subPkg}</td>
+              <td class="py-2.5 px-3">${badges}</td>
+              <td onclick="openSupervisorCellModal('${sMain}','${sSub}',${pF},${iF},'1 Vaar',${g.c1},'${escapeAttr(workerStr)}')" class="py-2.5 px-2 text-right mono font-bold cursor-pointer hover:bg-amber-50">${g.c1 || '—'}</td>
+              <td onclick="openSupervisorCellModal('${sMain}','${sSub}',${pF},${iF},'2 Vaar',${g.c2},'${escapeAttr(workerStr)}')" class="py-2.5 px-2 text-right mono font-bold cursor-pointer hover:bg-amber-50">${g.c2 || '—'}</td>
+              <td onclick="openSupervisorCellModal('${sMain}','${sSub}',${pF},${iF},'3 Vaar',${g.c3},'${escapeAttr(workerStr)}')" class="py-2.5 px-2 text-right mono font-bold cursor-pointer hover:bg-amber-50">${g.c3 || '—'}</td>
+              <td onclick="openSupervisorCellModal('${sMain}','${sSub}',${pF},${iF},'4 Vaar Allover',${g.c4All},'${escapeAttr(workerStr)}')" class="py-2.5 px-2 text-right mono font-bold cursor-pointer hover:bg-amber-50 text-emerald-700">${g.c4All || '—'}</td>
+              <td onclick="openSupervisorCellModal('${sMain}','${sSub}',${pF},${iF},'4 Vaar Border',${g.c4Brd},'${escapeAttr(workerStr)}')" class="py-2.5 px-2 text-right mono font-bold cursor-pointer hover:bg-amber-50 text-indigo-700">${g.c4Brd || '—'}</td>
+              <td class="py-2.5 px-3 text-right mono font-extrabold text-slate-900">${g.total}</td>
+            </tr>`;
+        }).join('');
+
+        tfoot.innerHTML = `
+          <tr>
+            <td colspan="4" class="py-2.5 px-3 uppercase tracking-wider text-slate-300">TOTAL (${grouped.length} Packets)</td>
+            <td class="py-2.5 px-2 text-right mono">${totals.c1}</td>
+            <td class="py-2.5 px-2 text-right mono">${totals.c2}</td>
+            <td class="py-2.5 px-2 text-right mono">${totals.c3}</td>
+            <td class="py-2.5 px-2 text-right mono text-emerald-300">${totals.c4All}</td>
+            <td class="py-2.5 px-2 text-right mono text-indigo-300">${totals.c4Brd}</td>
+            <td class="py-2.5 px-3 text-right mono text-amber-300">${totals.total}</td>
+          </tr>`;
+        tfoot.classList.remove('hidden');
+      }
+      updateSelectionBar();
+
+      const rawBody = document.getElementById('rawTableBody');
+      if (filtered.length === 0) {
+        rawBody.innerHTML = '<tr><td colspan="8" class="py-12 text-center text-slate-400 text-xs sm:text-sm">No audit rows yet.</td></tr>';
+      } else {
+        rawBody.innerHTML = [...filtered].reverse().map(r => `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2 px-3 mono text-[11px] text-slate-500">${r.time || ''}</td>
+            <td class="py-2 px-3 mono font-bold text-amber-700">${r.mainPkg}</td>
+            <td class="py-2 px-3 mono font-bold text-sky-700">${r.subPkg}</td>
+            <td class="py-2 px-3 mono text-xs font-extrabold text-indigo-700">${r.deviceId || ''}</td>
+            <td class="py-2 px-3 text-xs">${r.polyester ? 'Yes' : '—'}</td>
+            <td class="py-2 px-3 text-xs">${r.inch44 ? 'Yes' : '—'}</td>
+            <td class="py-2 px-3 text-xs font-semibold">${r.category}</td>
+            <td class="py-2 px-3 text-right mono font-extrabold">${r.pieces}</td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    function applyFilter(type, value) {
+      if (type === 'worker') ownerState.filterWorker = value;
+      if (type === 'mainPkg') ownerState.filterMainPkg = value;
+      renderDashboard();
+    }
+
+    function resetFilters() {
+      ownerState.filterWorker = 'ALL';
+      ownerState.filterMainPkg = 'ALL';
+      renderDashboard();
+    }
+
+    function switchTab(tab) {
+      ownerState.activeTab = tab;
+      const pPanel = document.getElementById('pivotPanel');
+      const rPanel = document.getElementById('rawPanel');
+      const pBtn = document.getElementById('tabPivotBtn');
+      const rBtn = document.getElementById('tabRawBtn');
+      if (tab === 'pivot') {
+        pPanel.classList.remove('hidden');
+        rPanel.classList.add('hidden');
+        pBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold transition bg-white text-slate-900 shadow-xs';
+        rBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900';
+      } else {
+        rPanel.classList.remove('hidden');
+        pPanel.classList.add('hidden');
+        rBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold transition bg-white text-slate-900 shadow-xs';
+        pBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900';
+      }
+    }
+
+    // =========================================================================
+    // SUPERVISOR CELL EDIT (PUSHES DIRECTLY TO GOOGLE SHEET)
+    // =========================================================================
+    function openSupervisorCellModal(mainPkg, subPkg, pFlag, iFlag, category, currentVal, workerStr) {
+      ownerState.editingCell = { mainPkg, subPkg, polyester: Boolean(pFlag), inch44: Boolean(iFlag), category, workerStr };
+      document.getElementById('cellEditTitle').textContent = `Override ${category}`;
+      document.getElementById('cellEditSubtitle').textContent = `Main #${mainPkg} • Packet #${subPkg} (${workerStr || 'Owner'})`;
+      const inp = document.getElementById('cellEditInput');
+      inp.value = currentVal || 0;
+      document.getElementById('cellEditModal').classList.remove('hidden');
+      setTimeout(() => { inp.focus(); inp.select(); }, 50);
+    }
+
+    async function saveSupervisorCellEdit(e) {
+      e.preventDefault();
+      if (!ownerState.editingCell || !ownerState.syncUrl) return;
+      const newVal = Math.max(0, parseInt(document.getElementById('cellEditInput').value, 10) || 0);
+      const { mainPkg, subPkg, polyester, inch44, category, workerStr } = ownerState.editingCell;
+      const now = Date.now();
+      const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const entry = {
+        key: `${mainPkg}||${subPkg}||${polyester ? 1 : 0}||${inch44 ? 1 : 0}||${category}`,
+        time: timeStr,
+        mainPkg,
+        subPkg,
+        deviceId: workerStr || 'Owner',
+        polyester,
+        inch44,
+        category,
+        pieces: newVal,
+        updatedAt: now
+      };
+
+      // Update local view immediately
+      ownerState.entries = ownerState.entries.filter(r => r.key !== entry.key);
+      if (newVal > 0) ownerState.entries.push(entry);
+      renderDashboard();
+      closeModal('cellEditModal');
+
+      try {
+        await fetch(ownerState.syncUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ tab: ownerState.activeSheetTab, entries: [entry] })
+        });
+        showToast(`Updated ${category} = ${newVal} in sheet tab ${ownerState.activeSheetTab}!`, 'success');
+      } catch (err) {
+        showToast('Failed to push edit to Google Sheet', 'error');
+      }
+    }
+
+    // =========================================================================
+    // SUPERVISOR MULTI-SELECT & DAY SHEET DELETION
+    // =========================================================================
+    function togglePacketSelection(prefix, checked) {
+      if (checked) ownerState.selectedPacketPrefixes.add(prefix);
+      else ownerState.selectedPacketPrefixes.delete(prefix);
+      updateSelectionBar();
+      renderTables();
+    }
+
+    function toggleSelectAllPackets(checked) {
+      ownerState.selectedPacketPrefixes.clear();
+      if (checked) {
+        const grouped = getGroupedPackets(getFilteredEntries().filter(r => (Number(r.pieces) || 0) > 0));
+        grouped.forEach(g => {
+          ownerState.selectedPacketPrefixes.add(`${g.mainPkg}||${g.subPkg}||${g.polyester ? 1 : 0}||${g.inch44 ? 1 : 0}||`);
+        });
+      }
+      updateSelectionBar();
+      renderTables();
+    }
+
+    function updateSelectionBar() {
+      const btn = document.getElementById('deleteSelectedBtn');
+      const countSpan = document.getElementById('selectedCountSpan');
+      const count = ownerState.selectedPacketPrefixes.size;
+      if (!btn || !countSpan) return;
+      countSpan.textContent = count;
+      if (count > 0) btn.classList.remove('hidden');
+      else btn.classList.add('hidden');
+    }
+
+    function openDeleteConfirmModal(mode) {
+      if (!ownerState.syncUrl) {
+        openSetupModal();
+        return;
+      }
+      ownerState.pendingDeleteMode = mode;
+      const title = document.getElementById('deleteConfirmTitle');
+      const desc = document.getElementById('deleteConfirmDesc');
+      if (mode === 'day') {
+        title.textContent = `Delete Entire Sheet Tab "${ownerState.activeSheetTab}"?`;
+        desc.textContent = `This will remove all rows and delete the "${ownerState.activeSheetTab}" tab directly from your Google Sheet.`;
+      } else {
+        const cnt = ownerState.selectedPacketPrefixes.size;
+        if (cnt === 0) return;
+        title.textContent = `Delete ${cnt} Selected Packet(s)?`;
+        desc.textContent = `This will permanently delete the ${cnt} checked packet(s) from tab "${ownerState.activeSheetTab}" in Google Sheets.`;
+      }
+      document.getElementById('deleteConfirmModal').classList.remove('hidden');
+    }
+
+    async function executeConfirmedSheetDelete() {
+      closeModal('deleteConfirmModal');
+      if (!ownerState.syncUrl) return;
+      const tab = ownerState.activeSheetTab;
+
+      if (ownerState.pendingDeleteMode === 'day') {
+        ownerState.entries = [];
+        ownerState.selectedPacketPrefixes.clear();
+        renderDashboard();
+        try {
+          await fetch(ownerState.syncUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'deleteTab', tab })
+          });
+          showToast(`Deleted "${tab}" sheet tab in Google Sheets!`, 'success');
+          setTimeout(pullFromSheet, 1200);
+        } catch (err) {
+          showToast('Failed to delete sheet tab', 'error');
+        }
+      } else {
+        const prefixes = Array.from(ownerState.selectedPacketPrefixes);
+        ownerState.entries = ownerState.entries.filter(r => {
+          const rowKey = `${r.mainPkg}||${r.subPkg}||${r.polyester ? 1 : 0}||${r.inch44 ? 1 : 0}||${r.category}`;
+          return !prefixes.some(p => rowKey.startsWith(p));
+        });
+        ownerState.selectedPacketPrefixes.clear();
+        renderDashboard();
+        try {
+          await fetch(ownerState.syncUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'deletePrefixes', tab, prefixes })
+          });
+          showToast(`Deleted ${prefixes.length} packet(s) from Google Sheet!`, 'success');
+        } catch (err) {
+          showToast('Failed to delete selected rows', 'error');
+        }
+      }
+    }
+
+    // =========================================================================
+    // EXPORTS & SETUP MODAL
+    // =========================================================================
+    function downloadMasterCSV() {
+      const grouped = getGroupedPackets(getFilteredEntries());
+      if (grouped.length === 0) {
+        showToast('No data to export', 'error');
+        return;
+      }
+      const headers = ['Main_Pkg_No', 'Sub_Packet_No', 'Worker', 'Polyester', 'Width_44_Inch', '1_Vaar', '2_Vaar', '3_Vaar', '4_Vaar_Allover', '4_Vaar_Border', 'Total_Pieces'];
+      const totals = { c1: 0, c2: 0, c3: 0, c4All: 0, c4Brd: 0, total: 0 };
+      const rows = grouped.map(g => {
+        totals.c1 += g.c1; totals.c2 += g.c2; totals.c3 += g.c3;
+        totals.c4All += g.c4All; totals.c4Brd += g.c4Brd; totals.total += g.total;
+        return [`"${g.mainPkg}"`, `"${g.subPkg}"`, `"${Array.from(g.workers).join(' + ')}"`, g.polyester ? 'Yes' : 'No', g.inch44 ? 'Yes' : 'No', g.c1, g.c2, g.c3, g.c4All, g.c4Brd, g.total].join(',');
+      });
+      rows.push(['"TOTAL"', '""', '""', '""', '""', totals.c1, totals.c2, totals.c3, totals.c4All, totals.c4Brd, totals.total].join(','));
+      const blob = new Blob(['\uFEFF' + [headers.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `VaarLog_Owner_Master_${getTodayDDMMYYYY()}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Master CSV downloaded!', 'success');
+    }
+
+    function copyMasterForSheets() {
+      const grouped = getGroupedPackets(getFilteredEntries());
+      if (grouped.length === 0) {
+        showToast('No data to copy', 'error');
+        return;
+      }
+      const headers = ['Main Pkg #', 'Sub-Packet #', 'Worker', 'Polyester', '44-Inch', '1 Vaar', '2 Vaar', '3 Vaar', '4 Vaar Allover', '4 Vaar Border', 'Total Pieces'];
+      const totals = { c1: 0, c2: 0, c3: 0, c4All: 0, c4Brd: 0, total: 0 };
+      const rows = grouped.map(g => {
+        totals.c1 += g.c1; totals.c2 += g.c2; totals.c3 += g.c3;
+        totals.c4All += g.c4All; totals.c4Brd += g.c4Brd; totals.total += g.total;
+        return [g.mainPkg, g.subPkg, Array.from(g.workers).join(' + '), g.polyester ? 'Yes' : 'No', g.inch44 ? 'Yes' : 'No', g.c1, g.c2, g.c3, g.c4All, g.c4Brd, g.total].join('\t');
+      });
+      rows.push(['TOTAL', '', '', '', '', totals.c1, totals.c2, totals.c3, totals.c4All, totals.c4Brd, totals.total].join('\t'));
+      copyToClipboard([headers.join('\t'), ...rows].join('\n'), 'Master Summary copied for Google Sheets!');
+    }
+
+    function openSetupModal() {
+      document.getElementById('setupWebhookInput').value = ownerState.syncUrl;
+      document.getElementById('setupWorkerBaseInput').value = ownerState.workerBaseUrl;
+      document.getElementById('setupModal').classList.remove('hidden');
+    }
+
+    function saveSetupConfig(e) {
+      e.preventDefault();
+      const url = (document.getElementById('setupWebhookInput').value || '').trim();
+      const base = (document.getElementById('setupWorkerBaseInput').value || '').trim();
+      if (!url || !base) return;
+      ownerState.syncUrl = url;
+      ownerState.workerBaseUrl = base;
+      localStorage.setItem(SYNC_URL_KEY, url);
+      localStorage.setItem(WORKER_BASE_KEY, base);
+      try {
+        const nextUrl = new URL(window.location.href);
+        nextUrl.searchParams.set('sync', url);
+        window.history.replaceState({}, '', nextUrl.toString());
+      } catch (err) {}
+      closeModal('setupModal');
+      startPolling();
+      showToast('Connected! Ready to create worker links.', 'success');
+    }
+
+    function copyAppsScriptCode() {
+      copyToClipboard(document.getElementById('appsScriptBox').value, 'Google Apps Script copied!');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function copyToClipboard(text, successMsg) {
+      const helper = document.getElementById('clipboardHelper');
+      helper.value = text;
+      helper.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg, 'success');
+      } catch (e) {
+        showToast('Copy failed — copy manually', 'error');
+      }
+    }
+
+    function escapeAttr(str) {
+      return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    }
+
+    let toastTimer = null;
+    function showToast(msg, type = 'info') {
+      const el = document.getElementById('toastBanner');
+      el.textContent = msg;
+      el.className = `fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl text-xs font-bold shadow-xl border max-w-[92vw] text-center ${
+        type === 'success' ? 'bg-emerald-900 border-emerald-600 text-emerald-50' :
+        type === 'error' ? 'bg-rose-900 border-rose-600 text-rose-50' :
+        'bg-slate-900 border-slate-700 text-white'
+      }`;
+      el.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderSheetTabSelector();
+      renderRoster();
+      startPolling();
+    });
+  </script>
+</body>
+</html>
