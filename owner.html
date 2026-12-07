@@ -806,7 +806,8 @@ function rebuildPivotSheetFromEntries_(pivotSheet, entryList) {
   pivotSheet.getRange(rows.length + 1, 1, 1, 9).setFontWeight('bold').setBackground('#0f172a').setFontColor('#ffffff');
 }`;
 
-    document.getElementById('appsScriptBox').textContent = APPS_SCRIPT_CODE;
+    const appsScriptBoxEl = document.getElementById('appsScriptBox');
+    if (appsScriptBoxEl) appsScriptBoxEl.textContent = APPS_SCRIPT_CODE;
 
     function getFilteredEntries() {
       return entries.filter(r => {
@@ -884,17 +885,16 @@ function rebuildPivotSheetFromEntries_(pivotSheet, entryList) {
       document.getElementById('kpiPacketSplit').textContent = `${numberedCount} Numbered • ${directCount} Direct`;
       document.getElementById('kpiWorkerCount').textContent = workerTotals.size;
 
-      // Filter dropdowns
       const wSel = document.getElementById('workerFilterSelect');
       const prevW = workerFilter;
       const wOptions = ['ALL', ...Array.from(workerTotals.keys()).sort()];
-      wSel.innerHTML = wOptions.map(w => `<option value="${escapeAttr(w)}">${w === 'ALL' ? 'All Workers' : w}</option>`).join('');
+      wSel.innerHTML = wOptions.map(w => `<option value="${escapeAttr(w)}">${w === 'ALL' ? 'All Workers' : escapeHtml(w)}</option>`).join('');
       wSel.value = wOptions.includes(prevW) ? prevW : 'ALL';
 
       const mSel = document.getElementById('mainFilterSelect');
       const prevM = mainFilter;
       const mOptions = ['ALL', ...Array.from(mainSet).sort()];
-      mSel.innerHTML = mOptions.map(m => `<option value="${escapeAttr(m)}">${m === 'ALL' ? 'All Main Packages' : `Main #${m}`}</option>`).join('');
+      mSel.innerHTML = mOptions.map(m => `<option value="${escapeAttr(m)}">${m === 'ALL' ? 'All Main Packages' : `Main #${escapeHtml(m)}`}</option>`).join('');
       mSel.value = mOptions.includes(prevM) ? prevM : 'ALL';
 
       document.getElementById('activeFilterIndicator').textContent =
@@ -902,7 +902,6 @@ function rebuildPivotSheetFromEntries_(pivotSheet, entryList) {
           ? 'All Entries'
           : `Filtered (${workerFilter === 'ALL' ? 'All Workers' : workerFilter} • ${mainFilter === 'ALL' ? 'All Mains' : `Main #${mainFilter}`})`;
 
-      // Worker breakdown
       const wListEl = document.getElementById('workerBreakdownList');
       if (workerTotals.size === 0) {
         wListEl.innerHTML = '<div class="text-xs text-slate-400 py-4 text-center">No worker output logged yet.</div>';
@@ -923,7 +922,6 @@ function rebuildPivotSheetFromEntries_(pivotSheet, entryList) {
         }).join('');
       }
 
-      // Main package cards
       const mGrid = document.getElementById('mainPackageCardsGrid');
       if (mainSet.size === 0) {
         mGrid.innerHTML = '<div class="text-xs text-slate-400 py-2">No main packages yet.</div>';
@@ -935,7 +933,8 @@ function rebuildPivotSheetFromEntries_(pivotSheet, entryList) {
           return `
             <button
               type="button"
-              onclick="setMainPackageFilter('${escapeAttr(mNum)}')"
+              data-main-filter="${escapeAttr(mNum)}"
+              onclick="setMainPackageFilter(this.dataset.mainFilter)"
               class="text-left px-4 py-2.5 rounded-xl border transition ${
                 active
                   ? 'bg-amber-50 border-amber-400 ring-2 ring-amber-300'
@@ -949,7 +948,6 @@ function rebuildPivotSheetFromEntries_(pivotSheet, entryList) {
         }).join('');
       }
 
-      // Pivot table
       const pBody = document.getElementById('ownerPivotBody');
       const pFoot = document.getElementById('ownerPivotFoot');
       if (groupedFiltered.length === 0) {
@@ -968,20 +966,19 @@ function rebuildPivotSheetFromEntries_(pivotSheet, entryList) {
             g.inch44 ? '<span class="px-2 py-0.5 rounded-md bg-teal-50 text-teal-700 border border-teal-200 text-[11px] font-bold">44"</span>' : ''
           ].filter(Boolean).join(' ');
 
-          const encPrefix = encodeURIComponent(g.prefix);
           return `
             <tr class="hover:bg-slate-50">
               <td class="py-2.5 px-3">
-                <input type="checkbox" ${checked} onchange="togglePacketSelection(decodeURIComponent('${encPrefix}'), this.checked)" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+                <input type="checkbox" ${checked} data-prefix="${escapeAttr(g.prefix)}" onchange="togglePacketSelection(this.dataset.prefix, this.checked)" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
               </td>
               <td class="py-2.5 px-3 mono font-bold text-amber-700">${escapeHtml(g.mainPkg)}</td>
               <td class="py-2.5 px-3 mono font-bold text-sky-700">${escapeHtml(g.subPkg)}</td>
               <td class="py-2.5 px-3"><div class="flex flex-wrap gap-1">${pills || '<span class="text-slate-400">—</span>'}</div></td>
-              <td onclick="openOwnerCellEdit(decodeURIComponent('${encPrefix}'),'1 Vaar',${g.c1})" class="py-2.5 px-2 text-right mono font-bold cursor-pointer hover:bg-indigo-50">${g.c1 || '—'}</td>
-              <td onclick="openOwnerCellEdit(decodeURIComponent('${encPrefix}'),'2 Vaar',${g.c2})" class="py-2.5 px-2 text-right mono font-bold cursor-pointer hover:bg-indigo-50">${g.c2 || '—'}</td>
-              <td onclick="openOwnerCellEdit(decodeURIComponent('${encPrefix}'),'3 Vaar',${g.c3})" class="py-2.5 px-2 text-right mono font-bold cursor-pointer hover:bg-indigo-50">${g.c3 || '—'}</td>
-              <td onclick="openOwnerCellEdit(decodeURIComponent('${encPrefix}'),'4 Vaar Allover',${g.c4All})" class="py-2.5 px-2 text-right mono font-bold cursor-pointer hover:bg-indigo-50 text-emerald-700">${g.c4All || '—'}</td>
-              <td onclick="openOwnerCellEdit(decodeURIComponent('${encPrefix}'),'4 Vaar Border',${g.c4Brd})" class="py-2.5 px-2 text-right mono font-bold cursor-pointer hover:bg-indigo-50 text-indigo-700">${g.c4Brd || '—'}</td>
+              <td data-prefix="${escapeAttr(g.prefix)}" data-category="1 Vaar" data-val="${g.c1}" onclick="openOwnerCellEdit(this.dataset.prefix, this.dataset.category, Number(this.dataset.val))" class="py-2.5 px-2 text-right mono font-bold cursor-pointer hover:bg-indigo-50">${g.c1 || '—'}</td>
+              <td data-prefix="${escapeAttr(g.prefix)}" data-category="2 Vaar" data-val="${g.c2}" onclick="openOwnerCellEdit(this.dataset.prefix, this.dataset.category, Number(this.dataset.val))" class="py-2.5 px-2 text-right mono font-bold cursor-pointer hover:bg-indigo-50">${g.c2 || '—'}</td>
+              <td data-prefix="${escapeAttr(g.prefix)}" data-category="3 Vaar" data-val="${g.c3}" onclick="openOwnerCellEdit(this.dataset.prefix, this.dataset.category, Number(this.dataset.val))" class="py-2.5 px-2 text-right mono font-bold cursor-pointer hover:bg-indigo-50">${g.c3 || '—'}</td>
+              <td data-prefix="${escapeAttr(g.prefix)}" data-category="4 Vaar Allover" data-val="${g.c4All}" onclick="openOwnerCellEdit(this.dataset.prefix, this.dataset.category, Number(this.dataset.val))" class="py-2.5 px-2 text-right mono font-bold cursor-pointer hover:bg-indigo-50 text-emerald-700">${g.c4All || '—'}</td>
+              <td data-prefix="${escapeAttr(g.prefix)}" data-category="4 Vaar Border" data-val="${g.c4Brd}" onclick="openOwnerCellEdit(this.dataset.prefix, this.dataset.category, Number(this.dataset.val))" class="py-2.5 px-2 text-right mono font-bold cursor-pointer hover:bg-indigo-50 text-indigo-700">${g.c4Brd || '—'}</td>
               <td class="py-2.5 px-3 text-right mono font-extrabold text-slate-900">${g.total}</td>
             </tr>`;
         }).join('');
@@ -999,7 +996,6 @@ function rebuildPivotSheetFromEntries_(pivotSheet, entryList) {
         pFoot.classList.remove('hidden');
       }
 
-      // Audit log
       document.getElementById('auditCountBadge').textContent = filtered.length;
       const aBody = document.getElementById('ownerAuditBody');
       if (filtered.length === 0) {
@@ -1017,13 +1013,12 @@ function rebuildPivotSheetFromEntries_(pivotSheet, entryList) {
               <td class="py-2 px-3 text-xs font-semibold">${escapeHtml(r.category || '')}</td>
               <td class="py-2 px-3 text-right mono font-extrabold">${Number(r.pieces) || 0}</td>
               <td class="py-2 px-3 text-right">
-                <button type="button" onclick="deleteSingleAuditRow('${escapeAttr(String(r.key || ''))}')" class="text-xs font-bold text-rose-600 hover:underline">Delete</button>
+                <button type="button" data-row-key="${escapeAttr(String(r.key || ''))}" onclick="deleteSingleAuditRow(this.dataset.rowKey)" class="text-xs font-bold text-rose-600 hover:underline">Delete</button>
               </td>
             </tr>`;
         }).join('');
       }
 
-      // Direct Sequence separate tab view (uses underlying Direct N numbers & audit entries)
       const directMap = new Map();
       (Array.isArray(usedDirectNumbers) ? usedDirectNumbers : []).forEach(n => {
         const num = Number(n) || 0;
@@ -1079,6 +1074,33 @@ function rebuildPivotSheetFromEntries_(pivotSheet, entryList) {
                 <td class="py-2 px-3 text-right mono font-extrabold">${d.pieces}</td>
               </tr>`;
           }).join('');
+        }
+      }
+    }
+
+    async function postToSheet(bodyObj) {
+      if (!webhookUrl) return true;
+      try {
+        const res = await fetch(webhookUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(bodyObj)
+        });
+        if (!res.ok) return false;
+        const json = await res.json().catch(() => ({ ok: true }));
+        return json.ok !== false;
+      } catch (err) {
+        // Fallback for strict CORS environments if Apps Script does not return CORS headers
+        try {
+          await fetch(webhookUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(bodyObj)
+          });
+          return true;
+        } catch (e2) {
+          return false;
         }
       }
     }
@@ -1151,7 +1173,6 @@ function rebuildPivotSheetFromEntries_(pivotSheet, entryList) {
         ? 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-2xs transition'
         : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
     }
-    }
 
     function togglePacketSelection(prefix, checked) {
       if (checked) selectedPacketPrefixes.add(prefix);
@@ -1180,15 +1201,8 @@ function rebuildPivotSheetFromEntries_(pivotSheet, entryList) {
       selectedPacketPrefixes.clear();
       renderOwnerDashboard();
 
-      if (webhookUrl) {
-        await fetch(webhookUrl, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'deletePrefixes', tab: currentDayTab, prefixes })
-        });
-      }
-      showOwnerToast(`Deleted ${prefixes.length} packet(s)`, 'success');
+      const ok = await postToSheet({ action: 'deletePrefixes', tab: currentDayTab, prefixes });
+      showOwnerToast(ok ? `Deleted ${prefixes.length} packet(s)` : 'Deleted locally (sheet sync failed)', ok ? 'success' : 'error');
     }
 
     async function deleteSingleAuditRow(rowKey) {
@@ -1196,19 +1210,12 @@ function rebuildPivotSheetFromEntries_(pivotSheet, entryList) {
       recentDeleteGuardUntil = Date.now() + 8000;
       entries = entries.filter(r => String(r.key || '') !== rowKey);
       renderOwnerDashboard();
-      if (webhookUrl) {
-        await fetch(webhookUrl, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'upsert',
-            tab: currentDayTab,
-            entries: [{ key: rowKey, pieces: 0, updatedAt: Date.now() }]
-          })
-        });
-      }
-      showOwnerToast('Deleted row', 'success');
+      const ok = await postToSheet({
+        action: 'upsert',
+        tab: currentDayTab,
+        entries: [{ key: rowKey, pieces: 0, updatedAt: Date.now() }]
+      });
+      showOwnerToast(ok ? 'Deleted row' : 'Deleted locally (sheet sync failed)', ok ? 'success' : 'error');
     }
 
     async function clearCurrentDayTab() {
@@ -1216,15 +1223,8 @@ function rebuildPivotSheetFromEntries_(pivotSheet, entryList) {
       entries = [];
       selectedPacketPrefixes.clear();
       renderOwnerDashboard();
-      if (webhookUrl) {
-        await fetch(webhookUrl, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'deleteTab', tab: currentDayTab })
-        });
-      }
-      showOwnerToast(`Cleared "${currentDayTab}" sheet tab!`, 'success');
+      const ok = await postToSheet({ action: 'deleteTab', tab: currentDayTab });
+      showOwnerToast(ok ? `Cleared "${currentDayTab}" sheet tab!` : 'Cleared locally (sheet sync failed)', ok ? 'success' : 'error');
     }
 
     function openOwnerCellEdit(prefix, category, currentVal) {
@@ -1273,30 +1273,23 @@ function rebuildPivotSheetFromEntries_(pivotSheet, entryList) {
       closeModal('ownerCellModal');
       renderOwnerDashboard();
 
-      if (webhookUrl) {
-        await fetch(webhookUrl, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            tab: currentDayTab,
-            entries: [{
-              key,
-              date: currentDayTab,
-              time: new Date(now).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
-              mainPkg,
-              subPkg,
-              deviceId: 'Owner',
-              polyester: isPoly,
-              inch44: is44,
-              category,
-              pieces: newVal,
-              updatedAt: now
-            }]
-          })
-        });
-      }
-      showOwnerToast(`Updated ${category} to ${newVal}`, 'success');
+      const ok = await postToSheet({
+        tab: currentDayTab,
+        entries: [{
+          key,
+          date: currentDayTab,
+          time: new Date(now).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+          mainPkg,
+          subPkg,
+          deviceId: 'Owner',
+          polyester: isPoly,
+          inch44: is44,
+          category,
+          pieces: newVal,
+          updatedAt: now
+        }]
+      });
+      showOwnerToast(ok ? `Updated ${category} to ${newVal}` : 'Updated locally (sheet sync failed)', ok ? 'success' : 'error');
     }
 
     function buildWorkerLink(name) {
@@ -1331,7 +1324,8 @@ function rebuildPivotSheetFromEntries_(pivotSheet, entryList) {
       box.innerHTML = workerRoster.map(name => `
         <button
           type="button"
-          onclick="copyTextToClipboard(buildWorkerLink('${escapeAttr(name)}'), 'Copied link for ${escapeAttr(name)}!')"
+          data-worker-name="${escapeAttr(name)}"
+          onclick="copyTextToClipboard(buildWorkerLink(this.dataset.workerName), 'Copied link for ' + this.dataset.workerName + '!')"
           class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-bold transition"
         >
           🔗 ${escapeHtml(name)}
@@ -1405,7 +1399,16 @@ function rebuildPivotSheetFromEntries_(pivotSheet, entryList) {
       document.getElementById(id).classList.add('hidden');
     }
 
-    function copyTextToClipboard(text, successMsg) {
+    async function copyTextToClipboard(text, successMsg) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          showOwnerToast(successMsg || 'Copied!', 'success');
+          return;
+        }
+      } catch (_) {
+        // Fallback below
+      }
       const helper = document.getElementById('ownerClipHelper');
       helper.value = text;
       helper.select();
@@ -1422,7 +1425,7 @@ function rebuildPivotSheetFromEntries_(pivotSheet, entryList) {
     }
 
     function escapeAttr(str) {
-      return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
 
     let ownerToastTimer = null;
