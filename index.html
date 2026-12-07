@@ -906,6 +906,8 @@
     let clearCutoffAt = Number(localStorage.getItem(CLEAR_CUTOFF_KEY) || 0);
     let pendingPacketKeys = new Set();
     let isPushingPacket = false;
+    let isPullingCloud = false;
+    let cloudPollTimer = null;
 
     let quickSelectedQty = 1;
     let quickClearArmed = false;
@@ -1036,6 +1038,107 @@
       }
     }
 
+    // Pull & reconcile latest sheet rows from Google Sheets so owner edits reach workers
+    async function pullWorkerCloudEntries(showFeedback = false) {
+      if (!syncUrl || isPullingCloud) return;
+      isPullingCloud = true;
+      try {
+        const dayTab = getTodayDDMMYYYY();
+        const res = await fetch(`${syncUrl}?tab=${encodeURIComponent(dayTab)}&t=${Date.now()}`);
+        const data = await res.json();
+        if (!data || !data.ok || !Array.isArray(data.entries)) {
+          if (showFeedback) showToast('Could not read cloud sheet', 'error');
+          return;
+        }
+
+        const cloudByPacketCat = new Map();
+        data.entries.forEach(item => {
+          const updatedAt = Number(item.updatedAt) || 0;
+          if (clearCutoffAt && updatedAt > 0 && updatedAt <= clearCutoffAt) return;
+
+          const mainVal = String(item.mainPkg || 'UNSET');
+          const subVal = String(item.subPkg || formatDirectPacketLabel(1));
+          const pFlag = Boolean(item.polyester);
+          const iFlag = Boolean(item.inch44);
+          const cat = String(item.category || '');
+          if (!CATEGORIES.includes(cat)) return;
+
+          const key = `${mainVal}||${subVal}||${pFlag ? 1 : 0}||${iFlag ? 1 : 0}||${cat}`;
+          if (pendingPacketKeys.has(key)) return;
+
+          const pcs = Math.max(0, Number(item.pieces) || 0);
+          cloudByPacketCat.set(key, {
+            id: `cloud_${key}`,
+            batchId: `cloud_batch_${key}`,
+            timestamp: updatedAt || Date.now(),
+            updatedAt: updatedAt || Date.now(),
+            time: item.time || new Date(updatedAt || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+            mainPkg: mainVal,
+            subPkg: subVal,
+            deviceId: item.deviceId || deviceId,
+            polyester: pFlag,
+            inch44: iFlag,
+            category: cat,
+            pieces: pcs,
+            source: 'Cloud Sheet'
+          });
+        });
+
+        const nextLogs = [];
+        const seenKeys = new Set();
+
+        state.logs.forEach(row => {
+          const mainVal = row.mainPkg || 'UNSET';
+          const subVal = row.subPkg || formatDirectPacketLabel(1);
+          const pFlag = Boolean(row.polyester);
+          const iFlag = Boolean(row.inch44);
+          const key = `${mainVal}||${subVal}||${pFlag ? 1 : 0}||${iFlag ? 1 : 0}||${row.category}`;
+
+          if (pendingPacketKeys.has(key)) {
+            nextLogs.push(row);
+            return;
+          }
+
+          if (cloudByPacketCat.has(key)) {
+            if (!seenKeys.has(key)) {
+              const cloudRow = cloudByPacketCat.get(key);
+              if (cloudRow.pieces > 0) nextLogs.push(cloudRow);
+              seenKeys.add(key);
+            }
+          } else {
+            nextLogs.push(row);
+          }
+        });
+
+        cloudByPacketCat.forEach((cloudRow, key) => {
+          if (!seenKeys.has(key) && cloudRow.pieces > 0) {
+            nextLogs.push(cloudRow);
+            seenKeys.add(key);
+          }
+        });
+
+        state.logs = nextLogs;
+        saveState();
+        renderAll();
+        if (showFeedback) showToast('Updated worker sheet from Google Sheet!', 'success');
+      } catch (err) {
+        if (showFeedback) showToast('Cloud refresh failed — working offline', 'error');
+      } finally {
+        isPullingCloud = false;
+      }
+    }
+
+    function startWorkerCloudPolling() {
+      if (cloudPollTimer) clearInterval(cloudPollTimer);
+      if (!syncUrl) return;
+      pullWorkerCloudEntries(false);
+      cloudPollTimer = setInterval(() => {
+        if (!document.hidden && !isPushingPacket) {
+          pullWorkerCloudEntries(false);
+        }
+      }, 5000);
+    }
+
     // =========================================================================
     // CONTEXT SETTERS (FLUSH PREVIOUS PACKET ON NEW PACKET / DIRECT / MAIN)
     // =========================================================================
@@ -1091,6 +1194,7 @@
     // =========================================================================
     // LOGGING, UNDO, DIRECT COUNT EDITING & CLEAR ALL
     // =========================================================================
+    // In the same packet & flags, replace existing count for that category rather than adding
     function addLogEntry(category, pieces, source = 'Voice', batchId = null) {
       const qty = Number(pieces);
       if (!CATEGORIES.includes(category) || Number.isNaN(qty) || qty < 0) return null;
@@ -1100,6 +1204,28 @@
       const activeBatchId = batchId || `batch_${now}_${Math.random().toString(36).slice(2, 6)}`;
       const mainVal = state.mainPkg || 'UNSET';
       const subVal = state.subPkg || formatDirectPacketLabel(state.directCounter || 1);
+      const pFlag = Boolean(state.polyester);
+      const iFlag = Boolean(state.inch44);
+
+      const previousRows = state.logs.filter(
+        r =>
+          (r.mainPkg || 'UNSET') === mainVal &&
+          (r.subPkg || formatDirectPacketLabel(1)) === subVal &&
+          Boolean(r.polyester) === pFlag &&
+          Boolean(r.inch44) === iFlag &&
+          r.category === category
+      );
+
+      state.logs = state.logs.filter(
+        r =>
+          !(
+            (r.mainPkg || 'UNSET') === mainVal &&
+            (r.subPkg || formatDirectPacketLabel(1)) === subVal &&
+            Boolean(r.polyester) === pFlag &&
+            Boolean(r.inch44) === iFlag &&
+            r.category === category
+          )
+      );
 
       const entry = {
         id: `log_${now}_${Math.random().toString(36).slice(2, 7)}`,
@@ -1110,22 +1236,24 @@
         mainPkg: mainVal,
         subPkg: subVal,
         deviceId,
-        polyester: Boolean(state.polyester),
-        inch44: Boolean(state.inch44),
+        polyester: pFlag,
+        inch44: iFlag,
         category,
         pieces: qty,
-        source
+        source: previousRows.length > 0 ? `${source} (Replaced)` : source
       };
 
-      state.logs.push(entry);
-      if (!state.batches.includes(activeBatchId)) {
-        state.batches.push(activeBatchId);
+      if (qty > 0) {
+        state.logs.push(entry);
+        if (!state.batches.includes(activeBatchId)) {
+          state.batches.push(activeBatchId);
+        }
       }
 
-      markPacketDirty(mainVal, subVal, state.polyester, state.inch44, category);
+      markPacketDirty(mainVal, subVal, pFlag, iFlag, category);
       saveState();
       renderAll();
-      $('lastActionPill').textContent = `${category}: ${qty} pcs (${source})`;
+      $('lastActionPill').textContent = `${category}: ${qty} pcs (${previousRows.length > 0 ? 'Replaced' : source})`;
       return entry;
     }
 
@@ -2123,6 +2251,7 @@
     window.addEventListener('DOMContentLoaded', () => {
       renderAll();
       renderLearnedAliases();
+      startWorkerCloudPolling();
     });
   </script>
 </body>
