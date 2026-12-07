@@ -56,221 +56,212 @@
   </div>
 
   <!-- Top App Header -->
-  <header class="bg-slate-900 text-white px-4 py-3 shadow-md sticky top-0 z-40">
+  <header class="bg-slate-900 text-white px-3 sm:px-4 py-2 sm:py-3 shadow-sm border-b border-slate-800 sticky top-0 z-40">
     <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-emerald-500 text-slate-950 font-extrabold flex items-center justify-center text-lg shadow-inner">
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-indigo-500 text-white font-extrabold flex items-center justify-center text-sm sm:text-base shadow-xs">
           V
         </div>
         <div>
-          <div class="flex items-center gap-2">
-            <h1 class="font-extrabold text-base sm:text-lg tracking-tight leading-none">VaarLog</h1>
-            <span class="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Floor Prototype</span>
+          <div class="flex items-center gap-1.5">
+            <h1 class="font-extrabold text-sm sm:text-lg tracking-tight leading-none">VaarLog</h1>
+            <span class="hidden sm:inline text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">Floor Sheet</span>
           </div>
-          <p class="text-[11px] text-slate-400 mt-0.5">Hands-Free Voice & Tap Sheet Logger</p>
+          <p class="hidden sm:block text-[11px] text-slate-400 mt-0.5">Voice &amp; tap cloth packet logger</p>
         </div>
       </div>
 
-      <!-- Audio Mode & Language Controls -->
-      <div class="flex items-center gap-2">
-        <select id="langSelect" aria-label="Voice Recognition Language" class="bg-slate-800 text-slate-200 text-xs font-semibold px-2.5 py-2 rounded-lg border border-slate-700 focus:outline-none focus:border-emerald-400">
-          <option value="gu-IN" selected>Voice: ગુજરાતી (gu-IN)</option>
-          <option value="hi-IN">Voice: हिन्दी (hi-IN)</option>
-          <option value="en-IN">Voice: Eng + Guj/Hin (en-IN)</option>
+      <!-- Header Utility Controls -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <select id="langSelect" onchange="handleLanguageChange()" aria-label="Voice language" class="bg-slate-800 hover:bg-slate-700 text-slate-100 text-[11px] sm:text-xs font-bold px-2 py-1.5 sm:px-2.5 sm:py-2 rounded-xl border border-slate-700 focus:outline-none focus:border-indigo-400 cursor-pointer">
+          <option value="gu-IN">ગુજરાતી (gu-IN)</option>
+          <option value="hi-IN">हिन्दी (hi-IN)</option>
+          <option value="en-IN">English (en-IN)</option>
         </select>
 
-        <button id="audioModeBtn" onclick="toggleAudioMode()" class="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-xs font-semibold px-3 py-2 rounded-lg border border-slate-700 transition" title="Switch between Tiered Fast Audio and Silent Flash">
+        <button type="button" onclick="toggleAudioMode()" class="flex items-center gap-1 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl border border-slate-700 transition">
           <span id="audioModeIcon">🔊</span>
           <span id="audioModeLabel" class="hidden sm:inline">Speed Audio</span>
+        </button>
+
+        <button type="button" onclick="openTrainerModal()" class="flex items-center gap-1 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl shadow-xs transition">
+          <span>🎙️</span>
+          <span>Trainer</span>
         </button>
       </div>
     </div>
   </header>
 
   <!-- Sticky Active Package & Modifier Context Bar -->
-  <section class="bg-slate-800 text-white border-b border-slate-700 px-4 py-3 shadow-sm">
-    <div class="max-w-6xl mx-auto grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+  <section class="bg-slate-800 text-white border-b border-slate-700/80 px-3 sm:px-4 py-2 sm:py-3 shadow-xs">
+    <div class="max-w-6xl mx-auto grid grid-cols-2 lg:grid-cols-4 gap-1.5 sm:gap-2.5">
       
       <!-- Main Package Unique Number Card -->
-      <div class="bg-slate-900/90 border border-slate-700 rounded-xl p-2.5 flex items-center justify-between">
+      <div class="bg-slate-900/90 border border-slate-700 rounded-xl p-2 sm:p-2.5 flex items-center justify-between">
         <div class="min-w-0">
-          <div class="text-[10px] uppercase tracking-wider font-bold text-amber-400">Main Package #</div>
-          <div id="activeMainDisplay" class="mono text-lg sm:text-xl font-extrabold text-white truncate">4521</div>
+          <div class="text-[9px] sm:text-[10px] uppercase tracking-wider font-bold text-amber-400">Main Package #</div>
+          <div id="activeMainDisplay" class="mono text-base sm:text-xl font-extrabold text-white truncate">4521</div>
         </div>
-        <button onclick="openPackageModal('main')" class="ml-2 px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-bold shrink-0">
+        <button onclick="openPackageModal('main')" class="ml-1.5 px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-[11px] sm:text-xs font-bold shrink-0">
           Set #
         </button>
       </div>
 
       <!-- Smaller Sub-Packet Unique Number Card -->
-      <div class="bg-slate-900/90 border border-slate-700 rounded-xl p-2.5 flex items-center justify-between">
+      <div class="bg-slate-900/90 border border-slate-700 rounded-xl p-2 sm:p-2.5 flex items-center justify-between">
         <div class="min-w-0">
-          <div class="text-[10px] uppercase tracking-wider font-bold text-sky-400">Smaller Packet #</div>
-          <div id="activeSubDisplay" class="mono text-lg sm:text-xl font-extrabold text-white truncate">Direct</div>
+          <div class="text-[9px] sm:text-[10px] uppercase tracking-wider font-bold text-sky-400">Smaller Packet #</div>
+          <div id="activeSubDisplay" class="mono text-base sm:text-xl font-extrabold text-white truncate">Direct 1</div>
         </div>
         <div class="flex items-center gap-1 ml-1 shrink-0">
-          <button onclick="openPackageModal('sub')" class="px-2.5 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 text-xs font-bold">
+          <button onclick="openPackageModal('sub')" class="px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 text-[11px] sm:text-xs font-bold">
             Set #
           </button>
-          <button id="clearSubBtn" onclick="setDirectMode()" title="Back to Direct (No Sub-Packet)" class="hidden px-2 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-300 text-xs font-bold">
-            ✕
+          <button id="newDirectBtn" onclick="startNextDirectPacket()" title="Start New Unnumbered Direct Packet" class="px-1.5 py-1 sm:px-2 sm:py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-sky-200 text-[11px] sm:text-xs font-bold">
+            + Direct
           </button>
         </div>
       </div>
 
       <!-- Additive Modifier 1: Polyester -->
-      <button id="polyToggleBtn" onclick="toggleModifier('polyester')" class="rounded-xl p-2.5 border transition flex items-center justify-between text-left bg-slate-900/70 border-slate-700 text-slate-300 hover:border-slate-500">
+      <button id="polyToggleBtn" onclick="toggleModifier('polyester')" class="rounded-xl p-2 sm:p-2.5 border transition flex items-center justify-between text-left bg-slate-900/70 border-slate-700 text-slate-300 hover:border-slate-500">
         <div>
-          <div class="text-[10px] uppercase tracking-wider font-bold opacity-75">Fabric Flag</div>
-          <div class="text-sm sm:text-base font-extrabold">Polyester</div>
+          <div class="text-[9px] sm:text-[10px] uppercase tracking-wider font-bold opacity-75">Fabric Flag</div>
+          <div class="text-xs sm:text-base font-extrabold">Polyester</div>
         </div>
-        <span id="polyBadge" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-slate-800 text-slate-400">OFF</span>
+        <span id="polyBadge" class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg text-[11px] sm:text-xs font-extrabold bg-slate-800 text-slate-400">OFF</span>
       </button>
 
       <!-- Additive Modifier 2: 44-Inch -->
-      <button id="inchToggleBtn" onclick="toggleModifier('inch44')" class="rounded-xl p-2.5 border transition flex items-center justify-between text-left bg-slate-900/70 border-slate-700 text-slate-300 hover:border-slate-500">
+      <button id="inchToggleBtn" onclick="toggleModifier('inch44')" class="rounded-xl p-2 sm:p-2.5 border transition flex items-center justify-between text-left bg-slate-900/70 border-slate-700 text-slate-300 hover:border-slate-500">
         <div>
-          <div class="text-[10px] uppercase tracking-wider font-bold opacity-75">Width Flag</div>
-          <div class="text-sm sm:text-base font-extrabold">44-Inch</div>
+          <div class="text-[9px] sm:text-[10px] uppercase tracking-wider font-bold opacity-75">Width Flag</div>
+          <div class="text-xs sm:text-base font-extrabold">44-Inch</div>
         </div>
-        <span id="inchBadge" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-slate-800 text-slate-400">OFF</span>
+        <span id="inchBadge" class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg text-[11px] sm:text-xs font-extrabold bg-slate-800 text-slate-400">OFF</span>
       </button>
 
+    </div>
+
+    <!-- Top Sticky Last-Entry Verification Strip (Packet Umbrella View) -->
+    <div id="lastEntrySpotlight" class="max-w-6xl mx-auto mt-1.5 sm:mt-2.5 bg-emerald-950/80 border border-emerald-500/40 rounded-xl px-2.5 py-1.5 sm:px-3 sm:py-2 flex items-center justify-between gap-2 transition-all">
+      <div class="flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-2 min-w-0 flex-1">
+        <div class="flex items-center gap-1.5 shrink-0">
+          <span id="lastEntryStatusBadge" class="px-1.5 py-0.5 rounded-md bg-emerald-500 text-slate-950 text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider shrink-0">
+            PACKET VIEW
+          </span>
+          <span id="lastEntryPacketHeader" class="mono text-[11px] sm:text-xs font-extrabold text-amber-300 truncate">
+            M#4521 • P#Direct 1
+          </span>
+        </div>
+        <div id="lastEntrySummary" class="mono text-[11px] sm:text-sm font-bold text-white truncate sm:break-words">
+          Waiting for first count...
+        </div>
+      </div>
+      <button id="topUndoBtn" onclick="undoLastBatch()" class="px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 border border-rose-400/40 text-[10px] sm:text-[11px] font-extrabold shrink-0 transition active:scale-95">
+        ↩ Undo
+      </button>
     </div>
   </section>
 
   <!-- Main Workspace -->
-  <main class="max-w-6xl w-full mx-auto px-4 py-4 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5">
+  <main class="max-w-6xl w-full mx-auto px-3 sm:px-4 py-2.5 sm:py-4 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-5">
 
     <!-- LEFT COLUMN: Voice Engine + Quick-Tap Fallback Controls (5 cols on desktop) -->
-    <div class="lg:col-span-5 flex flex-col gap-4">
+    <div class="lg:col-span-5 flex flex-col gap-3 sm:gap-4">
 
       <!-- Voice Control & Command Simulator Card -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
-        <div class="flex items-center justify-between mb-3">
-          <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">1. Hands-Free Voice Input</span>
-          <button onclick="undoLastBatch()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-extrabold transition active:scale-95">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3 sm:p-4">
+        <div class="flex items-center justify-between mb-2 sm:mb-3">
+          <span class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-slate-500">1. Hands-Free Voice Input</span>
+          <button onclick="undoLastBatch()" class="flex items-center gap-1 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] sm:text-xs font-extrabold transition active:scale-95">
             <span>↩</span> Undo ("Pachad")
           </button>
         </div>
 
-        <!-- Big Mic Trigger Button -->
-        <button id="micBtn" onclick="toggleMic()" class="w-full py-4 px-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold flex items-center justify-center gap-3 shadow-md transition active:scale-[0.99]">
-          <span id="micIcon" class="w-9 h-9 rounded-full bg-emerald-500 text-slate-950 flex items-center justify-center text-lg font-extrabold">🎤</span>
-          <div class="text-left">
-            <div id="micBtnTitle" class="text-sm sm:text-base font-extrabold">Tap to Start Continuous Voice</div>
-            <div id="micBtnSub" class="text-[11px] text-slate-400">Listens continuously • 0.1s beep per count</div>
+        <!-- Compact Mic Trigger Button -->
+        <button id="micBtn" onclick="toggleMic()" class="w-full py-2.5 sm:py-4 px-3 sm:px-4 rounded-xl sm:rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold flex items-center justify-center gap-2.5 sm:gap-3 shadow-sm sm:shadow-md transition active:scale-[0.99]">
+          <span id="micIcon" class="w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-emerald-500 text-slate-950 flex items-center justify-center text-sm sm:text-lg font-extrabold shrink-0">🎤</span>
+          <div class="text-left min-w-0">
+            <div id="micBtnTitle" class="text-xs sm:text-base font-extrabold leading-tight truncate">Tap to Start Continuous Voice</div>
+            <div id="micBtnSub" class="hidden sm:block text-[11px] text-slate-400">Listens continuously • 0.1s beep per count</div>
           </div>
         </button>
 
         <!-- Live Transcript & Last Parsed Result Box -->
-        <div class="mt-3 bg-slate-50 rounded-xl p-3 border border-slate-200">
-          <div class="flex items-center justify-between text-[11px] text-slate-500 font-semibold mb-1">
+        <div class="mt-2 sm:mt-3 bg-slate-50 rounded-xl p-2 sm:p-3 border border-slate-200">
+          <div class="flex items-center justify-between text-[10px] sm:text-[11px] text-slate-500 font-semibold mb-0.5 sm:mb-1">
             <span>HEARD / PARSED FEEDBACK</span>
-            <span id="micStatusPill" class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 text-[10px] font-bold">MIC IDLE</span>
+            <span id="micStatusPill" class="px-1.5 py-0.5 rounded-full bg-slate-200 text-slate-600 text-[9px] sm:text-[10px] font-bold">MIC IDLE</span>
           </div>
-          <div id="liveTranscript" class="mono text-xs sm:text-sm font-bold text-slate-800 min-h-[1.5rem] break-words">
+          <div id="liveTranscript" class="mono text-xs sm:text-sm font-bold text-slate-800 min-h-[1.1rem] sm:min-h-[1.5rem] truncate sm:break-words">
             Ready — say e.g. "4 vaar 25" or "Packet 8842 poly 44"
           </div>
-          <div id="parsedActionLog" class="text-xs text-emerald-700 font-semibold mt-1 min-h-[1.1rem]"></div>
+          <div id="parsedActionLog" class="hidden sm:block text-xs text-emerald-700 font-semibold mt-1 min-h-[1.1rem]"></div>
         </div>
 
         <!-- Voice Command Simulator / Text Tester -->
-        <div class="mt-3 pt-3 border-t border-slate-100">
+        <div class="hidden sm:block mt-3 pt-3 border-t border-slate-100">
           <label for="simInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-            Test Voice Grammar (Type or Tap Sample Phrase)
+            Type or Test Command
           </label>
           <form onsubmit="handleSimulatedSubmit(event)" class="flex gap-2">
-            <input id="simInput" type="text" placeholder='e.g. "4 vaar 20, 2 vaar 15, border 10"' class="flex-1 text-sm px-3 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-emerald-500 bg-white" />
-            <button type="submit" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold uppercase tracking-wider shrink-0 transition">
+            <input id="simInput" type="text" placeholder='e.g. "4 vaar 20, 2 vaar 15, border 10"' class="flex-1 text-sm px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-indigo-500 bg-white" />
+            <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold uppercase tracking-wider shrink-0 transition">
               Run
             </button>
           </form>
-
-          <!-- One-Tap Realistic Floor Command Chips -->
-          <div class="mt-2.5 flex flex-wrap gap-1.5">
-            <button type="button" onclick="simulatePhrase('એકવાર વીસ...')" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-800 border border-purple-200">
-              "એકવાર વીસ..."
-            </button>
-            <button type="button" onclick="simulatePhrase('ચારવાર ૨૫, બેવાર ૧૫, બોર્ડર ૧૦')" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200">
-              "ચારવાર ૨૫, બેવાર ૧૫, બોર્ડર ૧૦"
-            </button>
-            <button type="button" onclick="simulatePhrase('પેકેટ 904 પોલિએસ્ટર ચુંમાળીસ')" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200">
-              "પેકેટ 904 પોલિએસ્ટર ચુંમાળીસ"
-            </button>
-            <button type="button" onclick="simulatePhrase('મેઈન 4522')" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200">
-              "મેઈન 4522"
-            </button>
-            <button type="button" onclick="simulatePhrase('પાછળ')" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200">
-              "પાછળ" (Undo)
-            </button>
-          </div>
         </div>
       </div>
 
-      <!-- Quick-Tap Manual Counter Fallback Card -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
-        <div class="flex items-center justify-between mb-2.5">
-          <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">2. Quick-Tap Fallback (Zero Typing)</span>
-          <span class="text-[11px] font-semibold text-slate-400">Select qty → tap category</span>
+      <!-- Quick-Tap Manual Counter Fallback Card (Section 2) -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3 sm:p-4">
+        <div class="flex items-center justify-between mb-2 sm:mb-2.5">
+          <span class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-slate-500">2. Quick-Tap Fallback</span>
+          <span id="activeTapQtyBadge" class="mono text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200">Qty: 1</span>
         </div>
 
-        <!-- Bundle Quantity Selector -->
-        <div class="grid grid-cols-5 gap-1.5 mb-3">
-          <button type="button" onclick="selectTapQty(1)" data-qty="1" class="qty-pill py-2 rounded-xl text-xs font-extrabold border border-slate-300 bg-slate-50 text-slate-700">+1</button>
-          <button type="button" onclick="selectTapQty(5)" data-qty="5" class="qty-pill py-2 rounded-xl text-xs font-extrabold border border-slate-300 bg-slate-50 text-slate-700">+5</button>
-          <button type="button" onclick="selectTapQty(10)" data-qty="10" class="qty-pill py-2 rounded-xl text-xs font-extrabold border-2 border-emerald-600 bg-emerald-50 text-emerald-800">+10</button>
-          <button type="button" onclick="selectTapQty(20)" data-qty="20" class="qty-pill py-2 rounded-xl text-xs font-extrabold border border-slate-300 bg-slate-50 text-slate-700">+20</button>
-          <input id="customQtyInput" type="number" min="1" max="9999" placeholder="Qty" oninput="handleCustomQty(this.value)" class="py-2 px-2 rounded-xl text-xs font-bold text-center border border-slate-300 focus:outline-none focus:border-emerald-500" />
-        </div>
-
-        <!-- 5 Cloth Categories Tactile Grid -->
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-          <button type="button" onclick="tapLogCategory('1 Vaar')" class="p-3 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-95 text-white text-left transition shadow-sm">
-            <div class="text-[10px] text-slate-400 font-bold uppercase">Cat 1</div>
-            <div class="text-sm font-extrabold">1 Vaar</div>
+        <!-- 4 Vaar Categories on Top (Harmonious Soft-Accent Combos) -->
+        <div class="grid grid-cols-2 gap-1.5 sm:gap-2">
+          <button type="button" onclick="tapLogCategory('1 Vaar')" class="px-2.5 py-2 sm:p-3 rounded-xl bg-sky-50 hover:bg-sky-100 active:scale-[0.98] text-sky-950 border border-sky-200 flex items-center justify-between transition">
+            <span class="text-xs sm:text-sm font-extrabold">1 Vaar</span>
+            <span id="tapCount_1V" class="mono text-[11px] sm:text-xs font-extrabold px-1.5 py-0.5 rounded-md bg-white/90 text-sky-800 border border-sky-200">0</span>
           </button>
 
-          <button type="button" onclick="tapLogCategory('2 Vaar')" class="p-3 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-95 text-white text-left transition shadow-sm">
-            <div class="text-[10px] text-slate-400 font-bold uppercase">Cat 2</div>
-            <div class="text-sm font-extrabold">2 Vaar</div>
+          <button type="button" onclick="tapLogCategory('2 Vaar')" class="px-2.5 py-2 sm:p-3 rounded-xl bg-amber-50 hover:bg-amber-100 active:scale-[0.98] text-amber-950 border border-amber-200 flex items-center justify-between transition">
+            <span class="text-xs sm:text-sm font-extrabold">2 Vaar</span>
+            <span id="tapCount_2V" class="mono text-[11px] sm:text-xs font-extrabold px-1.5 py-0.5 rounded-md bg-white/90 text-amber-800 border border-amber-200">0</span>
           </button>
 
-          <button type="button" onclick="tapLogCategory('3 Vaar')" class="p-3 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-95 text-white text-left transition shadow-sm">
-            <div class="text-[10px] text-slate-400 font-bold uppercase">Cat 3</div>
-            <div class="text-sm font-extrabold">3 Vaar</div>
+          <button type="button" onclick="tapLogCategory('3 Vaar')" class="px-2.5 py-2 sm:p-3 rounded-xl bg-violet-50 hover:bg-violet-100 active:scale-[0.98] text-violet-950 border border-violet-200 flex items-center justify-between transition">
+            <span class="text-xs sm:text-sm font-extrabold">3 Vaar</span>
+            <span id="tapCount_3V" class="mono text-[11px] sm:text-xs font-extrabold px-1.5 py-0.5 rounded-md bg-white/90 text-violet-800 border border-violet-200">0</span>
           </button>
 
-          <button type="button" onclick="tapLogCategory('4 Vaar Allover')" class="col-span-2 sm:col-span-2 p-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-left transition shadow-sm">
-            <div class="text-[10px] text-emerald-100 font-bold uppercase">Most Common ("4 Vaar")</div>
-            <div class="text-sm font-extrabold">4 Vaar Allover</div>
-          </button>
-
-          <button type="button" onclick="tapLogCategory('4 Vaar Border')" class="col-span-2 sm:col-span-1 p-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white text-left transition shadow-sm">
-            <div class="text-[10px] text-indigo-200 font-bold uppercase">"Border"</div>
-            <div class="text-sm font-extrabold">4 Vaar Border</div>
+          <button type="button" onclick="tapLogCategory('4 Vaar Allover')" class="px-2.5 py-2 sm:p-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 active:scale-[0.98] text-emerald-950 border border-emerald-200 flex items-center justify-between transition">
+            <span class="text-xs sm:text-sm font-extrabold">4 Vaar Allover</span>
+            <span id="tapCount_4VAll" class="mono text-[11px] sm:text-xs font-extrabold px-1.5 py-0.5 rounded-md bg-white/90 text-emerald-800 border border-emerald-200">0</span>
           </button>
         </div>
-      </div>
 
-    </div>
+        <!-- 4 Vaar Border -->
+        <button type="button" onclick="tapLogCategory('4 Vaar Border')" class="mt-2 mb-3 w-full px-3.5 py-2.5 rounded-xl bg-slate-50 hover:bg-indigo-50/70 active:scale-[0.99] text-slate-800 hover:text-indigo-900 border border-slate-200 hover:border-indigo-200 flex items-center justify-between transition">
+          <span class="text-xs sm:text-sm font-extrabold">4 Vaar Border</span>
+          <span id="tapCount_4VBrd" class="mono text-xs font-extrabold px-2 py-0.5 rounded-md bg-white text-indigo-800 border border-slate-200">0</span>
+        </button>
 
-    <!-- RIGHT COLUMN: Live Google-Sheet Ready Table & Pivot Summary (7 cols on desktop) -->
-    <div class="lg:col-span-7 flex flex-col gap-4">
-
-      <!-- KPI Summary Strip -->
-      <div class="grid grid-cols-3 gap-2.5">
-        <div class="bg-white rounded-2xl p-3 border border-slate-200 shadow-sm">
-          <div class="text-[11px] font-bold text-slate-400 uppercase">Total Pieces</div>
-          <div id="kpiTotalPieces" class="mono text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">0</div>
-        </div>
-        <div class="bg-white rounded-2xl p-3 border border-slate-200 shadow-sm">
-          <div class="text-[11px] font-bold text-slate-400 uppercase">Main Packages</div>
-          <div id="kpiMainCount" class="mono text-xl sm:text-2xl font-extrabold text-amber-600 mt-0.5">0</div>
-        </div>
-        <div class="bg-white rounded-2xl p-3 border border-slate-200 shadow-sm">
-          <div class="text-[11px] font-bold text-slate-400 uppercase">Logged Rows</div>
-          <div id="kpiRowCount" class="mono text-xl sm:text-2xl font-extrabold text-emerald-600 mt-0.5">0</div>
+        <!-- 1–9 Digit Selector + Custom Manual Input Below Categories -->
+        <div class="grid grid-cols-5 gap-1.5">
+          <button type="button" onclick="selectTapQty(1)" data-qty="1" class="qty-pill py-2 rounded-xl text-xs font-extrabold border-2 border-indigo-600 bg-indigo-50 text-indigo-800 transition">1</button>
+          <button type="button" onclick="selectTapQty(2)" data-qty="2" class="qty-pill py-2 rounded-xl text-xs font-extrabold border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition">2</button>
+          <button type="button" onclick="selectTapQty(3)" data-qty="3" class="qty-pill py-2 rounded-xl text-xs font-extrabold border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition">3</button>
+          <button type="button" onclick="selectTapQty(4)" data-qty="4" class="qty-pill py-2 rounded-xl text-xs font-extrabold border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition">4</button>
+          <button type="button" onclick="selectTapQty(5)" data-qty="5" class="qty-pill py-2 rounded-xl text-xs font-extrabold border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition">5</button>
+          <button type="button" onclick="selectTapQty(6)" data-qty="6" class="qty-pill py-2 rounded-xl text-xs font-extrabold border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition">6</button>
+          <button type="button" onclick="selectTapQty(7)" data-qty="7" class="qty-pill py-2 rounded-xl text-xs font-extrabold border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition">7</button>
+          <button type="button" onclick="selectTapQty(8)" data-qty="8" class="qty-pill py-2 rounded-xl text-xs font-extrabold border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition">8</button>
+          <button type="button" onclick="selectTapQty(9)" data-qty="9" class="qty-pill py-2 rounded-xl text-xs font-extrabold border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition">9</button>
+          <input id="customQtyInput" type="number" inputmode="numeric" min="1" max="9999" placeholder="Other" oninput="handleCustomQty(this.value)" class="py-2 px-1.5 rounded-xl text-xs font-bold text-center border border-slate-300 focus:outline-none focus:border-indigo-500 bg-white" />
         </div>
       </div>
 
@@ -333,11 +324,11 @@
               <tr>
                 <th class="py-2.5 px-3">Main #</th>
                 <th class="py-2.5 px-3">Packet # / Tags</th>
-                <th class="py-2.5 px-2 text-right">1V</th>
-                <th class="py-2.5 px-2 text-right">2V</th>
-                <th class="py-2.5 px-2 text-right">3V</th>
-                <th class="py-2.5 px-2 text-right text-emerald-700">4V All</th>
-                <th class="py-2.5 px-2 text-right text-indigo-700">4V Brd</th>
+                <th class="py-2.5 px-2 text-right">1V ✎</th>
+                <th class="py-2.5 px-2 text-right">2V ✎</th>
+                <th class="py-2.5 px-2 text-right">3V ✎</th>
+                <th class="py-2.5 px-2 text-right text-emerald-700">4V All ✎</th>
+                <th class="py-2.5 px-2 text-right text-indigo-700">4V Brd ✎</th>
                 <th class="py-2.5 px-3 text-right">Total</th>
               </tr>
             </thead>
@@ -361,7 +352,7 @@
       <p id="modalDesc" class="text-xs text-slate-500 mt-1">Enter the unique printed number on the outer main package.</p>
 
       <form onsubmit="savePackageModal(event)" class="mt-4">
-        <input id="modalNumberInput" type="text" required placeholder="e.g. 4521" class="mono w-full text-lg font-bold px-3.5 py-3 rounded-xl border-2 border-slate-300 focus:outline-none focus:border-emerald-500" />
+        <input id="modalNumberInput" type="number" inputmode="numeric" pattern="[0-9]*" min="1" step="1" required placeholder="e.g. 4521" class="mono w-full text-lg font-bold px-3.5 py-3 rounded-xl border-2 border-slate-300 focus:outline-none focus:border-emerald-500" />
 
         <!-- Optional Attribute Checkboxes when opening a Smaller Packet -->
         <div id="modalSubFlags" class="hidden mt-3 grid grid-cols-2 gap-2">
@@ -387,27 +378,264 @@
     </div>
   </div>
 
+  <!-- Modal for Click-to-Edit Pivot Cell / Packet Row -->
+  <div id="pivotEditModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-5 border border-slate-200">
+      <h2 id="pivotEditTitle" class="text-base font-extrabold text-slate-900">Edit Packet Entry</h2>
+      <p id="pivotEditDesc" class="text-xs text-slate-500 mt-1">Update count (enter 0 to clear this category).</p>
+
+      <form onsubmit="savePivotEditModal(event)" class="mt-4">
+        <div id="pivotQtyFieldWrap">
+          <label for="pivotQtyInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Pieces Count</label>
+          <div class="flex gap-2">
+            <input id="pivotQtyInput" type="number" inputmode="numeric" min="0" max="99999" step="1" class="mono flex-1 text-lg font-bold px-3.5 py-2.5 rounded-xl border-2 border-slate-300 focus:outline-none focus:border-emerald-500" />
+            <button type="button" id="pivotVoiceQtyBtn" onclick="startPivotVoiceInput('qty')" title="Speak new count" class="px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm flex items-center gap-1.5 shrink-0 transition active:scale-95">
+              <span>🎤</span>
+              <span id="pivotVoiceQtyLabel">Speak</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="pivotMetaFieldWrap" class="hidden space-y-3">
+          <div>
+            <label for="pivotMainInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Main Package #</label>
+            <div class="flex gap-2">
+              <input id="pivotMainInput" type="text" required class="mono flex-1 text-base font-bold px-3 py-2 rounded-xl border-2 border-slate-300 focus:outline-none focus:border-amber-500" />
+              <button type="button" id="pivotVoiceMainBtn" onclick="startPivotVoiceInput('main')" title="Speak Main #" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center gap-1 shrink-0 transition">
+                <span>🎤</span>
+                <span>Speak</span>
+              </button>
+            </div>
+          </div>
+          <div>
+            <label for="pivotSubInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Smaller Packet # / Direct</label>
+            <div class="flex gap-2">
+              <input id="pivotSubInput" type="text" required class="mono flex-1 text-base font-bold px-3 py-2 rounded-xl border-2 border-slate-300 focus:outline-none focus:border-sky-500" />
+              <button type="button" id="pivotVoiceSubBtn" onclick="startPivotVoiceInput('sub')" title="Speak Packet # or Direct" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center gap-1 shrink-0 transition">
+                <span>🎤</span>
+                <span>Speak</span>
+              </button>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer text-xs font-bold">
+              <input id="pivotPolyCheck" type="checkbox" class="w-4 h-4 accent-emerald-600" />
+              <span>Polyester</span>
+            </label>
+            <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer text-xs font-bold">
+              <input id="pivotInchCheck" type="checkbox" class="w-4 h-4 accent-emerald-600" />
+              <span>44-Inch</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="mt-4 flex items-center justify-between gap-2">
+          <button type="button" id="pivotDeleteRowBtn" onclick="deletePivotPacketRow()" class="px-3 py-2 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50">
+            Delete Packet
+          </button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" onclick="closePivotEditModal()" class="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">
+              Cancel
+            </button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">
+              Save
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Separate Modal for Smart Accent & 1-100 Voice Trainer -->
+  <div id="trainerModal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-xs z-50 hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200 my-auto flex flex-col max-h-[92vh]">
+
+      <!-- Modal Header -->
+      <div class="bg-slate-900 text-white px-4 py-3.5 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-base shrink-0">🎙️</div>
+          <div class="min-w-0">
+            <h2 class="text-sm sm:text-base font-extrabold leading-tight truncate">Voice & Accent Trainer</h2>
+            <p class="text-[11px] text-slate-400 truncate">Auto-saves pronunciation rules on this device</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeTrainerModal()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-extrabold border border-slate-700 shrink-0 transition">
+          ✕ Close
+        </button>
+      </div>
+
+      <!-- Mode Switcher Tabs: Smart Training vs. Quick Custom Fix -->
+      <div class="px-4 pt-3 pb-2 bg-slate-50 border-b border-slate-200 shrink-0">
+        <div class="grid grid-cols-2 gap-1.5 bg-slate-200/80 p-1 rounded-xl">
+          <button type="button" id="trainerTabSmartBtn" onclick="switchTrainerTab('smart')" class="py-2 px-3 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-xs flex items-center justify-center gap-1.5 transition">
+            <span>🎯</span>
+            <span>Smart Training</span>
+          </button>
+          <button type="button" id="trainerTabCustomBtn" onclick="switchTrainerTab('custom')" class="py-2 px-3 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5 transition">
+            <span>⚡</span>
+            <span>Custom Phrase Fix</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Scrollable Body -->
+      <div class="p-4 overflow-y-auto space-y-3.5">
+
+        <!-- VIEW A: SMART GUIDED TRAINING (4 STRUCTURED TRACKS) -->
+        <div id="trainerSmartPane" class="space-y-3">
+          <!-- 4 Track Pills -->
+          <div>
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">Select Calibration Track</div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+              <button type="button" id="trackPill_core" onclick="jumpCalibSection('core')" class="track-pill px-2.5 py-2 rounded-xl bg-amber-500 text-slate-950 text-[11px] font-extrabold text-center shadow-2xs transition">1. Floor Cmds</button>
+              <button type="button" id="trackPill_x9" onclick="jumpCalibSection('x9')" class="track-pill px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold text-center transition">2. x9 (19–99)</button>
+              <button type="button" id="trackPill_x2" onclick="jumpCalibSection('x2')" class="track-pill px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold text-center transition">3. x2 (12–92)</button>
+              <button type="button" id="trackPill_count" onclick="jumpCalibSection('count')" class="track-pill px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold text-center transition">4. Count 1–100</button>
+            </div>
+          </div>
+
+          <!-- Active Prompt Spotlight Card -->
+          <div class="p-3.5 rounded-2xl bg-gradient-to-br from-amber-50 to-orange-50/60 border border-amber-200/90 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <span id="calibStepLabel" class="text-[10px] font-extrabold uppercase tracking-wider text-amber-800">Prompt 1 of 19</span>
+                <span id="calibCategoryTag" class="px-2 py-0.5 rounded-md bg-amber-200/90 text-amber-950 text-[9px] font-extrabold uppercase">CORE</span>
+              </div>
+              <div class="flex items-center gap-1">
+                <button type="button" onclick="prevCalibPrompt()" title="Previous prompt" class="w-7 h-7 rounded-lg bg-white hover:bg-amber-100 border border-amber-300 text-xs font-extrabold text-slate-700 flex items-center justify-center transition">◀</button>
+                <button type="button" onclick="nextCalibPrompt()" title="Next prompt" class="px-2.5 h-7 rounded-lg bg-white hover:bg-amber-100 border border-amber-300 text-[11px] font-extrabold text-slate-700 flex items-center justify-center transition">Skip ▶</button>
+              </div>
+            </div>
+
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Read This Phrase Aloud</div>
+              <div id="calibTargetPrompt" class="text-base sm:text-lg font-extrabold text-slate-900 mt-0.5 leading-snug">Main 3950</div>
+              <div id="calibTargetHint" class="text-xs text-slate-600 mt-1">Say: "મેઈન ઓગણચાલીસ પચાસ" or "Main 39 50"</div>
+            </div>
+
+            <button type="button" id="calibToggleBtn" onclick="toggleCalibrationMic()" class="w-full py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 shadow-xs transition active:scale-[0.99]">
+              <span id="calibBtnIcon">🎙️</span>
+              <span id="calibBtnText">Start Guided Training</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- VIEW B: QUICK CUSTOM PHRASE FIX (SEPARATE TAB) -->
+        <div id="trainerCustomPane" class="hidden space-y-3">
+          <div class="p-3.5 rounded-2xl bg-sky-50/70 border border-sky-200 space-y-3">
+            <div>
+              <div class="text-xs font-extrabold text-slate-900">Fix Any Phrase That Failed on the Floor</div>
+              <p class="text-[11px] text-slate-600 mt-0.5">1. Tap keyword tags + type digits &nbsp;→&nbsp; 2. Tap <strong>Teach via Voice</strong> and speak it once.</p>
+            </div>
+
+            <!-- Zero-Typo Keyword Chips -->
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="appendCustomToken('Main')" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 text-[11px] font-extrabold transition">+ Main</button>
+              <button type="button" onclick="appendCustomToken('Packet')" class="px-2.5 py-1 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-950 text-[11px] font-extrabold transition">+ Packet</button>
+              <button type="button" onclick="appendCustomToken('1 Vaar')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 text-[11px] font-bold transition">+ 1 Vaar</button>
+              <button type="button" onclick="appendCustomToken('2 Vaar')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 text-[11px] font-bold transition">+ 2 Vaar</button>
+              <button type="button" onclick="appendCustomToken('3 Vaar')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 text-[11px] font-bold transition">+ 3 Vaar</button>
+              <button type="button" onclick="appendCustomToken('4 Vaar')" class="px-2.5 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-950 text-[11px] font-extrabold transition">+ 4 Vaar</button>
+              <button type="button" onclick="appendCustomToken('Border')" class="px-2.5 py-1 rounded-lg bg-indigo-100 hover:bg-indigo-200 text-indigo-950 text-[11px] font-extrabold transition">+ Border</button>
+              <button type="button" onclick="appendCustomToken('Polyester')" class="px-2.5 py-1 rounded-lg bg-purple-100 hover:bg-purple-200 text-purple-950 text-[11px] font-bold transition">+ Poly</button>
+              <button type="button" onclick="appendCustomToken('44')" class="px-2.5 py-1 rounded-lg bg-teal-100 hover:bg-teal-200 text-teal-950 text-[11px] font-bold transition">+ 44"</button>
+              <button type="button" onclick="appendCustomToken('Direct')" class="px-2.5 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-[11px] font-bold transition">+ Direct</button>
+              <button type="button" onclick="appendCustomToken('Pachad')" class="px-2.5 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-950 text-[11px] font-bold transition">+ Pachad</button>
+            </div>
+
+            <!-- Target Builder Input & Speak Trigger -->
+            <form onsubmit="addCustomCalibPrompt(event)" class="space-y-2">
+              <div class="flex gap-1.5">
+                <input id="customCalibTargetInput" type="text" placeholder='e.g. "Main 3950" or "2 Vaar 39"' class="mono flex-1 min-w-0 text-xs sm:text-sm font-bold px-3 py-2.5 rounded-xl border-2 border-slate-300 focus:outline-none focus:border-sky-500 bg-white" />
+                <button type="button" onclick="clearCustomBuilderInput()" title="Clear input" class="px-3 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-extrabold shrink-0">✕</button>
+              </div>
+              <button type="submit" id="customTeachBtn" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 shadow-xs transition active:scale-[0.99]">
+                <span id="customTeachIcon">🎤</span>
+                <span id="customTeachText">Teach This Target via Voice</span>
+              </button>
+            </form>
+
+            <!-- Active Custom Target Listening Banner -->
+            <div id="customActiveTargetBox" class="hidden p-2.5 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-[10px] font-extrabold uppercase tracking-wider text-rose-600">Listening for custom target:</div>
+                <div id="customActiveTargetLabel" class="mono text-xs sm:text-sm font-extrabold text-slate-900 truncate">Main 3950</div>
+              </div>
+              <button type="button" onclick="stopAllTrainingMic()" class="px-2.5 py-1.5 rounded-lg bg-rose-600 text-white text-[11px] font-extrabold shrink-0">
+                ⏹ Stop
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SHARED FOOTER CONTROLS: LEARNED RULES & LIVE LOG -->
+        <div class="pt-1 border-t border-slate-100 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <button type="button" onclick="toggleLearnedRulesDrawer()" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-extrabold flex items-center gap-1.5 transition">
+              <span>📚 Active Rules</span>
+              <span id="learnedCountDrawerBadge" class="px-1.5 py-0.2 rounded-full bg-emerald-600 text-white text-[10px]">0</span>
+            </button>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="copyCalibrationTranscript()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition">
+                📋 Copy Log
+              </button>
+              <button type="button" onclick="clearLearnedAliases()" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-100 hover:text-rose-700 text-slate-500 text-xs font-bold transition">
+                Reset All
+              </button>
+            </div>
+          </div>
+
+          <!-- Active Learned Rules Drawer -->
+          <div id="learnedRulesDrawer" class="hidden p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-1.5 max-h-28 overflow-y-auto">
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-800">Phone-Learned Rules (Tap ✕ to delete)</div>
+            <div id="learnedRulesList" class="flex flex-wrap gap-1.5 text-xs"></div>
+          </div>
+
+          <textarea id="calibTranscriptBox" rows="3" readonly placeholder="Live training transcript & auto-learned rules appear here..." class="mono w-full text-[11px] p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 focus:outline-none resize-none"></textarea>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
   <!-- Hidden textarea fallback for reliable clipboard copying inside iframes -->
   <textarea id="clipboardHelper" class="sr-only" aria-hidden="true"></textarea>
 
   <script>
     // =========================================================================
-    // 1. GLOBAL APPLICATION STATE & LOCALSTORAGE PERSISTENCE
+    // 1. APPLICATION STATE & LOCALSTORAGE PERSISTENCE
     // =========================================================================
     const STORAGE_KEY = 'vaarlog_floor_state_v1';
 
     const state = {
       mainPkg: '4521',
-      subPkg: 'Direct',
+      subPkg: 'Direct 1',
       polyester: false,
       inch44: false,
-      tapQty: 10,
-      audioMode: 'speed', // 'speed' (0.1s micro-beeps + context speech) | 'silent' (flash only)
+      tapQty: 1,
+      audioMode: 'speed', // 'speed' | 'silent'
+      voiceLang: 'gu-IN',
       isListening: false,
       activeTab: 'raw',
       batchCounter: 0,
       logs: []
     };
+
+    // Finds the next sequential unnumbered Direct packet label ("Direct 1", "Direct 2", ...) for a Main Package
+    function getNextDirectLabel(mainPkgId) {
+      let maxNum = 0;
+      state.logs.forEach(r => {
+        if (r.mainPkg === mainPkgId && typeof r.subPkg === 'string') {
+          if (r.subPkg === 'Direct') {
+            maxNum = Math.max(maxNum, 1);
+          } else {
+            const m = r.subPkg.match(/^Direct\s+(\d+)$/i);
+            if (m) maxNum = Math.max(maxNum, parseInt(m[1], 10));
+          }
+        }
+      });
+      return `Direct ${maxNum + 1}`;
+    }
 
     function saveStateToStorage() {
       try {
@@ -417,77 +645,119 @@
           polyester: state.polyester,
           inch44: state.inch44,
           audioMode: state.audioMode,
+          voiceLang: state.voiceLang,
           batchCounter: state.batchCounter,
           logs: state.logs
         };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-      } catch (e) {}
+      } catch (e) {
+        // Ignore storage quota or private browsing errors
+      }
     }
 
     function loadStateFromStorage() {
       try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          state.mainPkg = parsed.mainPkg || '4521';
-          state.subPkg = parsed.subPkg || 'Direct';
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.logs)) {
+          state.mainPkg = parsed.mainPkg ? String(parsed.mainPkg) : '4521';
+          state.subPkg = parsed.subPkg ? (parsed.subPkg === 'Direct' ? 'Direct 1' : String(parsed.subPkg)) : 'Direct 1';
           state.polyester = Boolean(parsed.polyester);
           state.inch44 = Boolean(parsed.inch44);
           state.audioMode = parsed.audioMode || 'speed';
-          state.batchCounter = parsed.batchCounter || 0;
-          state.logs = Array.isArray(parsed.logs) ? parsed.logs : [];
+          state.voiceLang = parsed.voiceLang || 'gu-IN';
+          state.batchCounter = Number(parsed.batchCounter) || 0;
+          state.logs = parsed.logs;
           return true;
         }
-      } catch (e) {}
+      } catch (e) {
+        return false;
+      }
       return false;
     }
 
     function seedSampleData() {
+      const now = new Date().toTimeString().slice(0, 8);
       state.mainPkg = '4521';
-      state.subPkg = 'Direct';
+      state.subPkg = 'Direct 1';
       state.polyester = false;
       state.inch44 = false;
-      state.batchCounter = 0;
-      state.logs = [];
+      state.batchCounter = 2;
+      state.logs = [
+        {
+          id: 1,
+          batchId: 1,
+          time: now,
+          mainPkg: '4521',
+          subPkg: 'Direct 1',
+          polyester: false,
+          inch44: false,
+          category: '4 Vaar Allover',
+          pieces: 25
+        },
+        {
+          id: 2,
+          batchId: 2,
+          time: now,
+          mainPkg: '4521',
+          subPkg: '904',
+          polyester: false,
+          inch44: false,
+          category: '2 Vaar',
+          pieces: 15
+        },
+        {
+          id: 3,
+          batchId: 2,
+          time: now,
+          mainPkg: '4521',
+          subPkg: '904',
+          polyester: false,
+          inch44: false,
+          category: '4 Vaar Border',
+          pieces: 10
+        }
+      ];
     }
 
     // =========================================================================
-    // 2. TIERED LOW-LATENCY AUDIO & VISUAL FEEDBACK ENGINE
+    // 2. TIERED LOW-LATENCY AUDIO & SCREEN FLASH CUES
     // =========================================================================
     let audioCtx = null;
 
     function ensureAudioCtx() {
       if (!audioCtx) {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (AudioContextClass) {
-          audioCtx = new AudioContextClass();
-        }
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
       }
       if (audioCtx && audioCtx.state === 'suspended') {
-        audioCtx.resume().catch(() => {});
+        audioCtx.resume();
       }
     }
 
-    function playTone(freq, durationSec, delaySec = 0, type = 'sine', gainVal = 0.22) {
-      if (state.audioMode === 'silent') return;
+    function playTone(freq, durationSec, delaySec = 0, type = 'sine', gainVal = 0.18) {
       ensureAudioCtx();
       if (!audioCtx) return;
+      const now = audioCtx.currentTime + delaySec;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(gainVal, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + durationSec);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + durationSec);
+    }
 
-      try {
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delaySec);
-
-        gain.gain.setValueAtTime(gainVal, audioCtx.currentTime + delaySec);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delaySec + durationSec);
-
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-
-        osc.start(audioCtx.currentTime + delaySec);
-        osc.stop(audioCtx.currentTime + delaySec + durationSec);
-      } catch (e) {}
+    function flashScreen(color) {
+      const el = document.getElementById('screenFlash');
+      if (!el) return;
+      el.classList.remove('animate-flash-green', 'animate-flash-red');
+      void el.offsetWidth;
+      el.classList.add(color === 'green' ? 'animate-flash-green' : 'animate-flash-red');
     }
 
     function speakShort(text) {
@@ -495,150 +765,187 @@
       try {
         window.speechSynthesis.cancel();
         const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = state.voiceLang || 'gu-IN';
         utter.rate = 1.25;
         utter.pitch = 1.05;
-        utter.volume = 0.9;
+        utter.volume = 0.95;
+
+        // Pick a matching regional voice if available on the device
+        const voices = window.speechSynthesis.getVoices();
+        const targetPrefix = (state.voiceLang || 'gu-IN').split('-')[0];
+        const matchedVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith(targetPrefix));
+        if (matchedVoice) {
+          utter.voice = matchedVoice;
+        }
+
+        // Prevent mic from hearing its own TTS confirmation or losing Android audio focus
+        utter.onstart = () => {
+          state.isSpeaking = true;
+        };
+        utter.onend = () => {
+          state.isSpeaking = false;
+        };
+        utter.onerror = () => {
+          state.isSpeaking = false;
+        };
+
         window.speechSynthesis.speak(utter);
-      } catch (e) {}
-    }
-
-    function triggerScreenFlash(type) {
-      const el = document.getElementById('screenFlash');
-      if (!el) return;
-      el.classList.remove('animate-flash-green', 'animate-flash-red');
-      void el.offsetWidth; // trigger reflow
-      el.classList.add(type === 'error' ? 'animate-flash-red' : 'animate-flash-green');
-    }
-
-    // 0.1s rapid micro-beeps (1 beep per category logged in a burst)
-    function cueCountSuccess(count = 1) {
-      triggerScreenFlash('success');
-      const beeps = Math.min(count, 5);
-      for (let i = 0; i < beeps; i++) {
-        playTone(960 + i * 80, 0.085, i * 0.11, 'sine', 0.25);
+      } catch (e) {
+        state.isSpeaking = false;
       }
     }
 
-    // Short spoken confirmation only on package/modifier changes
+    function formatLocalizedCue(label) {
+      const lang = state.voiceLang || 'gu-IN';
+      if (lang === 'gu-IN') {
+        return label
+          .replace(/\bMain\b/gi, 'મેઈન')
+          .replace(/\bPacket\b/gi, 'પેકેટ')
+          .replace(/\bPolyester\b/gi, 'પોલિએસ્ટર')
+          .replace(/\b44-inch\b/gi, 'ચુંમાળીસ ઇંચ')
+          .replace(/\bDirect loose\b/gi, 'ડાયરેક્ટ')
+          .replace(/\bRegular\b/gi, 'રેગ્યુલર')
+          .replace(/\bRepeat\b/gi, 'ફરી બોલો');
+      }
+      if (lang === 'hi-IN') {
+        return label
+          .replace(/\bMain\b/gi, 'मेन')
+          .replace(/\bPacket\b/gi, 'पैकेट')
+          .replace(/\bPolyester\b/gi, 'पॉलिएस्टर')
+          .replace(/\b44-inch\b/gi, 'चौवालीस इंच')
+          .replace(/\bDirect loose\b/gi, 'डायरेक्ट')
+          .replace(/\bRegular\b/gi, 'रेगुलर')
+          .replace(/\bRepeat\b/gi, 'फिर बोलें');
+      }
+      return label;
+    }
+
     function cueContextSwitch(label) {
-      triggerScreenFlash('success');
-      playTone(660, 0.1, 0, 'triangle', 0.2);
-      speakShort(label);
+      flashScreen('green');
+      playTone(660, 0.09, 0, 'triangle', 0.18);
+      playTone(880, 0.11, 0.1, 'triangle', 0.18);
+      speakShort(formatLocalizedCue(label));
     }
 
-    // Double low tone + exact removed count on Undo
-    function cueUndo(summaryText) {
-      triggerScreenFlash('error');
-      playTone(340, 0.12, 0, 'sawtooth', 0.18);
-      playTone(260, 0.16, 0.14, 'sawtooth', 0.18);
-      speakShort(summaryText);
+    function cueUndo(label) {
+      flashScreen('red');
+      playTone(440, 0.12, 0, 'sawtooth', 0.15);
+      playTone(310, 0.16, 0.13, 'sawtooth', 0.15);
+      const lang = state.voiceLang || 'gu-IN';
+      speakShort(lang === 'gu-IN' ? 'પાછળ, એન્ટ્રી રદ' : lang === 'hi-IN' ? 'पीछे, एंट्री रद्द' : label);
     }
 
-    // Low error buzz when noise garbles a count
-    function cueError(msg = 'Repeat') {
-      triggerScreenFlash('error');
-      playTone(190, 0.25, 0, 'sawtooth', 0.22);
-      speakShort(msg);
+    function cueError(label) {
+      flashScreen('red');
+      playTone(220, 0.22, 0, 'sawtooth', 0.2);
+      speakShort(formatLocalizedCue(label));
+    }
+
+    function cueCountSuccess(count = 1) {
+      flashScreen('green');
+      for (let i = 0; i < Math.min(count, 4); i++) {
+        playTone(980, 0.08, i * 0.11, 'sine', 0.2);
+      }
     }
 
     function toggleAudioMode() {
       state.audioMode = state.audioMode === 'speed' ? 'silent' : 'speed';
       const icon = document.getElementById('audioModeIcon');
       const label = document.getElementById('audioModeLabel');
-      if (state.audioMode === 'speed') {
-        icon.textContent = '🔊';
-        label.textContent = 'Speed Audio';
-        ensureAudioCtx();
-        playTone(880, 0.08);
-      } else {
+      if (state.audioMode === 'silent') {
         icon.textContent = '🔇';
         label.textContent = 'Silent Flash';
+        showToast('Silent + Screen Flash mode active', 'info');
+      } else {
+        icon.textContent = '🔊';
+        label.textContent = 'Speed Audio';
+        showToast('Speed Audio cues active', 'success');
       }
       saveStateToStorage();
     }
 
     // =========================================================================
-    // 3. GUJARATI / HINDI / ENGLISH PHONETIC & NUMBER PARSER (1 TO 100+)
+    // 3. GUJARATI / HINDI / ENGLISH PHONETIC & NUMBER PARSER (1 TO 10,000+)
     // =========================================================================
     const INDIC_NUMBER_WORDS = {
       // 0 - 10
       'zero': 0, 'shunya': 0, 'શૂન્ય': 0, 'शून्य': 0,
       'ek': 1, 'one': 1, 'એક': 1, 'एक': 1,
-      'be': 2, 'do': 2, 'two': 2, 'બે': 2, 'दो': 2,
-      'tran': 3, 'teen': 3, 'three': 3, 'ત્રણ': 3, 'तीन': 3,
-      'char': 4, 'four': 4, 'ચાર': 4, 'चार': 4,
+      'be': 2, 'bay': 2, 'do': 2, 'two': 2, 'બે': 2, 'दो': 2,
+      'tran': 3, 'trun': 3, 'teen': 3, 'three': 3, 'ત્રણ': 3, 'तीन': 3,
+      'char': 4, 'chaar': 4, 'four': 4, 'ચાર': 4, 'चार': 4,
       'panch': 5, 'paanch': 5, 'five': 5, 'પાંચ': 5, 'पांच': 5, 'पाँच': 5,
-      'chha': 6, 'chhe': 6, 'six': 6, 'છ': 6, 'छह': 6, 'छ': 6,
+      'chha': 6, 'chhe': 6, 'chhah': 6, 'six': 6, 'છ': 6, 'छह': 6, 'छ': 6,
       'saat': 7, 'sat': 7, 'seven': 7, 'સાત': 7, 'सात': 7,
       'aath': 8, 'ath': 8, 'eight': 8, 'આઠ': 8, 'आठ': 8,
       'nav': 9, 'nau': 9, 'nine': 9, 'નવ': 9, 'नौ': 9,
       'das': 10, 'ten': 10, 'દસ': 10, 'दस': 10,
       // 11 - 20
-      'agiyar': 11, 'gyarah': 11, 'eleven': 11, 'અગિયાર': 11, 'ग्यारह': 11,
+      'agiyar': 11, 'agyar': 11, 'gyarah': 11, 'eleven': 11, 'અગિયાર': 11, 'ग्यारह': 11,
       'bar': 12, 'baar': 12, 'barah': 12, 'twelve': 12, 'બાર': 12, 'बारह': 12,
       'ter': 13, 'terah': 13, 'thirteen': 13, 'તેર': 13, 'तेरह': 13,
       'chaud': 14, 'chaudah': 14, 'fourteen': 14, 'ચૌદ': 14, 'चौदह': 14,
       'pandar': 15, 'pandrah': 15, 'fifteen': 15, 'પંદર': 15, 'पंद्रह': 15,
       'sol': 16, 'solah': 16, 'sixteen': 16, 'સોળ': 16, 'सोलह': 16,
-      'sattar': 17, 'satrah': 17, 'seventeen': 17, 'સત્તર': 17, 'सत्रह': 17,
-      'adhar': 18, 'atharah': 18, 'eighteen': 18, 'અઢાર': 18, 'अठारह': 18,
-      'ognis': 19, 'unnis': 19, 'nineteen': 19, 'ઓગણીસ': 19, 'उन्नीस': 19,
-      'vis': 20, 'bees': 20, 'twenty': 20, 'વીસ': 20, 'बीस': 20,
+      'satrah': 17, 'seventeen': 17, 'સત્તર': 17, 'सत्रह': 17,
+      'adhar': 18, 'adhaar': 18, 'atharah': 18, 'eighteen': 18, 'અઢાર': 18, 'अठारह': 18,
+      'ognis': 19, 'ognish': 19, 'unnis': 19, 'nineteen': 19, 'ઓગણીસ': 19, 'उन्नीस': 19,
+      'vis': 20, 'vees': 20, 'bees': 20, 'twenty': 20, 'વીસ': 20, 'बीस': 20,
       // 21 - 30
-      'ekvis': 21, 'ikkis': 21, 'એકવીસ': 21, 'इक्कीस': 21,
-      'bavis': 22, 'bais': 22, 'બાવીસ': 22, 'बाईस': 22,
-      'trevis': 23, 'teis': 23, 'ત્રેવીસ': 23, 'तेईस': 23,
-      'chovis': 24, 'chaubis': 24, 'ચોવીસ': 24, 'चौबीस': 24,
-      'pachis': 25, 'pachchis': 25, 'પચ્ચીસ': 25, 'पच्चीस': 25,
-      'chhavvis': 26, 'chhabbis': 26, 'છવ્વીસ': 26, 'छब्बीस': 26,
-      'sattavis': 27, 'sattais': 27, 'સત્તાવીસ': 27, 'सत्ताईस': 27,
-      'atthavis': 28, 'atthais': 28, 'અઠ્ઠાવીસ': 28, 'अट्ठाईस': 28,
-      'ogantris': 29, 'untis': 29, 'ઓગણત્રીસ': 29, 'उनतीस': 29,
-      'tris': 30, 'tees': 30, 'thirty': 30, 'ત્રીસ': 30, 'तीस': 30,
+      'ekvis': 21, 'ekvees': 21, 'ikkis': 21, 'એકવીસ': 21, 'इक्कीस': 21,
+      'bavis': 22, 'baavis': 22, 'bavees': 22, 'bais': 22, 'baais': 22, 'બાવીસ': 22, 'बाईस': 22,
+      'trevis': 23, 'trevees': 23, 'teis': 23, 'ત્રેવીસ': 23, 'तेईस': 23,
+      'chovis': 24, 'chovees': 24, 'chaubis': 24, 'ચોવીસ': 24, 'चौबीस': 24,
+      'pachis': 25, 'pachhis': 25, 'pachchees': 25, 'પચ્ચીસ': 25, 'पच्चीस': 25,
+      'chhavvis': 26, 'chhavis': 26, 'chhabbis': 26, 'છવ્વીસ': 26, 'छब्बीस': 26,
+      'sattavis': 27, 'sattavees': 27, 'sattais': 27, 'સત્તાવીસ': 27, 'सत्ताईस': 27,
+      'atthavis': 28, 'athavis': 28, 'atthais': 28, 'અઠ્ઠાવીસ': 28, 'अट्ठाईस': 28,
+      'ogantris': 29, 'ogantrees': 29, 'untis': 29, 'ઓગણત્રીસ': 29, 'उनतीस': 29,
+      'tris': 30, 'trees': 30, 'tees': 30, 'thirty': 30, 'ત્રીસ': 30, 'तीस': 30,
       // 31 - 40
-      'ektris': 31, 'ikattis': 31, 'એકત્રીસ': 31, 'इकतीस': 31,
-      'batris': 32, 'battis': 32, 'બત્રીસ': 32, 'बत्तीस': 32,
-      'tetris': 33, 'taintis': 33, 'તેત્રીસ': 33, 'तैंतीस': 33,
-      'chotris': 34, 'chauntis': 34, 'ચોત્રીસ': 34, 'चौंतीस': 34,
-      'panchtris': 35, 'paintis': 35, 'પાંત્રીસ': 35, 'पैंतीस': 35,
-      'chhatris': 36, 'chhattis': 36, 'છત્રીસ': 36, 'छत्तीस': 36,
-      'sadtris': 37, 'saintis': 37, 'સડત્રીસ': 37, 'सैंतीस': 37,
-      'adatris': 38, 'adtis': 38, 'અડત્રીસ': 38, 'अड़तीस': 38,
-      'oganchalis': 39, 'untalis': 39, 'ઓગણચાલીસ': 39, 'उनतालीस': 39,
-      'chalis': 40, 'challis': 40, 'forty': 40, 'ચાલીસ': 40, 'चालीस': 40,
+      'ektris': 31, 'ektrees': 31, 'ikattis': 31, 'એકત્રીસ': 31, 'इकतीस': 31,
+      'batris': 32, 'batrees': 32, 'battis': 32, 'બત્રીસ': 32, 'बत्तीस': 32,
+      'tetris': 33, 'tetrees': 33, 'taintis': 33, 'તેત્રીસ': 33, 'तैंतीस': 33,
+      'chotris': 34, 'chotrees': 34, 'chauntis': 34, 'ચોત્રીસ': 34, 'चौंतीस': 34,
+      'panchtris': 35, 'paantris': 35, 'paintis': 35, 'પાંત્રીસ': 35, 'पैंतीस': 35,
+      'chhatris': 36, 'chhatrees': 36, 'chhattis': 36, 'છત્રીસ': 36, 'छत्तीस': 36,
+      'sadtris': 37, 'sadtrees': 37, 'saintis': 37, 'સડત્રીસ': 37, 'सैंतीस': 37,
+      'adatris': 38, 'adtrees': 38, 'adtis': 38, 'અડત્રીસ': 38, 'अड़तीस': 38,
+      'oganchalis': 39, 'oganchalees': 39, 'oganchallis': 39, 'oganchalish': 39, 'uganchalis': 39, 'untalis': 39, 'ઓગણચાલીસ': 39, 'ઓગણચાલિસ': 39, 'उनतालीस': 39,
+      'chalis': 40, 'chalees': 40, 'challis': 40, 'forty': 40, 'ચાલીસ': 40, 'चालीस': 40,
       // 41 - 50
-      'ektalis': 41, 'iktalis': 41, 'એકતાળીસ': 41, 'इकतालीस': 41,
-      'betalis': 42, 'bayalis': 42, 'બેતાળીસ': 42, 'बयालीस': 42,
-      'tetalis': 43, 'taintalis': 43, 'તેતાળીસ': 43, 'तैंतालीस': 43,
-      'chummalis': 44, 'chomalis': 44, 'chawalis': 44, 'chauwalis': 44, 'ચુંમાળીસ': 44, 'ચોમાલીસ': 44, 'चौवालीस': 44, 'चवालीस': 44,
-      'pistalis': 45, 'paintalis': 45, 'પિસ્તાળીસ': 45, 'पैंतालीस': 45,
-      'chhetalis': 46, 'chhiyalis': 46, 'છેતાળીસ': 46, 'छियालीस': 46,
-      'sudtalis': 47, 'saintalis': 47, 'સુડતાળીસ': 47, 'सैंतालीस': 47,
-      'adtalis': 48, 'adtalis': 48, 'અડતાળીસ': 48, 'अड़तालीस': 48,
-      'oganpachas': 49, 'unchas': 49, 'ઓગણપચાસ': 49, 'उनचास': 49,
+      'ektalis': 41, 'ektalees': 41, 'iktalis': 41, 'એકતાળીસ': 41, 'इकतालीस': 41,
+      'betalis': 42, 'betalees': 42, 'bayalis': 42, 'બેતાળીસ': 42, 'बयालीस': 42,
+      'tetalis': 43, 'tetalees': 43, 'taintalis': 43, 'તેતાળીસ': 43, 'तैंतालीस': 43,
+      'chummalis': 44, 'chummalees': 44, 'chomalis': 44, 'chawalis': 44, 'chauwalis': 44, 'ચુંમાળીસ': 44, 'ચોમાલીસ': 44, 'चौवालीस': 44, 'चवालीस': 44,
+      'pistalis': 45, 'pistalees': 45, 'paintalis': 45, 'પિસ્તાળીસ': 45, 'पैंतालीस': 45,
+      'chhetalis': 46, 'chhetalees': 46, 'chhiyalis': 46, 'છેતાળીસ': 46, 'छियालीस': 46,
+      'sudtalis': 47, 'sudtalees': 47, 'saintalis': 47, 'સુડતાળીસ': 47, 'सैंतालीस': 47,
+      'adtalis': 48, 'adtalees': 48, 'અડતાળીસ': 48, 'अड़तालीस': 48,
+      'oganpachas': 49, 'oganpachaas': 49, 'unchas': 49, 'ઓગણપચાસ': 49, 'उनचास': 49,
       'pachaas': 50, 'pachas': 50, 'fifty': 50, 'પચાસ': 50, 'पचास': 50,
       // 51 - 60
-      'ekavan': 51, 'ikyavan': 51, 'એકાવન': 51, 'इक्यावन': 51,
-      'bavan': 52, 'bawan': 52, 'બાવન': 52, 'बावन': 52,
+      'ekavan': 51, 'ekaavan': 51, 'ikyavan': 51, 'એકાવન': 51, 'इक्यावन': 51,
+      'bavan': 52, 'baavan': 52, 'bawan': 52, 'બાવન': 52, 'बावन': 52,
       'trepan': 53, 'tirpan': 53, 'ત્રેપન': 53, 'तिरपन': 53,
       'chopan': 54, 'chauwan': 54, 'ચોપન': 54, 'चौवन': 54,
-      'panchavan': 55, 'pachpan': 55, 'પંચાવન': 55, 'पचपन': 55,
+      'panchavan': 55, 'panchaavan': 55, 'pachpan': 55, 'પંચાવન': 55, 'पचपन': 55,
       'chhappan': 56, 'છપ્પન': 56, 'छप्पन': 56,
-      'sattavan': 57, 'sattawan': 57, 'સત્તાવન': 57, 'सत्तावन': 57,
-      'atthavan': 58, 'atthawan': 58, 'અઠ્ઠાવન': 58, 'अट्ठावन': 58,
+      'sattavan': 57, 'sattaavan': 57, 'sattawan': 57, 'સત્તાવન': 57, 'सत्तावन': 57,
+      'atthavan': 58, 'atthaavan': 58, 'atthawan': 58, 'અઠ્ઠાવન': 58, 'अट्ठावन': 58,
       'ogansaith': 59, 'unsath': 59, 'ઓગણસાઠ': 59, 'उनसठ': 59,
-      'saith': 60, 'saath': 60, 'sixty': 60, 'સાઠ': 60, 'साठ': 60,
+      'saith': 60, 'saath': 60, 'sath': 60, 'sixty': 60, 'સાઠ': 60, 'साठ': 60,
       // 61 - 70
-      'eksath': 61, 'iksath': 61, 'એકસઠ': 61, 'इकसठ': 61,
-      'basath': 62, 'બાસઠ': 62, 'बासठ': 62,
+      'eksath': 61, 'eksaath': 61, 'iksath': 61, 'એકસઠ': 61, 'इकसठ': 61,
+      'basath': 62, 'baasath': 62, 'બાસઠ': 62, 'बासठ': 62,
       'tresath': 63, 'tirsath': 63, 'ત્રેસઠ': 63, 'तिरसठ': 63,
       'chosath': 64, 'chaunsath': 64, 'ચોસઠ': 64, 'चौंसठ': 64,
-      'pansath': 65, 'painsath': 65, 'પાંસઠ': 65, 'पैंसठ': 65,
+      'pansath': 65, 'paansath': 65, 'painsath': 65, 'પાંસઠ': 65, 'पैंसठ': 65,
       'chhasath': 66, 'chhiyasath': 66, 'છાસઠ': 66, 'छियासठ': 66,
       'sadsath': 67, 'sarsath': 67, 'સડસઠ': 67, 'सड़सठ': 67,
       'adsath': 68, 'arsath': 68, 'અડસઠ': 68, 'अड़सठ': 68,
-      'aganyositter': 69, 'unhattar': 69, 'ઓગણસિત્તેર': 69, 'उनहत्तर': 69,
-      'sitter': 70, 'sattar': 70, 'seventy': 70, 'સિત્તેર': 70, 'सत्तर': 70,
+      'aganyositter': 69, 'ogansitter': 69, 'unhattar': 69, 'ઓગણસિત્તેર': 69, 'उनहत्तर': 69,
+      'sitter': 70, 'seventy': 70, 'સિત્તેર': 70, 'सत्तर': 70,
       // 71 - 80
       'ekoter': 71, 'ikhattar': 71, 'એકોતેર': 71, 'इकहत्तर': 71,
       'boter': 72, 'bahattar': 72, 'બોતેર': 72, 'बहत्तर': 72,
@@ -661,33 +968,132 @@
       'ithyasi': 88, 'athasi': 88, 'ઇઠ્યાસી': 88, 'अठासी': 88,
       'nevyasi': 89, 'nawasi': 89, 'નેવ્યાસી': 89, 'नवासी': 89,
       'nevu': 90, 'nabbe': 90, 'ninety': 90, 'નેવું': 90, 'नब्बे': 90,
-      // 91 - 100
-      'ekanu': 91, 'ikyanabe': 91, 'એકાણું': 91, 'इक्यानबे': 91,
-      'banu': 92, 'banabe': 92, 'બાણું': 92, 'बानबे': 92,
-      'tranu': 93, 'tiranabe': 93, 'ત્રાણું': 93, 'तिरानबे': 93,
-      'choranu': 94, 'chauranabe': 94, 'ચોરાણું': 94, 'चौरानबे': 94,
-      'panchanu': 95, 'pachanabe': 95, 'પંચાણું': 95, 'पचानबे': 95,
+      // 91 - 99
+      'ekanu': 91, 'ekaanu': 91, 'ikyanabe': 91, 'એકાણું': 91, 'इक्यानबे': 91,
+      'banu': 92, 'baanu': 92, 'banabe': 92, 'બાણું': 92, 'बानबे': 92,
+      'tranu': 93, 'traanu': 93, 'tiranabe': 93, 'ત્રાણું': 93, 'तिरानबे': 93,
+      'choranu': 94, 'choraanu': 94, 'chauranabe': 94, 'ચોરાણું': 94, 'चौरानबे': 94,
+      'panchanu': 95, 'panchaanu': 95, 'pachanabe': 95, 'પંચાણું': 95, 'पचानबे': 95,
       'chhannu': 96, 'chhiyanabe': 96, 'છન્નું': 96, 'छियानबे': 96,
-      'sattanu': 97, 'sattanabe': 97, 'સત્તાણું': 97, 'सत्तानबे': 97,
-      'atthanu': 98, 'atthanabe': 98, 'અઠ્ઠાણું': 98, 'अट्ठानबे': 98,
-      'navvanu': 99, 'ninyanabe': 99, 'નવ્વાણું': 99, 'निन्यानबे': 99,
-      'so': 100, 'sau': 100, 'hundred': 100, 'સો': 100, 'सौ': 100
+      'sattanu': 97, 'sattaanu': 97, 'sattanabe': 97, 'સત્તાણું': 97, 'सत्तानबे': 97,
+      'atthanu': 98, 'atthaanu': 98, 'atthanabe': 98, 'અઠ્ઠાણું': 98, 'अट्ठानबे': 98,
+      'navvanu': 99, 'navaanu': 99, 'ninyanabe': 99, 'નવ્વાણું': 99, 'निन्यानबे': 99
+    };
+
+    const MULTIPLIER_WORDS = {
+      'so': 100, 'sau': 100, 'hundred': 100, 'સો': 100, 'सौ': 100,
+      'hajar': 1000, 'hazaar': 1000, 'thousand': 1000, 'હજાર': 1000, 'हजार': 1000, 'हज़ार': 1000
     };
 
     // Pre-sort dictionary keys longest-first so compound words (e.g., "એકવીસ" before "વીસ") match cleanly
     const SORTED_INDIC_NUMBER_ENTRIES = Object.entries(INDIC_NUMBER_WORDS)
+      .sort((a, b) => b[0].length - a[0].length);
+    const SORTED_MULTIPLIER_ENTRIES = Object.entries(MULTIPLIER_WORDS)
       .sort((a, b) => b[0].length - a[0].length);
 
     function escapeRegExp(str) {
       return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     }
 
+    // Combines consecutive numeric tokens with multipliers (100 / 1000) into exact integers (1 to 10,000+)
+    // e.g. ["4", "1000", "5", "100", "22"] -> ["4522"], ["39", "50"] -> ["3950"], ["3", "9", "5", "0"] -> ["3950"]
+    function collapseCompoundNumbers(tokens) {
+      const result = [];
+      let i = 0;
+
+      while (i < tokens.length) {
+        if (/^\d+$/.test(tokens[i])) {
+          // Check if immediately preceded by "main" or "packet" (allowing optional "no"/"number"/"#")
+          // so spoken digit sequences like "main 3 9 5 0" or "packet 0 9 0 4" join cleanly into a 4-digit ID
+          const prev1 = result[result.length - 1];
+          const prev2 = result[result.length - 2];
+          const isPackageIdContext =
+            prev1 === 'main' ||
+            prev1 === 'packet' ||
+            ((prev1 === 'no' || prev1 === 'number' || prev1 === '#') && (prev2 === 'main' || prev2 === 'packet'));
+
+          if (isPackageIdContext) {
+            // Look ahead for consecutive numeric tokens without multipliers (100/1000) whose digits form a 3-to-5 digit ID
+            let k = i;
+            let combinedDigits = '';
+            let hasMultiplier = false;
+            while (k < tokens.length && /^\d+$/.test(tokens[k])) {
+              // Stop before a number that belongs to a Vaar category (e.g., "packet 40 2 vaar 50" -> keep 40 and "2 vaar" separate)
+              if (k > i && tokens[k + 1] === 'vaar') break;
+              const numVal = parseInt(tokens[k], 10);
+              if (numVal === 100 || numVal === 1000) {
+                hasMultiplier = true;
+                break;
+              }
+              combinedDigits += tokens[k];
+              k++;
+              if (combinedDigits.length >= 4) break;
+            }
+            if (!hasMultiplier && k > i + 1 && combinedDigits.length >= 3 && combinedDigits.length <= 5) {
+              result.push(String(parseInt(combinedDigits, 10)));
+              i = k;
+              continue;
+            }
+          }
+
+          let total = 0;
+          let current = parseInt(tokens[i], 10);
+          let j = i + 1;
+
+          while (j < tokens.length && /^\d+$/.test(tokens[j])) {
+            // Do not absorb a number into the package ID if it immediately precedes "vaar"
+            if (tokens[j + 1] === 'vaar') break;
+            const val = parseInt(tokens[j], 10);
+            if (val === 1000) {
+              current = (current === 0 ? 1 : current) * 1000;
+              total += current;
+              current = 0;
+            } else if (val === 100) {
+              current = (current === 0 ? 1 : current) * 100;
+            } else if (current > 0 && current % 100 === 0 && val < 100) {
+              // e.g., 500 + 22 = 522
+              current += val;
+            } else if (total > 0 && current === 0 && val < 1000) {
+              // e.g., 4000 + 25 = 4025
+              current = val;
+            } else if (isPackageIdContext && total === 0 && current >= 10 && current <= 99 && val >= 10 && val <= 99) {
+              // Paired 2-digit Indian ID reading ONLY after Main/Packet: e.g., "main 25 25" -> 2525, "main 39 50" -> 3950
+              current = current * 100 + val;
+            } else if (isPackageIdContext && total === 0 && current >= 1 && current <= 9 && val >= 10 && val <= 99) {
+              // 3-digit ID reading ONLY after Main/Packet: e.g., "packet 9 04" -> 904
+              current = current * 100 + val;
+            } else {
+              // Two separate numbers in sequence (e.g. piece counts) -> stop merging
+              break;
+            }
+            j++;
+          }
+
+          result.push(String(total + current));
+          i = j;
+        } else {
+          result.push(tokens[i]);
+          i++;
+        }
+      }
+      return result;
+    }
+
     // Convert Gujarati (૦-૯) & Devanagari (०-९) numerals + joined/spaced spoken words into standard ASCII tokens
     function normalizeText(raw) {
       let s = raw.toLowerCase().trim();
 
-      // Strip ellipses, trailing quotes, and punctuation noise
-      s = s.replace(/[.…"'“”‘’!?]+/g, ' ');
+      // Apply any custom phone-learned pronunciation aliases first
+      if (typeof learnedAliases === 'object' && learnedAliases !== null) {
+        for (const [spokenPhrase, targetNorm] of Object.entries(learnedAliases)) {
+          if (spokenPhrase && s.includes(spokenPhrase)) {
+            s = s.split(spokenPhrase).join(` ${targetNorm} `);
+          }
+        }
+      }
+
+      // Strip ellipses, hyphens, colons, slashes, trailing quotes, and punctuation noise
+      s = s.replace(/[.…"'“”‘’!?:/\\-]+/g, ' ');
 
       // Convert Gujarati & Hindi Unicode digits to 0-9
       const gujDigits = '૦૧૨૩૪૫૬૭૮૯';
@@ -696,58 +1102,138 @@
       s = s.replace(/[०-९]/g, d => hinDigits.indexOf(d));
 
       // Normalize joined/spaced Gujarati, Hindi, and English Vaar & Border phrases FIRST
-      // (Supports unspaced compound forms like "એકવારવીસ", "ચારવારબોર્ડર", "ekvaar", "4var")
-      s = s.replace(/(?:ચાર\s*(?:વાર|વોર)|चार\s*(?:वार|वोर)|char\s*(?:vaar|war|var)|4\s*(?:vaar|war|var))\s*(?:બોર્ડર|बॉर्डर|border|boder)/g, ' 4 vaar border ');
+      // (Supports unspaced compound forms like "એકવારવીસ", "ચારવારબોર્ડર", "ekvaar", "4var", plus "ઓર" / "ओर")
+      s = s.replace(/(?:ચાર\s*(?:વાર|વોર|ઓર)|चार\s*(?:वार|वोर|ओर)|char\s*(?:vaar|war|var|or)|4\s*(?:vaar|war|var|or))\s*(?:બોર્ડર|बॉर्डर|border|boder)/g, ' 4 vaar border ');
       s = s.replace(/(?:બોર્ડર|बॉर्डर|boder|border)/g, ' border ');
 
-      s = s.replace(/(?:એક\s*(?:વાર|વોર)|एक\s*(?:वार|वोर)|ek\s*(?:vaar|war|var)|1\s*(?:vaar|war|var))/g, ' 1 vaar ');
-      s = s.replace(/(?:બે\s*(?:વાર|વોર)|દો\s*(?:વાર|વોર)|दो\s*(?:वार|वोर)|be\s*(?:vaar|war|var)|do\s*(?:vaar|war|var)|2\s*(?:vaar|war|var))/g, ' 2 vaar ');
-      s = s.replace(/(?:ત્રણ\s*(?:વાર|વોર)|તીન\s*(?:વાર|વોર)|तीन\s*(?:वार|वोर)|tran\s*(?:vaar|war|var)|teen\s*(?:vaar|war|var)|3\s*(?:vaar|war|var))/g, ' 3 vaar ');
-      s = s.replace(/(?:ચાર\s*(?:વાર|વોર)|चार\s*(?:वार|वोर)|char\s*(?:vaar|war|var)|4\s*(?:vaar|war|var))/g, ' 4 vaar ');
+      s = s.replace(/(?:એક\s*(?:વાર|વોર|ઓર)|एक\s*(?:वार|वोर|ओर)|ek\s*(?:vaar|war|var|or)|1\s*(?:vaar|war|var|or))/g, ' 1 vaar ');
+      s = s.replace(/(?:બે\s*(?:વાર|વોર|ઓર)|દો\s*(?:વાર|વોર|ઓર)|दो\s*(?:वार|वोर|ओर)|be\s*(?:vaar|war|var|or)|do\s*(?:vaar|war|var|or)|2\s*(?:vaar|war|var|or))/g, ' 2 vaar ');
+      s = s.replace(/(?:ત્રણ\s*(?:વાર|વોર|ઓર)|તીન\s*(?:વાર|વોર|ઓર)|तीन\s*(?:वार|वोर|ओर)|tran\s*(?:vaar|war|var|or)|teen\s*(?:vaar|war|var|or)|3\s*(?:vaar|war|var|or))/g, ' 3 vaar ');
+      s = s.replace(/(?:ચાર\s*(?:વાર|વોર|ઓર)|चार\s*(?:वार|वोर|ओर)|char\s*(?:vaar|war|var|or)|4\s*(?:vaar|war|var|or))/g, ' 4 vaar ');
 
       // Fallback general Vaar word normalization
-      s = s.replace(/વાર|વોર|वार|वोर|\bwar\b|\bvar\b/g, ' vaar ');
+      s = s.replace(/વાર|વોર|ઓર|वार|वोर|ओर|\bwar\b|\bvar\b/g, ' vaar ');
 
-      // Normalize Main, Packet, Modifiers & Undo in Gujarati, Hindi, and English
-      s = s.replace(/મેઈન|મેન|मेन|\bmen\b|\bmain\b/g, ' main ');
-      s = s.replace(/પેકેટ|પડીકું|પાર્સલ|पैकेट|पार्सल|\bparcel\b|\bpkt\b|\bpacket\b/g, ' packet ');
+      // Strip Gujarati/Hindi/English grammatical connector words & unit fillers (e.g., "૧ વાર ના 10" -> "1 vaar 10")
+      s = s.replace(/(?:ના|નો|ની|નું|ને|નંગ|પીસ|का|की|के|में|पीस|नग|\bna\b|\bno\b|\bni\b|\bne\b|\bka\b|\bki\b|\bke\b|\bof\b|\bpcs\b|\bpiece\b|\bpieces\b|\bnag\b)/g, ' ');
+
+      // Normalize Main, Packet, Modifiers & Undo in Gujarati, Hindi, and English (including મેઇન, મેઈન, મેન, મૈન, men, man, mane, mean, mein)
+      s = s.replace(/મેઇન|મેઈન|મૅઇન|મૅઈન|મૈન|મેન|મેં|मेन|मैन|मैं|\b(?:men|man|mane|mean|mein|main)\b/g, ' main ');
+      // Catch fused Gujarati ASR spellings where "પેકેટ" merges into "ત્રીસ/તીસ" (30): e.g. "પેકેટિસ", "પેકેટીસ", "પેકેટત્રીસ" -> "packet 30"
+      s = s.replace(/(?:પૅકેટ|પેકેટ|પકેટ)(?:ત્રીસ|તીસ|ટિસ|ટીસ|િસ|ીસ)/g, ' packet 30 ');
+      s = s.replace(/પૅકેટ|પેકેટ|પેકિટ|પેકેડ|પેકટ|પકેટ|પડીકું|પાર્સલ|पैकेट|पॅकेट|पार्सल|\bparcel\b|\bpkt\b|\bpacket\b/g, ' packet ');
+      // Normalize "Direct" / "New packet" / "Nava packet" in Gujarati, Hindi, and English
+      s = s.replace(/ડાયરેક્ટ|ડાયરેકટ|છૂટક|નવું\s*packet|નવા\s*packet|ડાયરેક્ટ\s*packet|डायरेक्ट|खुला|नया\s*packet|\bnew\s*packet\b|\bdirect\b/g, ' direct ');
       s = s.replace(/પોલિએસ્ટર|પોલીએસ્ટર|પોલી|पॉलिएस्टर|पॉली|\bpolyster\b|\bpoly\b|\bpolyester\b/g, ' polyester ');
       s = s.replace(/ઇંચ|इंच|\binches\b|\binch\b/g, ' inch ');
       s = s.replace(/પાછળ|પાછું|કેન્સલ|पीछे|वापस|कैंसल|\bundo\b|\bback\b|\bcancel\b/g, ' pachad ');
 
-      // Boundary-free replacement for Indic script number words (handles joined "એકવારવીસ" -> "1 vaar વીસ" -> "1 vaar 20")
-      for (const [word, num] of SORTED_INDIC_NUMBER_ENTRIES) {
+      // Boundary-free replacement for Indic script number words & multipliers (1 to 10,000+)
+      for (const [word, num] of [...SORTED_INDIC_NUMBER_ENTRIES, ...SORTED_MULTIPLIER_ENTRIES]) {
         if (/[^\x00-\x7F]/.test(word)) {
-          // Non-ASCII (Gujarati / Devanagari): match even if attached directly to adjacent characters
           const re = new RegExp(escapeRegExp(word), 'g');
           s = s.replace(re, ` ${num} `);
         }
       }
 
-      // Separate any digits stuck to letters (e.g., "vaar20" -> "vaar 20", "packet904" -> "packet 904")
-      s = s.replace(/([a-z])(\d)/g, '$1 $2').replace(/(\d)([a-z])/g, '$1 $2');
+      // Universal 1-100 en-IN Split-Word & Prefix-Decade Resolver:
+      // 1. Subtract-1 prefixes ("ogan" / "agan" / "organ" / "open" / "over" / "oven" / "own" / "again" / "un") before any decade (20..80) -> decade - 1
+      //    Covers 19, 29, 39, 49, 59, 69, 79 even when en-IN splits or mishears "ogan" as "over" / "organ" / "open" (e.g. "over 40" -> 39)
+      s = s.replace(/\b(?:ogan|agan|aganyo|organ|open|over|oven|own|ohan|again|ugun|ogun|un)\s*(vis|vees|bees|20|tris|trees|tees|30|chalis|chalees|challis|chalish|40|pachas|pachaas|50|saith|saath|sath|60|sitter|sattar|hattar|70|yasi|ensi|assi|80)\b/g, (_, dec) => {
+        const decMap = {
+          vis: 20, vees: 20, bees: 20, '20': 20,
+          tris: 30, trees: 30, tees: 30, '30': 30,
+          chalis: 40, chalees: 40, challis: 40, chalish: 40, '40': 40,
+          pachas: 50, pachaas: 50, '50': 50,
+          saith: 60, saath: 60, sath: 60, '60': 60,
+          sitter: 70, sattar: 70, hattar: 70, '70': 70,
+          yasi: 80, ensi: 80, assi: 80, '80': 80
+        };
+        return ` ${(decMap[dec] || 0) - 1} `;
+      });
 
-      // Tokenize & replace ASCII/Romanized spoken number words with digits
-      const tokens = s.replace(/[,;|]+/g, ' ').split(/\s+/).filter(Boolean);
-      const normalizedTokens = tokens.map(tok => {
-        if (INDIC_NUMBER_WORDS[tok] !== undefined) {
-          return String(INDIC_NUMBER_WORDS[tok]);
+      // 2. Common 2-word split ASR transcriptions across 11-99 in en-IN mode
+      const SPLIT_COMPOUND_1_TO_100 = [
+        // All x2 numbers (12, 22, 32, 42, 52, 62, 72, 82, 92) + English ASR phonetic hallucinations
+        [/\b(?:ba|bar|baar)\s*(?:ah|rah)?\b/g, 12],
+        [/\b(?:ba|be|bay|by|bha)\s*(?:vis|vees|is|ees|20)\b/g, 22],
+        [/\b(?:ba|bat|but|bad|bha)\s*(?:tris|trees|ris|rees|tis|30)\b/g, 32],
+        [/\b(?:be|ba|bay|baya|bhai|by)\s*(?:talis|talees|alis|alees|lis|40)\b/g, 42],
+        [/\b(?:ba|baa|bha|bar|bow)\s*(?:van|avan|wan|one|on|50)\b/g, 52],
+        [/\b(?:ba|baa|bha|bus)\s*(?:sath|saith|saath|ath|60)\b/g, 62],
+        [/\b(?:bo|ba|bow|boat|baha)\s*(?:ter|tar|ther|hattar|70)\b/g, 72],
+        [/\b(?:b|ba|by|baya|bias)\s*(?:yasi|asi|assi|80)\b/g, 82],
+        [/\b(?:ba|baa|bha|ban)\s*(?:nu|anu|no|new|nabe|90)\b/g, 92],
+
+        [/\bek\s*(?:vis|vees|20)\b/g, 21],
+        [/\b(?:tre|tra)\s*(?:vis|vees|20)\b/g, 23], [/\bcho\s*(?:vis|vees|20)\b/g, 24],
+        [/\bpach\s*(?:is|ees|25)\b/g, 25], [/\bchhav?\s*(?:vis|vees|20)\b/g, 26],
+        [/\bsatta\s*(?:vis|vees|20)\b/g, 27], [/\battha\s*(?:vis|vees|20)\b/g, 28],
+        [/\bek\s*(?:tris|trees|30)\b/g, 31],
+        [/\bte\s*(?:tris|trees|30)\b/g, 33], [/\bcho\s*(?:tris|trees|30)\b/g, 34],
+        [/\b(?:panch|paan|pain)\s*(?:tris|trees|tis|30)\b/g, 35], [/\bchha\s*(?:tris|trees|tis|30)\b/g, 36],
+        [/\b(?:sad|sat|sain)\s*(?:tris|trees|tis|30)\b/g, 37], [/\b(?:ad|at)\s*(?:tris|trees|tis|30)\b/g, 38],
+        [/\b(?:ek|ik)\s*(?:talis|talees)\b/g, 41],
+        [/\b(?:te|tain)\s*(?:talis|talees)\b/g, 43], [/\b(?:chum|cho|chau|cha)\s*(?:malis|malees|walis)\b/g, 44],
+        [/\b(?:pis|pain)\s*(?:talis|talees)\b/g, 45], [/\b(?:chhe|chhiya)\s*(?:talis|talees|lis)\b/g, 46],
+        [/\b(?:sud|sain)\s*(?:talis|talees)\b/g, 47], [/\b(?:ad|ar)\s*(?:talis|talees)\b/g, 48],
+        [/\b(?:ek|ik)\s*(?:avan|aavan|yavan)\b/g, 51],
+        [/\b(?:tre|tir)\s*pan\b/g, 53], [/\b(?:cho|chau)\s*(?:pan|wan)\b/g, 54],
+        [/\b(?:panch|pach)\s*(?:avan|aavan|pan)\b/g, 55], [/\bchhap\s*pan\b/g, 56],
+        [/\bsatta\s*(?:van|avan|wan)\b/g, 57], [/\battha\s*(?:van|avan|wan)\b/g, 58],
+        [/\b(?:ek|ik)\s*(?:sath|saith|saath)\b/g, 61],
+        [/\b(?:tre|tir)\s*(?:sath|saith|saath)\b/g, 63], [/\b(?:cho|chaun)\s*(?:sath|saith|saath)\b/g, 64],
+        [/\b(?:pan|pain)\s*(?:sath|saith|saath)\b/g, 65], [/\b(?:chha|chhiya)\s*(?:sath|saith|saath)\b/g, 66],
+        [/\b(?:sad|sar)\s*(?:sath|saith|saath)\b/g, 67], [/\b(?:ad|ar)\s*(?:sath|saith|saath)\b/g, 68],
+        [/\b(?:ek|ik)\s*(?:oter|hattar)\b/g, 71],
+        [/\b(?:to|ti)\s*(?:ter|hattar)\b/g, 73], [/\b(?:chum|chau)\s*(?:oter|hattar)\b/g, 74],
+        [/\b(?:pancho|pach)\s*(?:ter|hattar)\b/g, 75], [/\b(?:chho|chhi)\s*(?:ter|hattar)\b/g, 76],
+        [/\b(?:sit|sat)\s*(?:yoter|hattar)\b/g, 77], [/\b(?:ith|ath)\s*(?:yoter|hattar)\b/g, 78],
+        [/\b(?:ek|ik)\s*yasi\b/g, 81],
+        [/\b(?:t|tir)\s*(?:yasi|asi)\b/g, 83], [/\b(?:chor|chaur)\s*(?:yasi|asi)\b/g, 84],
+        [/\bpanch\s*yasi\b/g, 85], [/\bchh\s*yasi\b/g, 86],
+        [/\b(?:sit|sat)\s*(?:yasi|asi)\b/g, 87], [/\b(?:ith|ath)\s*(?:yasi|asi)\b/g, 88],
+        [/\b(?:nev|naw)\s*(?:yasi|asi)\b/g, 89],
+        [/\b(?:ek|ik)\s*(?:anu|aanu|yanabe)\b/g, 91],
+        [/\b(?:tra|tira)\s*(?:nu|anu|nabe)\b/g, 93], [/\b(?:chora|chaura)\s*(?:nu|anu|nabe)\b/g, 94],
+        [/\b(?:pancha|pacha)\s*(?:nu|anu|nabe)\b/g, 95], [/\b(?:chhan|chhiya)\s*(?:nu|nabe)\b/g, 96],
+        [/\bsatta\s*(?:nu|anu|nabe)\b/g, 97], [/\battha\s*(?:nu|anu|nabe)\b/g, 98],
+        [/\b(?:navv|nava|ninya)\s*(?:anu|nu|nabe)\b/g, 99]
+      ];
+      for (const [pattern, val] of SPLIT_COMPOUND_1_TO_100) {
+        s = s.replace(pattern, ` ${val} `);
+      }
+
+      // Single-word English ASR hallucinations for Gujarati/Hindi x2 numbers (22, 32, 42, 52, 62, 72, 82, 92)
+      const SINGLE_WORD_X2_ALIASES = {
+        'bavis': 22, 'baavis': 22, 'bavees': 22, 'bais': 22, 'baais': 22, 'babies': 22, 'bhabhis': 22,
+        'batris': 32, 'batrees': 32, 'battis': 32, 'batteries': 32, 'buttris': 32,
+        'betalis': 42, 'betalees': 42, 'bayalis': 42, 'byalis': 42, 'beatles': 42,
+        'bavan': 52, 'baavan': 52, 'bawan': 52, 'bhavan': 52, 'bhawan': 52,
+        'basath': 62, 'baasath': 62, 'basat': 62, 'bhasat': 62,
+        'boter': 72, 'bahattar': 72, 'bohter': 72, 'bhoter': 72,
+        'byasi': 82, 'bayasi': 82, 'bhyasi': 82, 'biasi': 82,
+        'banu': 92, 'baanu': 92, 'banabe': 92, 'bhanu': 92
+      };
+      s = s.replace(/\b[a-z]+\b/g, w => (SINGLE_WORD_X2_ALIASES[w] !== undefined ? ` ${SINGLE_WORD_X2_ALIASES[w]} ` : w));
+
+      // Tokenize & replace ASCII number words and multipliers (1 to 10,000+)
+      let tokens = s.replace(/[,;|]+/g, ' ').split(/\s+/).filter(Boolean).map(tok => {
+        // Resolve Gujarati vs. Hindi "sattar" collision: 17 in Gujarati (સત્તર), 70 in Hindi (सत्तर)
+        if (tok === 'sattar') {
+          return state.voiceLang === 'hi-IN' ? '70' : '17';
         }
+        if (INDIC_NUMBER_WORDS[tok] !== undefined) return String(INDIC_NUMBER_WORDS[tok]);
+        if (MULTIPLIER_WORDS[tok] !== undefined) return String(MULTIPLIER_WORDS[tok]);
         return tok;
       });
 
-      return normalizedTokens.join(' ');
+      // Merge compound hundreds, thousands, and paired 2-digit numbers (e.g., "39 50" -> "3950")
+      tokens = collapseCompoundNumbers(tokens);
+
+      return tokens.join(' ').replace(/\s+/g, ' ').trim();
     }
 
-    /**
-     * Master Command Processor
-     * Handles:
-     * 1) Undo ("pachad" / "પાછળ")
-     * 2) Main Package switches ("main 4521" / "મેઈન 4522")
-     * 3) Smaller Packet switches + additive flags ("packet 904 poly 44" / "પેકેટ 904 પોલિએસ્ટર ચુંમાળીસ")
-     * 4) Standalone flag toggles mid-packet ("polyester", "44 inch")
-     * 5) Single & Multi-Category count bursts ("4 vaar 20, 2 vaar 15, 4 vaar border 10" / "એકવાર વીસ...")
-     */
     function processVoiceOrTextCommand(rawInput) {
       const normalized = normalizeText(rawInput);
       document.getElementById('liveTranscript').textContent = `"${rawInput}" → [${normalized}]`;
@@ -763,32 +1249,33 @@
       let contextChanged = false;
       let contextMessages = [];
 
-      // 2. Check Main Package ID ("main 4521" or "main number 4521")
-      const mainMatch = normalized.match(/\bmain\s*(?:no|number|#)?\s*([a-z0-9-]+)\b/);
+      // 2. Check Main Package Numeric ID ("main 4521" or "main number 4521")
+      const mainMatch = normalized.match(/\bmain\s*(?:no|number|#)?\s*(\d+)\b/);
       if (mainMatch) {
-        state.mainPkg = mainMatch[1].toUpperCase();
-        state.subPkg = 'Direct';
+        state.mainPkg = String(parseInt(mainMatch[1], 10));
+        state.subPkg = getNextDirectLabel(state.mainPkg);
         state.polyester = false;
         state.inch44 = false;
         contextChanged = true;
         contextMessages.push(`Main ${state.mainPkg}`);
       }
 
-      // 3. Check Smaller Packet ID ("packet 8842")
-      const packetMatch = normalized.match(/\bpacket\s*(?:no|number|#)?\s*([a-z0-9-]+)\b/);
+      // 3. Check Smaller Packet Numeric ID ("packet 8842") or new unnumbered Direct packet ("direct" / "new packet")
+      const packetMatch = normalized.match(/\bpacket\s*(?:no|number|#)?\s*(\d+)\b/);
       if (packetMatch) {
-        state.subPkg = packetMatch[1].toUpperCase();
+        state.subPkg = String(parseInt(packetMatch[1], 10));
         // Reset flags on new packet unless spoken in the same command
         state.polyester = false;
         state.inch44 = false;
         contextChanged = true;
         contextMessages.push(`Packet ${state.subPkg}`);
       } else if (/\bdirect\b/.test(normalized)) {
-        state.subPkg = 'Direct';
+        const currentIsEmptyDirect = /^Direct\b/i.test(state.subPkg) && !state.logs.some(r => r.mainPkg === state.mainPkg && r.subPkg === state.subPkg);
+        state.subPkg = currentIsEmptyDirect ? state.subPkg : getNextDirectLabel(state.mainPkg);
         state.polyester = false;
         state.inch44 = false;
         contextChanged = true;
-        contextMessages.push('Direct loose');
+        contextMessages.push(state.subPkg);
       }
 
       // 4. Check Additive Modifiers (Polyester & 44-Inch can coexist)
@@ -809,8 +1296,7 @@
         if (!contextMessages.includes('44-inch')) contextMessages.push('44-inch');
       }
 
-      // 5. Parse Single or Multi-Category Count Pairs
-      // Important: Match "4 vaar border" / "border" BEFORE "4 vaar" so it never splits prematurely.
+      // 5. Parse Single or Multi-Category Count Pairs (Strict Numeric Quantities)
       const categoryRegex = /\b(?:(4\s*vaar\s*border|border)|(1\s*vaar)|(2\s*vaar)|(3\s*vaar)|(4\s*vaar(?:\s*allover)?))\b\s*(\d+)?/g;
       let match;
       const parsedEntries = [];
@@ -834,12 +1320,21 @@
 
       updateContextUI();
 
-      // Commit parsed count entries as a single atomic batch (for group Undo)
+      // Commit parsed count entries as a single atomic batch (replacing existing entries for the same category in the active packet)
       if (parsedEntries.length > 0) {
         const batchId = ++state.batchCounter;
         const timeStr = new Date().toTimeString().slice(0, 8);
 
         parsedEntries.forEach(item => {
+          // Remove any prior row for this exact packet + flags + category so the new value replaces it
+          state.logs = state.logs.filter(r => !(
+            r.mainPkg === state.mainPkg &&
+            r.subPkg === state.subPkg &&
+            r.polyester === state.polyester &&
+            r.inch44 === state.inch44 &&
+            r.category === item.category
+          ));
+
           state.logs.push({
             id: Date.now() + Math.random(),
             batchId,
@@ -854,16 +1349,11 @@
         });
 
         renderTables();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
 
         const summaryStr = parsedEntries.map(e => `${e.category}: ${e.pieces}`).join(' | ');
-        document.getElementById('parsedActionLog').textContent = `✓ Logged ${summaryStr}`;
-
-        if (incompleteCategory) {
-          cueError(`${incompleteCategory} repeat`);
-          showToast(`Logged ${parsedEntries.length} item(s), but missing count for ${incompleteCategory}`, 'error');
-        } else {
-          cueCountSuccess(parsedEntries.length);
-        }
+        document.getElementById('parsedActionLog').textContent = `✓ Set ${summaryStr}`;
+        cueCountSuccess(parsedEntries.length);
         return;
       }
 
@@ -890,14 +1380,20 @@
     // =========================================================================
     // 4. MANUAL TAP & MODAL ACTIONS
     // =========================================================================
+    function syncTapQtyBadge() {
+      const badge = document.getElementById('activeTapQtyBadge');
+      if (badge) badge.textContent = `Qty: ${state.tapQty || 1}`;
+    }
+
     function selectTapQty(qty) {
       state.tapQty = qty;
       document.getElementById('customQtyInput').value = '';
+      syncTapQtyBadge();
       document.querySelectorAll('.qty-pill').forEach(btn => {
         const isMatch = parseInt(btn.dataset.qty, 10) === qty;
         btn.className = isMatch
-          ? 'qty-pill py-2 rounded-xl text-xs font-extrabold border-2 border-emerald-600 bg-emerald-50 text-emerald-800'
-          : 'qty-pill py-2 rounded-xl text-xs font-extrabold border border-slate-300 bg-slate-50 text-slate-700';
+          ? 'qty-pill py-2 rounded-xl text-xs font-extrabold border-2 border-indigo-600 bg-indigo-50 text-indigo-800 transition'
+          : 'qty-pill py-2 rounded-xl text-xs font-extrabold border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition';
       });
     }
 
@@ -905,8 +1401,9 @@
       const n = parseInt(val, 10);
       if (n > 0) {
         state.tapQty = n;
+        syncTapQtyBadge();
         document.querySelectorAll('.qty-pill').forEach(btn => {
-          btn.className = 'qty-pill py-2 rounded-xl text-xs font-extrabold border border-slate-300 bg-slate-50 text-slate-700';
+          btn.className = 'qty-pill py-2 rounded-xl text-xs font-extrabold border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition';
         });
       }
     }
@@ -915,6 +1412,15 @@
       const qty = state.tapQty || 1;
       const batchId = ++state.batchCounter;
       const timeStr = new Date().toTimeString().slice(0, 8);
+
+      // Replace existing count for this category within the active packet
+      state.logs = state.logs.filter(r => !(
+        r.mainPkg === state.mainPkg &&
+        r.subPkg === state.subPkg &&
+        r.polyester === state.polyester &&
+        r.inch44 === state.inch44 &&
+        r.category === categoryName
+      ));
 
       state.logs.push({
         id: Date.now() + Math.random(),
@@ -928,9 +1434,10 @@
         pieces: qty
       });
 
-      document.getElementById('parsedActionLog').textContent = `✓ Tapped ${categoryName}: +${qty} pcs`;
+      document.getElementById('parsedActionLog').textContent = `✓ Set ${categoryName}: ${qty} pcs`;
       cueCountSuccess(1);
       renderTables();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function toggleModifier(flag) {
@@ -946,12 +1453,13 @@
       cueContextSwitch(activeFlags.length ? activeFlags.join(' ') : 'Regular');
     }
 
-    function setDirectMode() {
-      state.subPkg = 'Direct';
+    function startNextDirectPacket() {
+      const currentIsEmptyDirect = /^Direct\b/i.test(state.subPkg) && !state.logs.some(r => r.mainPkg === state.mainPkg && r.subPkg === state.subPkg);
+      state.subPkg = currentIsEmptyDirect ? state.subPkg : getNextDirectLabel(state.mainPkg);
       state.polyester = false;
       state.inch44 = false;
       updateContextUI();
-      cueContextSwitch('Direct loose');
+      cueContextSwitch(state.subPkg);
     }
 
     // Batch-aware Undo ("Pachad")
@@ -968,20 +1476,19 @@
       renderTables();
       const summary = removed.length === 1
         ? `Removed ${removed[0].category} ${removed[0].pieces}`
-        : `Removed ${removed.length} entries`;
-
-      document.getElementById('parsedActionLog').textContent = `↩ ${summary}`;
+        : `Removed batch of ${removed.length} items`;
+      document.getElementById('parsedActionLog').textContent = `↩ Undo: ${summary}`;
       cueUndo(summary);
       showToast(summary, 'error');
     }
 
-    function deleteSingleRow(id) {
-      state.logs = state.logs.filter(r => r.id !== id);
+    function deleteSingleRow(rowId) {
+      state.logs = state.logs.filter(r => r.id !== rowId);
       renderTables();
       showToast('Row deleted', 'info');
     }
 
-    // Modal for setting unique printed numbers on Main or Smaller Packet
+    // Package Modal Controls
     let modalTarget = 'main';
     function openPackageModal(target) {
       modalTarget = target;
@@ -992,19 +1499,17 @@
       const subFlags = document.getElementById('modalSubFlags');
 
       if (target === 'main') {
-        title.textContent = 'Set Main Package Printed #';
-        desc.textContent = 'Resets Smaller Packet to Direct and clears Polyester / 44-Inch flags.';
-        input.value = '';
-        input.placeholder = 'e.g. 4522';
+        title.textContent = 'Set Main Package Number';
+        desc.textContent = 'Enter the unique printed number on the outer main package.';
+        input.value = state.mainPkg;
         subFlags.classList.add('hidden');
       } else {
-        title.textContent = 'Set Smaller Packet Printed #';
-        desc.textContent = 'Enter unique printed packet number and select attributes if applicable.';
-        input.value = '';
-        input.placeholder = 'e.g. 8855';
+        title.textContent = 'Set Smaller Packet Number';
+        desc.textContent = 'Enter the unique printed number on the smaller packet inside.';
+        input.value = /^Direct\b/i.test(state.subPkg) ? '' : state.subPkg;
+        subFlags.classList.remove('hidden');
         document.getElementById('modalPolyCheck').checked = false;
         document.getElementById('modalInchCheck').checked = false;
-        subFlags.classList.remove('hidden');
       }
 
       modal.classList.remove('hidden');
@@ -1020,23 +1525,29 @@
 
     function savePackageModal(e) {
       e.preventDefault();
-      const val = document.getElementById('modalNumberInput').value.trim().toUpperCase();
-      if (!val) return;
+      const val = document.getElementById('modalNumberInput').value.trim();
+      if (!val || isNaN(val) || Number(val) <= 0) {
+        showToast('Please enter a valid positive package number', 'error');
+        return;
+      }
+      const cleanNum = String(parseInt(val, 10));
 
       if (modalTarget === 'main') {
-        state.mainPkg = val;
-        state.subPkg = 'Direct';
+        state.mainPkg = cleanNum;
+        state.subPkg = getNextDirectLabel(cleanNum);
         state.polyester = false;
         state.inch44 = false;
-        cueContextSwitch(`Main ${val}`);
+        cueContextSwitch(`Main ${cleanNum}`);
       } else {
-        state.subPkg = val;
+        state.subPkg = cleanNum;
         state.polyester = document.getElementById('modalPolyCheck').checked;
         state.inch44 = document.getElementById('modalInchCheck').checked;
-        const tags = [`Packet ${val}`];
-        if (state.polyester) tags.push('Polyester');
-        if (state.inch44) tags.push('44-inch');
-        cueContextSwitch(tags.join(', '));
+        const label = [
+          `Packet ${cleanNum}`,
+          state.polyester ? 'Polyester' : null,
+          state.inch44 ? '44-inch' : null
+        ].filter(Boolean).join(' ');
+        cueContextSwitch(label);
       }
 
       updateContextUI();
@@ -1044,9 +1555,477 @@
     }
 
     // =========================================================================
-    // 5. WEB SPEECH API CONTINUOUS LISTENING
+    // 5. CONTINUOUS WEB SPEECH RECOGNITION ENGINE + GUIDED TRAINER
     // =========================================================================
     let recognition = null;
+    let interimCommitTimer = null;
+    let lastCommittedText = '';
+    let lastCommittedAt = 0;
+
+    // Calibration Mode State (Guided prompts + automatic phone-level pronunciation rule learning)
+    const LEARNED_ALIASES_KEY = 'vaarlog_learned_aliases_v1';
+    let learnedAliases = {};
+    try {
+      learnedAliases = JSON.parse(localStorage.getItem(LEARNED_ALIASES_KEY) || '{}') || {};
+    } catch (e) {
+      learnedAliases = {};
+    }
+
+    // Scientifically ordered 24-probe suite targeting Gujarati/Hindi textile ASR failure modes:
+    // 1. Core floor commands & ID-vs-Vaar boundary traps
+    // 2. All x9 "ogan/agan" minus-one decades (19, 29, 39, 49, 59, 69, 79, 89, 99)
+    // 3. All x2 phonetic collision numbers (12, 22, 32, 42, 52, 62, 72, 82, 92) + 17 vs 70
+    // 4. Full 1-100 sequential verification blocks
+    const CALIBRATION_PROMPTS = [
+      // --- SECTION 1: CORE FLOOR COMMANDS & BOUNDARY TRAPS ---
+      { section: 'core', label: 'Main 3950', expected: 'main 3950', hint: 'Say: "મેઈન ઓગણચાલીસ પચાસ" or "Main 39 50"' },
+      { section: 'core', label: 'Packet 40, 2 Vaar 50', expected: 'packet 40 2 vaar 50', hint: 'Boundary test — say: "પેકેટ ચાલીસ, બે વાર પચાસ"' },
+      { section: 'core', label: 'Packet 2525', expected: 'packet 2525', hint: 'Double-pair ID — say: "પેકેટ 2 5 2 5" or "25 25"' },
+      { section: 'core', label: '4 Vaar 25, 2 Vaar 15, Border 10', expected: '4 vaar 25 2 vaar 15 border 10', hint: 'Multi-category chain in one breath' },
+      { section: 'core', label: '1 Vaar 17 & 3 Vaar 70', expected: '1 vaar 17 3 vaar 70', hint: 'Sattar (17) vs Sitter (70) collision check' },
+      { section: 'core', label: 'Polyester 44', expected: 'polyester 44', hint: 'Say: "પોલિએસ્ટર ચુંમાળીસ" or "Poly 44"' },
+      { section: 'core', label: 'Direct', expected: 'direct', hint: 'New unnumbered packet — say: "ડાયરેક્ટ"' },
+      { section: 'core', label: 'Pachad (Undo)', expected: 'pachad', hint: 'Undo command — say: "પાછળ" or "Undo"' },
+
+      // --- SECTION 2: x9 MINUS-ONE DECADES (HIGHEST ASR ERROR GROUP IN GUJARATI/HINDI) ---
+      { section: 'x9', label: '1 Vaar 19 & 29', expected: '1 vaar 19 29', hint: 'Ognis (19) & Ogantris (29)' },
+      { section: 'x9', label: '2 Vaar 39 & 49', expected: '2 vaar 39 49', hint: 'Oganchalis (39) & Oganpachas (49)' },
+      { section: 'x9', label: '3 Vaar 59 & 69', expected: '3 vaar 59 69', hint: 'Ogansaith (59) & Aganyositter (69)' },
+      { section: 'x9', label: '4 Vaar 79, 89 & 99', expected: '4 vaar 79 89 99', hint: 'Oganyasi (79), Nevyasi (89), Navvanu (99)' },
+
+      // --- SECTION 3: x2 PHONETIC TRAPS (BA/BE/BO COLLISIONS) ---
+      { section: 'x2', label: '1 Vaar 12, 22, 32', expected: '1 vaar 12 22 32', hint: 'Baar (12), Bavis (22), Batris (32)' },
+      { section: 'x2', label: '2 Vaar 42, 52, 62', expected: '2 vaar 42 52 62', hint: 'Betalis (42), Bavan (52), Basath (62)' },
+      { section: 'x2', label: '4 Vaar 72, 82, 92', expected: '4 vaar 72 82 92', hint: 'Boter (72), Byasi (82), Banu (92)' },
+
+      // --- SECTION 4: FULL 1 TO 100 SEQUENTIAL COVERAGE ---
+      { section: 'count', label: 'Count 1 to 25', expectedRange: [1, 25], hint: 'Read aloud: 1, 2, 3 ... up to 25' },
+      { section: 'count', label: 'Count 26 to 50', expectedRange: [26, 50], hint: 'Read aloud: 26, 27, 28 ... up to 50' },
+      { section: 'count', label: 'Count 51 to 75', expectedRange: [51, 75], hint: 'Read aloud: 51, 52, 53 ... up to 75' },
+      { section: 'count', label: 'Count 76 to 100', expectedRange: [76, 100], hint: 'Read aloud: 76, 77, 78 ... up to 100' }
+    ];
+
+    let isCalibrating = false;
+    let calibEntries = [];
+    let calibPromptIndex = 0;
+    let calibAccumulatedRangeNums = new Set();
+    let activeTrainerTab = 'smart'; // 'smart' | 'custom'
+    let activeCustomTarget = null; // { label, expected } when teaching in Custom tab
+
+    function switchTrainerTab(tab) {
+      activeTrainerTab = tab;
+      const smartBtn = document.getElementById('trainerTabSmartBtn');
+      const customBtn = document.getElementById('trainerTabCustomBtn');
+      const smartPane = document.getElementById('trainerSmartPane');
+      const customPane = document.getElementById('trainerCustomPane');
+
+      if (tab === 'smart') {
+        smartBtn.className = 'py-2 px-3 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-xs flex items-center justify-center gap-1.5 transition';
+        customBtn.className = 'py-2 px-3 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5 transition';
+        smartPane.classList.remove('hidden');
+        customPane.classList.add('hidden');
+        activeCustomTarget = null;
+        const customBox = document.getElementById('customActiveTargetBox');
+        if (customBox) customBox.classList.add('hidden');
+      } else {
+        customBtn.className = 'py-2 px-3 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-xs flex items-center justify-center gap-1.5 transition';
+        smartBtn.className = 'py-2 px-3 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5 transition';
+        customPane.classList.remove('hidden');
+        smartPane.classList.add('hidden');
+        setTimeout(() => {
+          const inp = document.getElementById('customCalibTargetInput');
+          if (inp) inp.focus();
+        }, 40);
+      }
+    }
+
+    function openTrainerModal() {
+      const modal = document.getElementById('trainerModal');
+      if (!modal) return;
+      switchTrainerTab('smart');
+      updateCalibPromptUI();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function stopAllTrainingMic() {
+      isCalibrating = false;
+      activeCustomTarget = null;
+      const btn = document.getElementById('calibToggleBtn');
+      const icon = document.getElementById('calibBtnIcon');
+      const txt = document.getElementById('calibBtnText');
+      if (btn) {
+        btn.classList.add('bg-amber-500', 'hover:bg-amber-600', 'text-slate-950');
+        btn.classList.remove('bg-rose-600', 'hover:bg-rose-700', 'text-white', 'mic-active');
+      }
+      if (icon) icon.textContent = '🎙️';
+      if (txt) txt.textContent = 'Start Guided Training';
+
+      const customBox = document.getElementById('customActiveTargetBox');
+      if (customBox) customBox.classList.add('hidden');
+      const customTeachBtn = document.getElementById('customTeachBtn');
+      const customTeachIcon = document.getElementById('customTeachIcon');
+      const customTeachText = document.getElementById('customTeachText');
+      if (customTeachBtn) {
+        customTeachBtn.classList.add('bg-slate-900', 'hover:bg-slate-800');
+        customTeachBtn.classList.remove('bg-rose-600', 'hover:bg-rose-700', 'mic-active');
+      }
+      if (customTeachIcon) customTeachIcon.textContent = '🎤';
+      if (customTeachText) customTeachText.textContent = 'Teach This Target via Voice';
+
+      if (state.isListening) stopMic();
+    }
+
+    function closeTrainerModal() {
+      stopAllTrainingMic();
+      const modal = document.getElementById('trainerModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function clearCustomBuilderInput() {
+      const inp = document.getElementById('customCalibTargetInput');
+      if (inp) {
+        inp.value = '';
+        inp.focus();
+      }
+    }
+
+    function appendCustomToken(token) {
+      const input = document.getElementById('customCalibTargetInput');
+      if (!input) return;
+      const cur = input.value.trim();
+      input.value = cur ? `${cur} ${token} ` : `${token} `;
+      input.focus();
+    }
+
+    function addCustomCalibPrompt(e) {
+      e.preventDefault();
+      const input = document.getElementById('customCalibTargetInput');
+      const rawTarget = (input.value || '').trim();
+      if (!rawTarget) return;
+
+      const expectedNorm = normalizeText(rawTarget);
+      if (!expectedNorm) {
+        showToast('Build a valid target like "Main 3950" or "2 Vaar 39"', 'error');
+        return;
+      }
+
+      activeCustomTarget = { label: rawTarget, expected: expectedNorm };
+      const customBox = document.getElementById('customActiveTargetBox');
+      const customLbl = document.getElementById('customActiveTargetLabel');
+      if (customLbl) customLbl.textContent = `${rawTarget}  [${expectedNorm}]`;
+      if (customBox) customBox.classList.remove('hidden');
+
+      const customTeachBtn = document.getElementById('customTeachBtn');
+      const customTeachIcon = document.getElementById('customTeachIcon');
+      const customTeachText = document.getElementById('customTeachText');
+      if (customTeachBtn) {
+        customTeachBtn.classList.remove('bg-slate-900', 'hover:bg-slate-800');
+        customTeachBtn.classList.add('bg-rose-600', 'hover:bg-rose-700', 'mic-active');
+      }
+      if (customTeachIcon) customTeachIcon.textContent = '⏹';
+      if (customTeachText) customTeachText.textContent = 'Listening — Speak Target Now...';
+
+      isCalibrating = true;
+      if (!state.isListening) startMic();
+      showToast(`Speak "${rawTarget}" aloud once!`, 'info');
+    }
+
+    function jumpCalibSection(sec) {
+      const idx = CALIBRATION_PROMPTS.findIndex(p => p.section === sec);
+      if (idx !== -1) {
+        calibPromptIndex = idx;
+        calibAccumulatedRangeNums.clear();
+        updateCalibPromptUI();
+      }
+    }
+
+    function updateCalibPromptUI() {
+      const p = CALIBRATION_PROMPTS[calibPromptIndex];
+      const stepEl = document.getElementById('calibStepLabel');
+      const tagEl = document.getElementById('calibCategoryTag');
+      const targetEl = document.getElementById('calibTargetPrompt');
+      const hintEl = document.getElementById('calibTargetHint');
+      const badgeEl = document.getElementById('learnedCountBadge');
+      const drawerBadgeEl = document.getElementById('learnedCountDrawerBadge');
+      const ruleCount = Object.keys(learnedAliases).length;
+
+      if (stepEl && p) stepEl.textContent = `Prompt ${calibPromptIndex + 1} of ${CALIBRATION_PROMPTS.length}`;
+      if (tagEl && p) tagEl.textContent = p.section.toUpperCase();
+      if (targetEl && p) targetEl.textContent = p.label;
+      if (hintEl && p) hintEl.textContent = p.hint;
+      if (badgeEl) badgeEl.textContent = `${ruleCount}`;
+      if (drawerBadgeEl) drawerBadgeEl.textContent = `${ruleCount}`;
+
+      // Highlight active track pill
+      document.querySelectorAll('.track-pill').forEach(btn => {
+        const isCurrent = p && btn.id === `trackPill_${p.section}`;
+        btn.className = isCurrent
+          ? 'track-pill px-2.5 py-2 rounded-xl bg-amber-500 text-slate-950 text-[11px] font-extrabold text-center shadow-2xs transition'
+          : 'track-pill px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold text-center transition';
+      });
+
+      renderLearnedRulesList();
+    }
+
+    function toggleLearnedRulesDrawer() {
+      const drawer = document.getElementById('learnedRulesDrawer');
+      if (!drawer) return;
+      drawer.classList.toggle('hidden');
+      renderLearnedRulesList();
+    }
+
+    function renderLearnedRulesList() {
+      const listEl = document.getElementById('learnedRulesList');
+      if (!listEl) return;
+      const entries = Object.entries(learnedAliases);
+      if (entries.length === 0) {
+        listEl.innerHTML = '<span class="text-slate-500 text-[11px]">No custom rules learned yet. Run Smart Training above!</span>';
+        return;
+      }
+      listEl.innerHTML = entries.map(([k, v]) => `
+        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white border border-emerald-300 text-[11px] font-semibold text-slate-800">
+          <span>"${k}" → <strong class="text-emerald-700">${v}</strong></span>
+          <button type="button" onclick="deleteSingleLearnedAlias(${JSON.stringify(k)})" class="text-rose-500 hover:text-rose-700 font-extrabold ml-0.5">✕</button>
+        </span>
+      `).join('');
+    }
+
+    function deleteSingleLearnedAlias(key) {
+      delete learnedAliases[key];
+      try { localStorage.setItem(LEARNED_ALIASES_KEY, JSON.stringify(learnedAliases)); } catch (e) {}
+      updateCalibPromptUI();
+    }
+
+    function nextCalibPrompt() {
+      calibPromptIndex = (calibPromptIndex + 1) % CALIBRATION_PROMPTS.length;
+      calibAccumulatedRangeNums.clear();
+      updateCalibPromptUI();
+    }
+
+    function prevCalibPrompt() {
+      calibPromptIndex = (calibPromptIndex - 1 + CALIBRATION_PROMPTS.length) % CALIBRATION_PROMPTS.length;
+      calibAccumulatedRangeNums.clear();
+      updateCalibPromptUI();
+    }
+
+    function prevCalibPrompt() {
+      calibPromptIndex = (calibPromptIndex - 1 + CALIBRATION_PROMPTS.length) % CALIBRATION_PROMPTS.length;
+      updateCalibPromptUI();
+    }
+
+    // Smart Token-Level Rule Extractor:
+    // Compares raw heard tokens against expected tokens so learning one misheard word
+    // (e.g., "oganchalis" or a Gujarati ASR quirk) generalizes to ALL future commands!
+    function saveLearnedAlias(rawHeard, expectedNorm) {
+      const cleanRaw = rawHeard.toLowerCase().replace(/[.…"'“”‘’!?:/\\-]+/g, ' ').replace(/\s+/g, ' ').trim();
+      if (!cleanRaw || cleanRaw.length < 2) return [];
+
+      const heardTokens = cleanRaw.split(' ');
+      const expectedTokens = expectedNorm.split(' ');
+      const learnedPairs = [];
+
+      // If token counts align (e.g. ["મેઈન", "3950"] vs ["main", "3950"]), learn individual mismatched words
+      if (heardTokens.length === expectedTokens.length && heardTokens.length > 1) {
+        for (let i = 0; i < heardTokens.length; i++) {
+          const hTok = heardTokens[i];
+          const eTok = expectedTokens[i];
+          if (normalizeText(hTok) !== eTok && hTok.length >= 2) {
+            learnedAliases[hTok] = eTok;
+            learnedPairs.push(`"${hTok}"→${eTok}`);
+          }
+        }
+      }
+
+      // Always store the exact phrase rule as fallback if no individual token rules were extracted
+      if (learnedPairs.length === 0) {
+        learnedAliases[cleanRaw] = expectedNorm;
+        learnedPairs.push(`"${cleanRaw}"→[${expectedNorm}]`);
+      }
+
+      try {
+        localStorage.setItem(LEARNED_ALIASES_KEY, JSON.stringify(learnedAliases));
+      } catch (e) {}
+      updateCalibPromptUI();
+      return learnedPairs;
+    }
+
+    function clearLearnedAliases() {
+      learnedAliases = {};
+      calibEntries = [];
+      try { localStorage.removeItem(LEARNED_ALIASES_KEY); } catch (e) {}
+      const box = document.getElementById('calibTranscriptBox');
+      if (box) box.value = '';
+      updateCalibPromptUI();
+      showToast('Cleared custom learned rules & log', 'info');
+    }
+
+    function appendCalibrationLine(rawText) {
+      const cleaned = (rawText || '').trim();
+      if (!cleaned) return;
+      const norm = normalizeText(cleaned);
+      let statusNote = '';
+
+      // Branch 1: Quick Custom Phrase Fix Tab
+      if (activeTrainerTab === 'custom' && activeCustomTarget) {
+        if (norm === activeCustomTarget.expected) {
+          statusNote = ' ✓ ALREADY MATCHED';
+          cueCountSuccess(1);
+          showToast(`"${activeCustomTarget.label}" already works!`, 'success');
+        } else {
+          const learnedList = saveLearnedAlias(cleaned, activeCustomTarget.expected);
+          statusNote = learnedList.length ? ` ★ LEARNED (${learnedList.join(', ')})` : ' ⚠ MISMATCH';
+          cueContextSwitch('Learned');
+          showToast(`Learned ${learnedList.join(', ')}!`, 'success');
+        }
+        stopAllTrainingMic();
+      } else {
+        // Branch 2: Smart Guided Training Tracks
+        const currentPrompt = CALIBRATION_PROMPTS[calibPromptIndex];
+
+        if (currentPrompt && currentPrompt.expected) {
+          if (norm === currentPrompt.expected) {
+            statusNote = ' ✓ MATCHED';
+            cueCountSuccess(1);
+            nextCalibPrompt();
+          } else {
+            const learnedList = saveLearnedAlias(cleaned, currentPrompt.expected);
+            statusNote = learnedList.length ? ` ★ LEARNED (${learnedList.join(', ')})` : ' ⚠ MISMATCH';
+            cueContextSwitch('Learned');
+            nextCalibPrompt();
+          }
+        } else if (currentPrompt && currentPrompt.expectedRange) {
+          // Sequential 1-100 block analyzer with Anchor-Based Outlier Auto-Learning:
+          // If neighbor numbers (e.g. 21 and 23) appear around an unrecognized word/split (for 22), auto-learn the outlier!
+          const [startN, endN] = currentPrompt.expectedRange;
+          const totalInBlock = endN - startN + 1;
+          const heardNums = (norm.match(/\d+/g) || []).map(n => parseInt(n, 10));
+          heardNums.forEach(n => {
+            if (n >= startN && n <= endN) calibAccumulatedRangeNums.add(n);
+          });
+
+          // Token-by-token anchor scan between valid consecutive numbers (prevNum -> nextNum)
+          const normTokens = norm.split(' ');
+          const autoLearnedOutliers = [];
+          for (let idx = 0; idx < normTokens.length; idx++) {
+            const prevNum = parseInt(normTokens[idx], 10);
+            if (isNaN(prevNum) || prevNum < startN || prevNum >= endN - 1) continue;
+            // Look ahead up to 4 tokens for prevNum + 2
+            for (let look = idx + 1; look <= Math.min(normTokens.length - 1, idx + 4); look++) {
+              const nextNum = parseInt(normTokens[look], 10);
+              if (!isNaN(nextNum)) {
+                if (nextNum === prevNum + 2 && look > idx + 1) {
+                  const missingTarget = prevNum + 1;
+                  const outlierRaw = normTokens.slice(idx + 1, look).join(' ').trim();
+                  if (outlierRaw && outlierRaw !== String(missingTarget)) {
+                    saveLearnedAlias(outlierRaw, String(missingTarget));
+                    calibAccumulatedRangeNums.add(missingTarget);
+                    autoLearnedOutliers.push(`"${outlierRaw}"→${missingTarget}`);
+                  }
+                }
+                break;
+              }
+            }
+          }
+
+          const missed = [];
+          for (let n = startN; n <= endN; n++) {
+            if (!calibAccumulatedRangeNums.has(n)) missed.push(n);
+          }
+
+          // If only 1 number remains missing in the block and the user spoke a single non-matching utterance, learn it directly
+          if (missed.length === 1 && autoLearnedOutliers.length === 0 && heardNums.filter(n => n >= startN && n <= endN).length === 0) {
+            const singleMissing = missed[0];
+            saveLearnedAlias(cleaned, String(singleMissing));
+            calibAccumulatedRangeNums.add(singleMissing);
+            autoLearnedOutliers.push(`"${cleaned}"→${singleMissing}`);
+            missed.length = 0;
+          }
+
+          const learnedTag = autoLearnedOutliers.length ? ` ★ AUTO-LEARNED (${autoLearnedOutliers.join(', ')})` : '';
+
+          if (missed.length === 0) {
+            statusNote = ` ✓ PASSED ALL ${startN}–${endN}!${learnedTag}`;
+            cueCountSuccess(2);
+            nextCalibPrompt();
+          } else {
+            statusNote = ` (${calibAccumulatedRangeNums.size}/${totalInBlock} caught • Missing: ${missed.join(', ')})${learnedTag}`;
+            cueCountSuccess(1);
+          }
+        }
+      }
+
+      calibEntries.push(`${calibEntries.length + 1}. "${cleaned}" -> [${norm}]${statusNote}`);
+      const box = document.getElementById('calibTranscriptBox');
+      if (box) {
+        box.value = calibEntries.join('\n');
+        box.scrollTop = box.scrollHeight;
+      }
+      document.getElementById('liveTranscript').textContent = `[TRAINER] "${cleaned}" → [${norm}]${statusNote}`;
+    }
+
+    function toggleCalibrationMic() {
+      const btn = document.getElementById('calibToggleBtn');
+      const icon = document.getElementById('calibBtnIcon');
+      const txt = document.getElementById('calibBtnText');
+
+      if (!isCalibrating) {
+        isCalibrating = true;
+        updateCalibPromptUI();
+        btn.classList.remove('bg-amber-500', 'hover:bg-amber-600', 'text-slate-950');
+        btn.classList.add('bg-rose-600', 'hover:bg-rose-700', 'text-white', 'mic-active');
+        icon.textContent = '⏹';
+        txt.textContent = 'Stop Guided Training';
+        if (!state.isListening) startMic();
+        showToast(`Read aloud: "${CALIBRATION_PROMPTS[calibPromptIndex].label}"`, 'info');
+      } else {
+        stopAllTrainingMic();
+        showToast(`Training stopped (${Object.keys(learnedAliases).length} custom rules active)`, 'success');
+      }
+    }
+
+    function copyCalibrationTranscript() {
+      const box = document.getElementById('calibTranscriptBox');
+      if (!box || !box.value.trim()) {
+        showToast('No training transcript recorded yet', 'error');
+        return;
+      }
+      const header = `Lang: ${document.getElementById('langSelect').value}\nLearned Aliases: ${JSON.stringify(learnedAliases)}\n`;
+      const helper = document.getElementById('clipboardHelper');
+      helper.value = header + box.value;
+      helper.select();
+      try {
+        document.execCommand('copy');
+        showToast('Training log & learned rules copied!', 'success');
+      } catch (e) {
+        box.select();
+        showToast('Select and copy text from the box above.', 'info');
+      }
+    }
+
+    function clearCalibrationTranscript() {
+      calibEntries = [];
+      const box = document.getElementById('calibTranscriptBox');
+      if (box) box.value = '';
+      showToast('Calibration box cleared', 'info');
+    }
+
+    function commitTranscriptSafely(rawText) {
+      const cleaned = (rawText || '').trim();
+      if (!cleaned) return;
+      const now = Date.now();
+      // Deduplicate if both fast-interim and final fire for the exact same utterance
+      if (cleaned === lastCommittedText && now - lastCommittedAt < 2000) return;
+      lastCommittedText = cleaned;
+      lastCommittedAt = now;
+      if (isCalibrating) {
+        appendCalibrationLine(cleaned);
+        return;
+      }
+      processVoiceOrTextCommand(cleaned);
+    }
 
     function toggleMic() {
       if (state.isListening) {
@@ -1075,34 +2054,34 @@
       };
 
       recognition.onresult = (event) => {
+        // Ignore self-echo while machine TTS confirmation is speaking
+        if (state.isSpeaking) return;
+
         let interim = '';
         for (let i = event.resultIndex; i < event.results.length; i++) {
           const transcript = event.results[i][0].transcript;
           if (event.results[i].isFinal) {
-            processVoiceOrTextCommand(transcript);
+            clearTimeout(interimCommitTimer);
+            commitTranscriptSafely(transcript);
           } else {
             interim += transcript;
           }
         }
         if (interim) {
           document.getElementById('liveTranscript').textContent = `Listening: "${interim}..."`;
-        }
-      };
-
-      recognition.onerror = (event) => {
-        if (event.error === 'not-allowed') {
-          showToast('Microphone permission denied. Use the Command Simulator below to test.', 'error');
-          stopMic();
-        }
-      };
-
-      recognition.onend = () => {
-        // Auto-restart if worker hasn't manually stopped listening
-        if (state.isListening) {
-          try {
-            recognition.start();
-          } catch (e) {
-            stopMic();
+          // Fast-commit short commands (like "પેકેટ 30") ONLY during live floor mode — never mid-sentence during Training!
+          clearTimeout(interimCommitTimer);
+          if (!isCalibrating) {
+            const candidate = interim.trim();
+            const normPreview = normalizeText(candidate);
+            const looksComplete = /\b(?:main|packet)\s*\d+\b/.test(normPreview) || /\b(?:1\s*vaar|2\s*vaar|3\s*vaar|4\s*vaar|border)\s*\d+\b/.test(normPreview) || /\bpachad\b/.test(normPreview);
+            if (looksComplete) {
+              interimCommitTimer = setTimeout(() => {
+                if (!state.isSpeaking && state.isListening && !isCalibrating) {
+                  commitTranscriptSafely(candidate);
+                }
+              }, 650);
+            }
           }
         }
       };
@@ -1120,6 +2099,18 @@
         try { recognition.stop(); } catch (e) {}
       }
       updateMicUI(false);
+    }
+
+    function handleLanguageChange() {
+      const sel = document.getElementById('langSelect');
+      state.voiceLang = sel.value;
+      saveStateToStorage();
+      const label = sel.options[sel.selectedIndex].text;
+      showToast(`Switched to ${label}`, 'info');
+      if (state.isListening) {
+        stopMic();
+        setTimeout(() => startMic(), 150);
+      }
     }
 
     function updateMicUI(active) {
@@ -1167,13 +2158,6 @@
       document.getElementById('activeSubDisplay').textContent = state.subPkg;
       saveStateToStorage();
 
-      const clearSubBtn = document.getElementById('clearSubBtn');
-      if (state.subPkg !== 'Direct') {
-        clearSubBtn.classList.remove('hidden');
-      } else {
-        clearSubBtn.classList.add('hidden');
-      }
-
       // Polyester Toggle Styling
       const polyBtn = document.getElementById('polyToggleBtn');
       const polyBadge = document.getElementById('polyBadge');
@@ -1199,6 +2183,9 @@
         inchBadge.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-slate-800 text-slate-400';
         inchBadge.textContent = 'OFF';
       }
+
+      // Keep top packet umbrella banner synced whenever Main/Packet/Poly/44" changes
+      renderTables();
     }
 
     function switchSheetTab(tab) {
@@ -1223,15 +2210,83 @@
 
     function renderTables() {
       saveStateToStorage();
-      // KPIs
-      const totalPieces = state.logs.reduce((sum, r) => sum + r.pieces, 0);
+
+      // Update KPI Strip safely if present in DOM
+      const totalPieces = state.logs.reduce((acc, r) => acc + r.pieces, 0);
       const uniqueMains = new Set(state.logs.map(r => r.mainPkg)).size;
+      const kpiTotalEl = document.getElementById('kpiTotalPieces');
+      const kpiMainEl = document.getElementById('kpiMainCount');
+      const kpiRowEl = document.getElementById('kpiRowCount');
+      if (kpiTotalEl) kpiTotalEl.textContent = totalPieces.toLocaleString();
+      if (kpiMainEl) kpiMainEl.textContent = uniqueMains;
+      if (kpiRowEl) kpiRowEl.textContent = state.logs.length;
 
-      document.getElementById('kpiTotalPieces').textContent = totalPieces.toLocaleString();
-      document.getElementById('kpiMainCount').textContent = uniqueMains;
-      document.getElementById('kpiRowCount').textContent = state.logs.length;
+      // Update Top Sticky Packet Umbrella Banner
+      const spotlight = document.getElementById('lastEntrySpotlight');
+      const statusBadge = document.getElementById('lastEntryStatusBadge');
+      const packetHeader = document.getElementById('lastEntryPacketHeader');
+      const spotlightSummary = document.getElementById('lastEntrySummary');
 
-      // 1. Render Raw Sheet Log (Newest first for immediate floor verification)
+      const activeFlags = [
+        state.polyester ? 'POLY' : null,
+        state.inch44 ? '44"' : null
+      ].filter(Boolean).join(' • ');
+      const headerLabel = `M#${state.mainPkg} • P#${state.subPkg}${activeFlags ? ' [' + activeFlags + ']' : ''}`;
+      packetHeader.textContent = headerLabel;
+
+      const activePacketRows = state.logs.filter(r =>
+        r.mainPkg === state.mainPkg &&
+        r.subPkg === state.subPkg &&
+        r.polyester === state.polyester &&
+        r.inch44 === state.inch44
+      );
+
+      const catTotals = { '1 Vaar': 0, '2 Vaar': 0, '3 Vaar': 0, '4 Vaar Allover': 0, '4 Vaar Border': 0 };
+      activePacketRows.forEach(r => {
+        catTotals[r.category] = (catTotals[r.category] || 0) + r.pieces;
+      });
+
+      const badgeMap = {
+        tapCount_1V: catTotals['1 Vaar'],
+        tapCount_2V: catTotals['2 Vaar'],
+        tapCount_3V: catTotals['3 Vaar'],
+        tapCount_4VAll: catTotals['4 Vaar Allover'],
+        tapCount_4VBrd: catTotals['4 Vaar Border']
+      };
+      Object.entries(badgeMap).forEach(([id, val]) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      });
+
+      if (activePacketRows.length === 0) {
+        statusBadge.textContent = 'ACTIVE PACKET';
+        statusBadge.className = 'px-2 py-0.5 rounded-md bg-slate-700 text-slate-200 text-[10px] font-extrabold uppercase tracking-wider shrink-0';
+        spotlight.className = 'max-w-6xl mx-auto mt-2.5 bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 flex items-center justify-between gap-2 transition-all';
+        spotlightSummary.textContent = 'Empty packet — speak or tap a category to add pieces';
+      } else {
+        let packetTotal = 0;
+        Object.values(catTotals).forEach(qty => { packetTotal += qty; });
+
+        const shortLabels = {
+          '1 Vaar': '1V',
+          '2 Vaar': '2V',
+          '3 Vaar': '3V',
+          '4 Vaar Allover': '4V All',
+          '4 Vaar Border': '4V Brd'
+        };
+        const breakdown = Object.entries(catTotals)
+          .filter(([, qty]) => qty > 0)
+          .map(([cat, qty]) => `${shortLabels[cat]}: ${qty}`)
+          .join(' | ');
+
+        const lastRow = activePacketRows[activePacketRows.length - 1];
+        statusBadge.textContent = `TOTAL: ${packetTotal} PCS`;
+        statusBadge.className = 'px-2 py-0.5 rounded-md bg-emerald-400 text-slate-950 text-[10px] font-extrabold uppercase tracking-wider shrink-0';
+        spotlight.className = 'max-w-6xl mx-auto mt-2.5 bg-emerald-950/85 border border-emerald-500/50 rounded-xl px-3 py-2 flex items-center justify-between gap-2 transition-all';
+        spotlightSummary.innerHTML = `${breakdown} <span class="text-emerald-300 text-xs font-semibold">(Last: ${lastRow.pieces} ${shortLabels[lastRow.category]})</span>`;
+      }
+
+      // Render Raw Sheet Log (Newest First so latest entry stays at top)
       const rawBody = document.getElementById('rawTableBody');
       const emptyRaw = document.getElementById('emptyRawState');
 
@@ -1240,86 +2295,363 @@
         emptyRaw.classList.remove('hidden');
       } else {
         emptyRaw.classList.add('hidden');
-        const newestBatchId = state.logs[state.logs.length - 1].batchId;
-        const reversed = [...state.logs].reverse();
-
-        rawBody.innerHTML = reversed.map(row => {
-          const isLatest = row.batchId === newestBatchId;
-          const catBadge = row.category === '4 Vaar Allover'
-            ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-            : row.category === '4 Vaar Border'
-              ? 'bg-indigo-50 text-indigo-800 border-indigo-200'
-              : 'bg-slate-100 text-slate-800 border-slate-200';
+        const latestBatchId = state.logs[state.logs.length - 1].batchId;
+        rawBody.innerHTML = [...state.logs].reverse().map(row => {
+          const isLatest = row.batchId === latestBatchId;
+          const catColor =
+            row.category === '4 Vaar Allover' ? 'text-emerald-700 font-bold' :
+            row.category === '4 Vaar Border' ? 'text-indigo-700 font-bold' :
+            'text-slate-800 font-semibold';
 
           return `
-            <tr class="${isLatest ? 'bg-emerald-50/40' : 'hover:bg-slate-50'} transition">
-              <td class="py-2 px-3 mono text-[11px] text-slate-500">${row.time}</td>
-              <td class="py-2 px-3 mono font-bold text-amber-700">${row.mainPkg}</td>
-              <td class="py-2 px-3 mono font-semibold ${row.subPkg === 'Direct' ? 'text-slate-400' : 'text-sky-700'}">${row.subPkg}</td>
-              <td class="py-2 px-3">
-                ${row.polyester ? '<span class="px-1.5 py-0.5 rounded bg-purple-100 text-purple-800 text-[10px] font-extrabold">YES</span>' : '<span class="text-slate-300 text-xs">—</span>'}
+            <tr class="${isLatest ? 'bg-emerald-50/70' : 'hover:bg-slate-50'} transition-colors">
+              <td class="py-2.5 px-3 mono text-[11px] text-slate-500">${row.time}</td>
+              <td class="py-2.5 px-3 mono font-bold text-amber-700">${row.mainPkg}</td>
+              <td class="py-2.5 px-3 mono font-bold ${row.subPkg.startsWith('Direct') ? 'text-slate-500' : 'text-sky-700'}">${row.subPkg}</td>
+              <td class="py-2.5 px-3">
+                ${row.polyester
+                  ? '<span class="px-1.5 py-0.5 rounded bg-purple-100 text-purple-800 text-[10px] font-extrabold">Yes</span>'
+                  : '<span class="text-slate-300 text-xs">—</span>'}
               </td>
-              <td class="py-2 px-3">
-                ${row.inch44 ? '<span class="px-1.5 py-0.5 rounded bg-teal-100 text-teal-800 text-[10px] font-extrabold">YES</span>' : '<span class="text-slate-300 text-xs">—</span>'}
+              <td class="py-2.5 px-3">
+                ${row.inch44
+                  ? '<span class="px-1.5 py-0.5 rounded bg-teal-100 text-teal-800 text-[10px] font-extrabold">Yes</span>'
+                  : '<span class="text-slate-300 text-xs">—</span>'}
               </td>
-              <td class="py-2 px-3">
-                <span class="px-2 py-0.5 rounded-md border text-[11px] font-bold ${catBadge}">${row.category}</span>
+              <td class="py-2.5 px-3 ${catColor}">${row.category}</td>
+              <td class="py-2.5 px-3 mono text-right font-extrabold text-slate-900">${row.pieces}</td>
+              <td class="py-2.5 px-2 text-center">
+                <span class="mono text-[10px] px-1.5 py-0.5 rounded ${isLatest ? 'bg-emerald-200 text-emerald-900 font-bold' : 'bg-slate-100 text-slate-500'}">#${row.batchId}</span>
               </td>
-              <td class="py-2 px-3 mono text-right font-extrabold text-slate-900">${row.pieces}</td>
-              <td class="py-2 px-2 mono text-center text-[11px] text-slate-400">#${row.batchId}</td>
-              <td class="py-2 px-2 text-center">
-                <button onclick="deleteSingleRow(${row.id})" class="text-slate-400 hover:text-rose-600 px-1.5 py-0.5 rounded" title="Delete row">✕</button>
+              <td class="py-2.5 px-2 text-center">
+                <button onclick="deleteSingleRow(${row.id})" class="text-slate-400 hover:text-rose-600 font-bold px-1.5 py-0.5 rounded" title="Delete row">✕</button>
               </td>
             </tr>
           `;
         }).join('');
       }
 
-      // 2. Render Package Summary (Pivot grouped by Main # -> Sub-Packet # + Attributes)
+      // Render Package Summary (Pivot View)
+      const groupedRows = getGroupedSubParcelRows();
       const sumBody = document.getElementById('summaryTableBody');
       const emptySum = document.getElementById('emptySummaryState');
 
-      if (state.logs.length === 0) {
+      if (groupedRows.length === 0) {
         sumBody.innerHTML = '';
         emptySum.classList.remove('hidden');
       } else {
         emptySum.classList.add('hidden');
-        const groupedRows = getGroupedSubParcelRows();
+        const grand = { c1: 0, c2: 0, c3: 0, c4All: 0, c4Brd: 0, total: 0 };
+        const bodyHtml = groupedRows.map((g, idx) => {
+          grand.c1 += g.c1;
+          grand.c2 += g.c2;
+          grand.c3 += g.c3;
+          grand.c4All += g.c4All;
+          grand.c4Brd += g.c4Brd;
+          grand.total += g.total;
 
-        sumBody.innerHTML = groupedRows.map(g => {
           const tagBadges = [
             g.polyester ? '<span class="px-1.5 py-0.5 rounded bg-purple-100 text-purple-800 text-[10px] font-bold">Poly</span>' : '',
             g.inch44 ? '<span class="px-1.5 py-0.5 rounded bg-teal-100 text-teal-800 text-[10px] font-bold">44"</span>' : ''
           ].filter(Boolean).join(' ');
 
           return `
-            <tr class="hover:bg-slate-50">
-              <td class="py-2.5 px-3 mono font-extrabold text-amber-700">${g.mainPkg}</td>
-              <td class="py-2.5 px-3">
+            <tr class="hover:bg-slate-50 transition-colors">
+              <td onclick="openPivotMetaEdit(${idx})" title="Click to edit packet details" class="py-2.5 px-3 mono font-extrabold text-amber-700 cursor-pointer hover:bg-amber-50/70 rounded-l">${g.mainPkg}</td>
+              <td onclick="openPivotMetaEdit(${idx})" title="Click to edit packet number or Poly/44&quot; tags" class="py-2.5 px-3 cursor-pointer hover:bg-sky-50/70">
                 <div class="flex flex-wrap items-center gap-1.5">
-                  <span class="mono font-bold ${g.subPkg === 'Direct' ? 'text-slate-500' : 'text-sky-700'}">${g.subPkg}</span>
+                  <span class="mono font-bold ${g.subPkg.startsWith('Direct') ? 'text-slate-600' : 'text-sky-700'}">${g.subPkg}</span>
                   ${tagBadges}
                 </div>
               </td>
-              <td class="py-2.5 px-2 mono text-right text-slate-700">${g.c1 || '—'}</td>
-              <td class="py-2.5 px-2 mono text-right text-slate-700">${g.c2 || '—'}</td>
-              <td class="py-2.5 px-2 mono text-right text-slate-700">${g.c3 || '—'}</td>
-              <td class="py-2.5 px-2 mono text-right font-bold text-emerald-700">${g.c4All || '—'}</td>
-              <td class="py-2.5 px-2 mono text-right font-bold text-indigo-700">${g.c4Brd || '—'}</td>
+              <td onclick="openPivotCellEdit(${idx}, '1 Vaar', ${g.c1})" title="Click to edit 1 Vaar" class="py-2.5 px-2 mono text-right text-slate-700 cursor-pointer hover:bg-emerald-50 hover:underline">${g.c1 || '—'}</td>
+              <td onclick="openPivotCellEdit(${idx}, '2 Vaar', ${g.c2})" title="Click to edit 2 Vaar" class="py-2.5 px-2 mono text-right text-slate-700 cursor-pointer hover:bg-emerald-50 hover:underline">${g.c2 || '—'}</td>
+              <td onclick="openPivotCellEdit(${idx}, '3 Vaar', ${g.c3})" title="Click to edit 3 Vaar" class="py-2.5 px-2 mono text-right text-slate-700 cursor-pointer hover:bg-emerald-50 hover:underline">${g.c3 || '—'}</td>
+              <td onclick="openPivotCellEdit(${idx}, '4 Vaar Allover', ${g.c4All})" title="Click to edit 4 Vaar Allover" class="py-2.5 px-2 mono text-right font-bold text-emerald-700 cursor-pointer hover:bg-emerald-50 hover:underline">${g.c4All || '—'}</td>
+              <td onclick="openPivotCellEdit(${idx}, '4 Vaar Border', ${g.c4Brd})" title="Click to edit 4 Vaar Border" class="py-2.5 px-2 mono text-right font-bold text-indigo-700 cursor-pointer hover:bg-indigo-50 hover:underline">${g.c4Brd || '—'}</td>
               <td class="py-2.5 px-3 mono text-right font-extrabold text-slate-900 bg-slate-50">${g.total}</td>
             </tr>
           `;
         }).join('');
+
+        const totalRowHtml = `
+          <tr class="bg-slate-900 text-white font-extrabold border-t-2 border-slate-700">
+            <td class="py-2.5 px-3 mono text-xs text-amber-300">TOTAL</td>
+            <td class="py-2.5 px-3 text-xs text-slate-300">${groupedRows.length} packet(s)</td>
+            <td class="py-2.5 px-2 mono text-right text-sky-300">${grand.c1 || '—'}</td>
+            <td class="py-2.5 px-2 mono text-right text-amber-300">${grand.c2 || '—'}</td>
+            <td class="py-2.5 px-2 mono text-right text-violet-300">${grand.c3 || '—'}</td>
+            <td class="py-2.5 px-2 mono text-right text-emerald-300">${grand.c4All || '—'}</td>
+            <td class="py-2.5 px-2 mono text-right text-indigo-300">${grand.c4Brd || '—'}</td>
+            <td class="py-2.5 px-3 mono text-right text-white bg-slate-800">${grand.total}</td>
+          </tr>
+        `;
+
+        sumBody.innerHTML = bodyHtml + totalRowHtml;
       }
     }
 
-    // Helper: Aggregates all raw counts into 1 horizontal row per Sub-Parcel (Main # + Packet # + Polyester/44" flags)
+    // =========================================================================
+    // CLICK-TO-EDIT HANDLERS FOR PACKAGE SUMMARY (PIVOT) TABLE
+    // =========================================================================
+    let pivotEditContext = null;
+    let pivotVoiceRec = null;
+
+    function stopPivotVoiceInput() {
+      if (pivotVoiceRec) {
+        try { pivotVoiceRec.stop(); } catch (e) {}
+        pivotVoiceRec = null;
+      }
+      const btn = document.getElementById('pivotVoiceQtyBtn');
+      const lbl = document.getElementById('pivotVoiceQtyLabel');
+      if (btn) {
+        btn.classList.remove('bg-rose-600', 'hover:bg-rose-700', 'mic-active');
+        btn.classList.add('bg-slate-900', 'hover:bg-slate-800');
+      }
+      if (lbl) lbl.textContent = 'Speak';
+    }
+
+    function startPivotVoiceInput(fieldTarget) {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        showToast('Speech recognition not supported in this browser.', 'error');
+        return;
+      }
+
+      // Pause main continuous mic temporarily so it doesn't collide
+      const wasMainListening = state.isListening;
+      if (wasMainListening) stopMic();
+      stopPivotVoiceInput();
+      ensureAudioCtx();
+
+      const rec = new SpeechRecognition();
+      pivotVoiceRec = rec;
+      rec.lang = document.getElementById('langSelect').value || state.voiceLang || 'gu-IN';
+      rec.continuous = false;
+      rec.interimResults = false;
+
+      if (fieldTarget === 'qty') {
+        const btn = document.getElementById('pivotVoiceQtyBtn');
+        const lbl = document.getElementById('pivotVoiceQtyLabel');
+        btn.classList.remove('bg-slate-900', 'hover:bg-slate-800');
+        btn.classList.add('bg-rose-600', 'hover:bg-rose-700', 'mic-active');
+        lbl.textContent = 'Listening...';
+      }
+
+      rec.onresult = (event) => {
+        const raw = event.results[0][0].transcript;
+        // Prefix with "packet" for ID fields so multi-chunk numbers (like "39 50" -> 3950) collapse cleanly
+        const norm = normalizeText(fieldTarget === 'qty' ? raw : `packet ${raw}`);
+        const numMatch = norm.match(/\b(\d+)\b/);
+
+        if (fieldTarget === 'qty') {
+          if (numMatch) {
+            const val = parseInt(numMatch[1], 10);
+            document.getElementById('pivotQtyInput').value = val;
+            cueCountSuccess(1);
+            // Auto-save immediately after spoken count for hands-free speed
+            savePivotEditModal(new Event('submit'));
+          } else {
+            cueError('Repeat');
+            showToast(`Heard "${raw}" — say a number`, 'error');
+          }
+        } else if (fieldTarget === 'main') {
+          if (numMatch) {
+            document.getElementById('pivotMainInput').value = String(parseInt(numMatch[1], 10));
+            cueContextSwitch(`Main ${numMatch[1]}`);
+          } else {
+            cueError('Repeat');
+          }
+        } else if (fieldTarget === 'sub') {
+          if (/\bdirect\b/.test(norm)) {
+            const g = pivotEditContext ? pivotEditContext.group : null;
+            document.getElementById('pivotSubInput').value = getNextDirectLabel(g ? g.mainPkg : state.mainPkg);
+            cueContextSwitch('Direct');
+          } else if (numMatch) {
+            document.getElementById('pivotSubInput').value = String(parseInt(numMatch[1], 10));
+            cueContextSwitch(`Packet ${numMatch[1]}`);
+          } else {
+            cueError('Repeat');
+          }
+        }
+      };
+
+      rec.onerror = () => {
+        stopPivotVoiceInput();
+        if (wasMainListening) setTimeout(() => startMic(), 200);
+      };
+
+      rec.onend = () => {
+        stopPivotVoiceInput();
+        if (wasMainListening) setTimeout(() => startMic(), 200);
+      };
+
+      try {
+        rec.start();
+      } catch (e) {
+        stopPivotVoiceInput();
+      }
+    }
+
+    function openPivotCellEdit(groupIndex, category, currentQty) {
+      const groupedRows = getGroupedSubParcelRows();
+      const targetGroup = groupedRows[groupIndex];
+      if (!targetGroup) return;
+
+      pivotEditContext = { mode: 'qty', group: targetGroup, category };
+      document.getElementById('pivotEditTitle').textContent = `Edit ${category}`;
+      document.getElementById('pivotEditDesc').textContent = `Main #${targetGroup.mainPkg} • Packet #${targetGroup.subPkg} (type or tap 🎤 Speak)`;
+      document.getElementById('pivotQtyFieldWrap').classList.remove('hidden');
+      document.getElementById('pivotMetaFieldWrap').classList.add('hidden');
+      document.getElementById('pivotDeleteRowBtn').classList.add('hidden');
+
+      const input = document.getElementById('pivotQtyInput');
+      input.value = currentQty > 0 ? currentQty : '';
+      input.placeholder = '0';
+
+      const modal = document.getElementById('pivotEditModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      // Automatically start listening for the spoken count right when the cell is tapped
+      setTimeout(() => startPivotVoiceInput('qty'), 80);
+    }
+
+    function openPivotMetaEdit(groupIndex) {
+      const groupedRows = getGroupedSubParcelRows();
+      const targetGroup = groupedRows[groupIndex];
+      if (!targetGroup) return;
+
+      pivotEditContext = { mode: 'meta', group: targetGroup };
+      document.getElementById('pivotEditTitle').textContent = 'Edit Packet Details';
+      document.getElementById('pivotEditDesc').textContent = 'Update Main #, Packet #, or Polyester / 44-Inch flags for this row.';
+      document.getElementById('pivotQtyFieldWrap').classList.add('hidden');
+      document.getElementById('pivotMetaFieldWrap').classList.remove('hidden');
+      document.getElementById('pivotDeleteRowBtn').classList.remove('hidden');
+
+      document.getElementById('pivotMainInput').value = targetGroup.mainPkg;
+      document.getElementById('pivotSubInput').value = targetGroup.subPkg;
+      document.getElementById('pivotPolyCheck').checked = targetGroup.polyester;
+      document.getElementById('pivotInchCheck').checked = targetGroup.inch44;
+
+      const modal = document.getElementById('pivotEditModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => document.getElementById('pivotSubInput').focus(), 40);
+    }
+
+    function closePivotEditModal() {
+      stopPivotVoiceInput();
+      const modal = document.getElementById('pivotEditModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      pivotEditContext = null;
+    }
+
+    function savePivotEditModal(e) {
+      e.preventDefault();
+      if (!pivotEditContext) return;
+      const g = pivotEditContext.group;
+
+      if (pivotEditContext.mode === 'qty') {
+        const rawVal = document.getElementById('pivotQtyInput').value.trim();
+        const newQty = rawVal === '' ? 0 : Math.max(0, parseInt(rawVal, 10) || 0);
+        const cat = pivotEditContext.category;
+
+        // Remove existing entries for this packet + category
+        state.logs = state.logs.filter(r => !(
+          r.mainPkg === g.mainPkg &&
+          r.subPkg === g.subPkg &&
+          r.polyester === g.polyester &&
+          r.inch44 === g.inch44 &&
+          r.category === cat
+        ));
+
+        if (newQty > 0) {
+          state.logs.push({
+            id: Date.now() + Math.random(),
+            batchId: ++state.batchCounter,
+            time: new Date().toTimeString().slice(0, 8),
+            mainPkg: g.mainPkg,
+            subPkg: g.subPkg,
+            polyester: g.polyester,
+            inch44: g.inch44,
+            category: cat,
+            pieces: newQty
+          });
+        }
+
+        renderTables();
+        showToast(newQty > 0 ? `Updated ${cat} to ${newQty}` : `Cleared ${cat}`, 'success');
+      } else if (pivotEditContext.mode === 'meta') {
+        const newMain = document.getElementById('pivotMainInput').value.trim() || g.mainPkg;
+        const newSub = document.getElementById('pivotSubInput').value.trim() || g.subPkg;
+        const newPoly = document.getElementById('pivotPolyCheck').checked;
+        const newInch = document.getElementById('pivotInchCheck').checked;
+
+        state.logs.forEach(r => {
+          if (
+            r.mainPkg === g.mainPkg &&
+            r.subPkg === g.subPkg &&
+            r.polyester === g.polyester &&
+            r.inch44 === g.inch44
+          ) {
+            r.mainPkg = newMain;
+            r.subPkg = newSub;
+            r.polyester = newPoly;
+            r.inch44 = newInch;
+          }
+        });
+
+        // Also sync active header if we just edited the currently active packet
+        if (
+          state.mainPkg === g.mainPkg &&
+          state.subPkg === g.subPkg &&
+          state.polyester === g.polyester &&
+          state.inch44 === g.inch44
+        ) {
+          state.mainPkg = newMain;
+          state.subPkg = newSub;
+          state.polyester = newPoly;
+          state.inch44 = newInch;
+          updateContextUI();
+        } else {
+          renderTables();
+        }
+        showToast(`Updated Packet #${newSub}`, 'success');
+      }
+
+      closePivotEditModal();
+    }
+
+    function deletePivotPacketRow() {
+      if (!pivotEditContext) return;
+      const g = pivotEditContext.group;
+      state.logs = state.logs.filter(r => !(
+        r.mainPkg === g.mainPkg &&
+        r.subPkg === g.subPkg &&
+        r.polyester === g.polyester &&
+        r.inch44 === g.inch44
+      ));
+      renderTables();
+      closePivotEditModal();
+      showToast(`Deleted Packet #${g.subPkg}`, 'info');
+    }
+
+    function clearAllLogs() {
+      if (state.logs.length === 0) return;
+      state.logs = [];
+      state.batchCounter = 0;
+      renderTables();
+      showToast('All entries cleared', 'info');
+    }
+
+    // Aggregates all raw log entries into 1 row per unique Sub-Parcel (Main # + Packet # + Poly + 44")
     function getGroupedSubParcelRows() {
-      const groups = {};
+      const map = new Map();
       state.logs.forEach(r => {
         const key = `${r.mainPkg}||${r.subPkg}||${r.polyester ? 1 : 0}||${r.inch44 ? 1 : 0}`;
-        if (!groups[key]) {
-          groups[key] = {
+        if (!map.has(key)) {
+          map.set(key, {
             mainPkg: r.mainPkg,
             subPkg: r.subPkg,
             polyester: r.polyester,
@@ -1330,9 +2662,9 @@
             c4All: 0,
             c4Brd: 0,
             total: 0
-          };
+          });
         }
-        const g = groups[key];
+        const g = map.get(key);
         if (r.category === '1 Vaar') g.c1 += r.pieces;
         else if (r.category === '2 Vaar') g.c2 += r.pieces;
         else if (r.category === '3 Vaar') g.c3 += r.pieces;
@@ -1340,18 +2672,10 @@
         else if (r.category === '4 Vaar Border') g.c4Brd += r.pieces;
         g.total += r.pieces;
       });
-      return Object.values(groups);
+      return Array.from(map.values());
     }
 
-    function clearAllLogs() {
-      state.logs = [];
-      state.batchCounter = 0;
-      saveStateToStorage();
-      renderTables();
-      showToast('All logged rows cleared', 'info');
-    }
-
-    // Export CSV File: 1 Row per Sub-Parcel with all 5 category counts across columns
+    // Export CSV File: 1 Row per Sub-Parcel with all 5 category counts across columns + Grand Total row
     function downloadCSV() {
       if (state.logs.length === 0) {
         showToast('No data to export yet', 'error');
@@ -1370,20 +2694,43 @@
         '4_Vaar_Border',
         'Total_Pieces'
       ];
-      const rows = groupedRows.map(g => [
-        `"${g.mainPkg}"`,
-        `"${g.subPkg}"`,
-        g.polyester ? 'Yes' : 'No',
-        g.inch44 ? 'Yes' : 'No',
-        g.c1,
-        g.c2,
-        g.c3,
-        g.c4All,
-        g.c4Brd,
-        g.total
-      ].join(','));
 
-      const csvContent = [headers.join(','), ...rows].join('\n');
+      const totals = { c1: 0, c2: 0, c3: 0, c4All: 0, c4Brd: 0, total: 0 };
+      const rows = groupedRows.map(g => {
+        totals.c1 += g.c1;
+        totals.c2 += g.c2;
+        totals.c3 += g.c3;
+        totals.c4All += g.c4All;
+        totals.c4Brd += g.c4Brd;
+        totals.total += g.total;
+        return [
+          `"${g.mainPkg}"`,
+          `"${g.subPkg}"`,
+          g.polyester ? 'Yes' : 'No',
+          g.inch44 ? 'Yes' : 'No',
+          g.c1,
+          g.c2,
+          g.c3,
+          g.c4All,
+          g.c4Brd,
+          g.total
+        ].join(',');
+      });
+
+      const totalRow = [
+        '"TOTAL"',
+        '""',
+        '""',
+        '""',
+        totals.c1,
+        totals.c2,
+        totals.c3,
+        totals.c4All,
+        totals.c4Brd,
+        totals.total
+      ].join(',');
+
+      const csvContent = [headers.join(','), ...rows, totalRow].join('\n');
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
@@ -1393,10 +2740,10 @@
       link.click();
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
-      showToast(`Exported ${groupedRows.length} sub-parcel row(s) to CSV!`, 'success');
+      showToast(`Exported ${groupedRows.length} sub-parcel row(s) + Category Totals to CSV!`, 'success');
     }
 
-    // Copy TSV rows (1 row per Sub-Parcel) ready to paste directly into Google Sheets (Ctrl+V)
+    // Copy TSV rows (1 row per Sub-Parcel + Grand Total row) ready to paste directly into Google Sheets (Ctrl+V)
     function copyForGoogleSheets() {
       if (state.logs.length === 0) {
         showToast('No data to copy yet', 'error');
@@ -1415,26 +2762,49 @@
         '4 Vaar Border',
         'Total Pieces'
       ];
-      const rows = groupedRows.map(g => [
-        g.mainPkg,
-        g.subPkg,
-        g.polyester ? 'Yes' : 'No',
-        g.inch44 ? 'Yes' : 'No',
-        g.c1,
-        g.c2,
-        g.c3,
-        g.c4All,
-        g.c4Brd,
-        g.total
-      ].join('\t'));
 
-      const tsv = [headers.join('\t'), ...rows].join('\n');
+      const totals = { c1: 0, c2: 0, c3: 0, c4All: 0, c4Brd: 0, total: 0 };
+      const rows = groupedRows.map(g => {
+        totals.c1 += g.c1;
+        totals.c2 += g.c2;
+        totals.c3 += g.c3;
+        totals.c4All += g.c4All;
+        totals.c4Brd += g.c4Brd;
+        totals.total += g.total;
+        return [
+          g.mainPkg,
+          g.subPkg,
+          g.polyester ? 'Yes' : 'No',
+          g.inch44 ? 'Yes' : 'No',
+          g.c1,
+          g.c2,
+          g.c3,
+          g.c4All,
+          g.c4Brd,
+          g.total
+        ].join('\t');
+      });
+
+      const totalRow = [
+        'TOTAL',
+        '',
+        '',
+        '',
+        totals.c1,
+        totals.c2,
+        totals.c3,
+        totals.c4All,
+        totals.c4Brd,
+        totals.total
+      ].join('\t');
+
+      const tsv = [headers.join('\t'), ...rows, totalRow].join('\n');
       const helper = document.getElementById('clipboardHelper');
       helper.value = tsv;
       helper.select();
       try {
         document.execCommand('copy');
-        showToast(`Copied ${groupedRows.length} sub-parcel row(s) — paste directly into Google Sheets!`, 'success');
+        showToast(`Copied ${groupedRows.length} row(s) + Category Totals — paste into Google Sheets!`, 'success');
       } catch (e) {
         showToast('Could not copy automatically — use Packet CSV download instead.', 'error');
       }
@@ -1465,12 +2835,17 @@
       if (!hasSaved) {
         seedSampleData();
       }
+      const langSelect = document.getElementById('langSelect');
+      if (langSelect && state.voiceLang) {
+        langSelect.value = state.voiceLang;
+      }
       const icon = document.getElementById('audioModeIcon');
       const label = document.getElementById('audioModeLabel');
       if (state.audioMode === 'silent') {
         icon.textContent = '🔇';
         label.textContent = 'Silent Flash';
       }
+      updateCalibPromptUI();
       updateContextUI();
       renderTables();
     });
