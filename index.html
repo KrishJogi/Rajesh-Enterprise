@@ -779,7 +779,7 @@
         </div>
         <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
           <div class="font-extrabold text-slate-900">2. Switching Main Package &amp; Smaller Packets</div>
-          <p class="mt-0.5 text-slate-600">Say <span class="font-bold text-amber-700">"Main Package 4522"</span> or <span class="font-bold text-sky-700">"Packet 904"</span>. If a packet has no number, tap <strong>+Dir</strong> for automatic <code>Direct (Worker)</code> labels.</p>
+          <p class="mt-0.5 text-slate-600">Say <span class="font-bold text-amber-700">"Main Package 4522"</span> or <span class="font-bold text-sky-700">"Packet 904"</span>. If a packet has no number, tap <strong>+Dir</strong> for automatic <code>Direct N</code> numbering reserved from the sheet.</p>
         </div>
         <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
           <div class="font-extrabold text-slate-900">3. Fabric Flags &amp; Quick Undo</div>
@@ -907,6 +907,8 @@
     let pendingPacketKeys = new Set();
     let isPushingPacket = false;
     let isPullingCloud = false;
+    let isReservingDirect = false;
+    let cloudUsedDirectNumbers = new Set();
     let cloudPollTimer = null;
 
     let quickSelectedQty = 1;
@@ -930,10 +932,10 @@
     }
 
     // =========================================================================
-    // PACKET-COMPLETION SYNC ENGINE
+    // PACKET-COMPLETION SYNC & CLOUD RECONCILIATION ENGINE
     // =========================================================================
     function formatDirectPacketLabel(num) {
-      return `Direct ${num} (${deviceId})`;
+      return `Direct ${num}`;
     }
 
     function markPacketDirty(mainPkg, subPkg, polyester, inch44, category) {
@@ -1038,7 +1040,6 @@
       }
     }
 
-    // Pull & reconcile latest sheet rows from Google Sheets so owner edits reach workers
     async function pullWorkerCloudEntries(showFeedback = false) {
       if (!syncUrl || isPullingCloud) return;
       isPullingCloud = true;
@@ -1049,6 +1050,10 @@
         if (!data || !data.ok || !Array.isArray(data.entries)) {
           if (showFeedback) showToast('Could not read cloud sheet', 'error');
           return;
+        }
+
+        if (Array.isArray(data.usedDirectNumbers)) {
+          cloudUsedDirectNumbers = new Set(data.usedDirectNumbers.map(n => Number(n) || 0).filter(n => n > 0));
         }
 
         const cloudByPacketCat = new Map();
@@ -1105,6 +1110,8 @@
               if (cloudRow.pieces > 0) nextLogs.push(cloudRow);
               seenKeys.add(key);
             }
+          } else if (data.entries.length === 0 && clearCutoffAt) {
+            // Day sheet was cleared in Google Sheets
           } else {
             nextLogs.push(row);
           }
@@ -1140,37 +1147,84 @@
     }
 
     // =========================================================================
-    // CONTEXT SETTERS (FLUSH PREVIOUS PACKET ON NEW PACKET / DIRECT / MAIN)
+    // PACKET CONTEXT & CLOUD-SAFE DIRECT NUMBER RESERVATION
     // =========================================================================
-    function setMainPackageNumber(numStr, sourceLabel = 'Manual') {
-      const cleaned = String(numStr || '').replace(/[^\d]/g, '').trim();
-      if (!cleaned) return false;
-      if (state.mainPkg && state.mainPkg !== cleaned) {
-        flushPendingPacketSync(false);
-      }
-      state.mainPkg = cleaned;
-      saveState();
-      renderAll();
-      setFeedback(`Main Package # set to ${cleaned} (${sourceLabel})`);
-      return true;
-    }
-
-    function setSubPackageNumber(numStr, sourceLabel = 'Manual') {
-      const cleaned = String(numStr || '').replace(/[^\d]/g, '').trim();
-      if (!cleaned) return false;
-      if (state.subPkg && state.subPkg !== cleaned) {
-        flushPendingPacketSync(false);
-      }
-      state.subPkg = cleaned;
-      saveState();
-      renderAll();
-      setFeedback(`Packet # set to ${cleaned} (${sourceLabel})`);
-      return true;
-    }
-
-    function startNewDirectSubParcel() {
+    function setMainPackageNumber(numStr, source = 'Manual') {
       flushPendingPacketSync(false);
-      const nextNum = (Number(state.directCounter) || 1) + (String(state.subPkg || '').startsWith('Direct') ? 1 : 0);
+      const clean = String(numStr || '').replace(/[^a-zA-Z0-9-]/g, '').trim();
+      state.mainPkg = clean;
+      saveState();
+      renderAll();
+      setFeedback(`Main Package set to ${clean || '—'} (${source})`);
+    }
+
+    function setSubPackageNumber(numStr, source = 'Manual') {
+      flushPendingPacketSync(false);
+      const clean = String(numStr || '').replace(/[^a-zA-Z0-9 -]/g, '').trim();
+      if (!clean) {
+        startNewDirectSubParcel();
+        return;
+      }
+      state.subPkg = clean;
+      saveState();
+      renderAll();
+      setFeedback(`Packet # set to ${clean} (${source})`);
+    }
+
+    function computeNextLocalDirectNumber() {
+      const usedDirectNums = new Set(cloudUsedDirectNumbers);
+      const counterNum = Number(state.directCounter) || 0;
+      if (counterNum > 0) usedDirectNums.add(counterNum);
+
+      const parseDirectNum = (label) => {
+        const m = String(label || '').match(/^Direct\s+(\d+)/i);
+        return m ? parseInt(m[1], 10) : 0;
+      };
+
+      const currentNum = parseDirectNum(state.subPkg);
+      if (currentNum > 0) usedDirectNums.add(currentNum);
+
+      state.logs.forEach(r => {
+        const n = parseDirectNum(r.subPkg);
+        if (n > 0) usedDirectNums.add(n);
+      });
+
+      let nextNum = Math.max(1, counterNum + 1);
+      while (usedDirectNums.has(nextNum)) {
+        nextNum += 1;
+      }
+      return nextNum;
+    }
+
+    async function startNewDirectSubParcel() {
+      flushPendingPacketSync(false);
+      let nextNum = computeNextLocalDirectNumber();
+
+      if (syncUrl && !isReservingDirect) {
+        isReservingDirect = true;
+        try {
+          const res = await fetch(syncUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'reserveDirect',
+              tab: getTodayDDMMYYYY(),
+              deviceId,
+              minCandidate: nextNum
+            })
+          });
+          const data = await res.json().catch(() => null);
+          if (data && data.ok && Number(data.directNum) > 0) {
+            nextNum = Number(data.directNum);
+            cloudUsedDirectNumbers.add(nextNum);
+          }
+        } catch (err) {
+          // Fallback to local/cloud-checked nextNum if offline
+        } finally {
+          isReservingDirect = false;
+        }
+      }
+
       state.directCounter = nextNum;
       state.subPkg = formatDirectPacketLabel(nextNum);
       saveState();
@@ -1194,7 +1248,7 @@
     // =========================================================================
     // LOGGING, UNDO, DIRECT COUNT EDITING & CLEAR ALL
     // =========================================================================
-    // In the same packet & flags, replace existing count for that category rather than adding
+    // Replace existing count for the same category inside the same packet & flags
     function addLogEntry(category, pieces, source = 'Voice', batchId = null) {
       const qty = Number(pieces);
       if (!CATEGORIES.includes(category) || Number.isNaN(qty) || qty < 0) return null;
