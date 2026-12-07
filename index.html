@@ -878,7 +878,7 @@
             <div class="flex flex-wrap items-center gap-1.5">
               <button type="button" onclick="copyPrivateOwnerLink()" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 font-extrabold">👑 Copy Private Owner Link</button>
               <button type="button" onclick="copyPermanentBookmarkLink()" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-bold">🔗 Copy Worker Link</button>
-              <button type="button" onclick="syncNowManual()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">↻ Sync Now</button>
+              <button type="button" onclick="syncNowManual()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">↻ Push &amp; Sync Now</button>
               <button type="button" onclick="disconnectSync()" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold">Disconnect</button>
             </div>
           </div>
@@ -1009,6 +1009,7 @@ function doPost(e) {
     const ACTIVE_DATE_KEY = 'vaarlog_active_date_v1';
     const COUNT100_GREEN_KEY = 'vaarlog_count100_green_v1';
     const OWNER_ROSTER_KEY = 'vaarlog_owner_roster_v1';
+    const CLEAR_CUTOFF_KEY = 'vaarlog_clear_cutoff_v1';
 
     function isOwnerModeFromUrl() {
       try {
@@ -1095,7 +1096,9 @@ function doPost(e) {
       isOwnerPortal: isOwnerModeFromUrl(),
       ownerFilterWorker: 'ALL',
       ownerFilterMainPkg: 'ALL',
-      ownerRoster: []
+      ownerRoster: [],
+      clearCutoffTs: Number(localStorage.getItem(CLEAR_CUTOFF_KEY) || 0),
+      pendingPacketsToPush: new Set()
     };
 
     // =========================================================================
@@ -1185,11 +1188,28 @@ function doPost(e) {
     }
 
     function startNewDirectSubParcel() {
+      const prevMain = state.mainPkg;
+      const prevSub = state.subPkg;
       state.subPkg = getNextDirectLabel(state.mainPkg);
       saveState();
       updateContextUI();
       renderTables();
-      showToast(`Started ${state.subPkg}`, 'info');
+      flushCompletedPacketToCloud(prevMain, prevSub);
+      showToast(`Saved previous & started ${state.subPkg}`, 'info');
+    }
+
+    function markActivePacketDirty() {
+      state.pendingPacketsToPush.add(`${state.mainPkg}||${state.subPkg}`);
+      updateSyncStatusUI();
+    }
+
+    function flushCompletedPacketToCloud(completedMainPkg, completedSubPkg) {
+      if (!state.syncUrl) return;
+      const packetKey = `${completedMainPkg}||${completedSubPkg}`;
+      const hasRows = state.logs.some(r => r.mainPkg === completedMainPkg && r.subPkg === completedSubPkg);
+      if (!hasRows && !state.pendingPacketsToPush.has(packetKey)) return;
+      state.pendingPacketsToPush.delete(packetKey);
+      pushEntriesToCloud([packetKey]);
     }
 
     // =========================================================================
@@ -1343,6 +1363,7 @@ function doPost(e) {
         // Context commands
         [/(?:મેઈન\s*પેકેજ|મેન\s*પેકેજ|main\s*package|main\s*pkg|main\s*parcel|main\s*number|main\s*no)/gi, ' __CMD_MAIN__ '],
         [/(?:નાનું\s*પેકેટ|પેકેટ|પાર્સલ|smaller\s*packet|sub\s*packet|packet|parcel|pkt)/gi, ' __CMD_SUB__ '],
+        [/(?:નવું\s*ડાયરેક્ટ|ડાયરેક્ટ|new\s*direct|direct)/gi, ' __CMD_DIRECT__ '],
         [/(?:પોલિએસ્ટર|પોલીએસ્ટર|પોલી|polyester|poly)/gi, ' __FLAG_POLY__ '],
         [/(?:ચુંમાલીસ\s*ઇંચ|44\s*ઇંચ|44\s*inch|44\s*in|forty\s*four\s*inch)/gi, ' __FLAG_44__ '],
         [/(?:પાછળ|અનડૂ|pachad|pachhad|undo|cancel\s*last)/gi, ' __CMD_UNDO__ ']
@@ -1407,6 +1428,7 @@ function doPost(e) {
       let contextChanged = false;
       const summaryMessages = [];
       const entriesToLog = [];
+      const packetsCompletedBeforeSwitch = [];
 
       let i = 0;
       while (i < tokens.length) {
@@ -1416,6 +1438,7 @@ function doPost(e) {
         if (tok === '__CMD_MAIN__') {
           const nextNum = findNextNumberToken(tokens, i + 1);
           if (nextNum) {
+            packetsCompletedBeforeSwitch.push([state.mainPkg, state.subPkg]);
             state.mainPkg = nextNum.value;
             state.subPkg = getNextDirectLabel(state.mainPkg);
             contextChanged = true;
@@ -1429,6 +1452,9 @@ function doPost(e) {
         if (tok === '__CMD_SUB__') {
           const nextNum = findNextNumberToken(tokens, i + 1);
           if (nextNum) {
+            if (state.subPkg !== nextNum.value) {
+              packetsCompletedBeforeSwitch.push([state.mainPkg, state.subPkg]);
+            }
             state.subPkg = nextNum.value;
             contextChanged = true;
             summaryMessages.push(`Packet #${state.subPkg}`);
@@ -1437,11 +1463,12 @@ function doPost(e) {
           }
         }
 
-        // 3. Polyester Flag
-        if (tok === '__FLAG_POLY__') {
-          state.polyester = !state.polyester;
+        // 2B. New Direct Packet command ("Direct" / "New Direct")
+        if (tok === '__CMD_DIRECT__') {
+          packetsCompletedBeforeSwitch.push([state.mainPkg, state.subPkg]);
+          state.subPkg = getNextDirectLabel(state.mainPkg);
           contextChanged = true;
-          summaryMessages.push(`Poly: ${state.polyester ? 'ON' : 'OFF'}`);
+          summaryMessages.push(`Started ${state.subPkg}`);
           i++;
           continue;
         }
@@ -1496,11 +1523,16 @@ function doPost(e) {
         saveState();
         updateContextUI();
         renderTables();
+        if (entriesToLog.length > 0) {
+          markActivePacketDirty();
+        }
+        packetsCompletedBeforeSwitch.forEach(([mPkg, sPkg]) => {
+          flushCompletedPacketToCloud(mPkg, sPkg);
+        });
         const msg = summaryMessages.join(' • ');
         document.getElementById('parsedFeedback').textContent = msg;
         document.getElementById('lastActionPill').textContent = `Last: ${msg}`;
         showToast(msg, 'success');
-        if (state.syncUrl) pushEntriesToCloud();
       } else {
         document.getElementById('parsedFeedback').textContent = `Unrecognized: "${rawText}"`;
       }
@@ -1593,11 +1625,11 @@ function doPost(e) {
         saveState();
         updateContextUI();
         renderTables();
+        markActivePacketDirty();
         const msg = `+${qty} ${category}`;
         document.getElementById('parsedFeedback').textContent = msg;
         document.getElementById('lastActionPill').textContent = `Last: ${msg}`;
         showToast(msg, 'success');
-        if (state.syncUrl) pushEntriesToCloud();
       }, 210);
     }
 
@@ -1640,10 +1672,10 @@ function doPost(e) {
       saveState();
       updateContextUI();
       renderTables();
+      markActivePacketDirty();
       const msg = newCount === 0 ? `Cleared ${category} to 0` : `Set ${category} = ${newCount}`;
       document.getElementById('parsedFeedback').textContent = msg;
       showToast(msg, 'info');
-      if (state.syncUrl) pushEntriesToCloud();
     }
 
     // =========================================================================
@@ -1673,12 +1705,15 @@ function doPost(e) {
 
     function clearAllSheetData() {
       state.logs = [];
+      state.pendingPacketsToPush.clear();
+      state.clearCutoffTs = Date.now();
+      try { localStorage.setItem(CLEAR_CUTOFF_KEY, String(state.clearCutoffTs)); } catch (e) {}
       state.subPkg = getNextDirectLabel(state.mainPkg);
       saveState();
       updateContextUI();
       renderTables();
       closeModal('clearConfirmModal');
-      showToast('Local sheet cleared', 'info');
+      showToast('Sheet cleared (old cloud rows muted until next sync)', 'info');
     }
 
     // =========================================================================
@@ -1785,6 +1820,8 @@ function doPost(e) {
       e.preventDefault();
       const val = (document.getElementById('contextEditInput').value || '').trim();
       if (!val) return;
+      const prevMain = state.mainPkg;
+      const prevSub = state.subPkg;
       if (state.editingContextType === 'main') {
         state.mainPkg = val;
         state.subPkg = getNextDirectLabel(val);
@@ -1794,6 +1831,9 @@ function doPost(e) {
       saveState();
       updateContextUI();
       renderTables();
+      if (prevMain !== state.mainPkg || prevSub !== state.subPkg) {
+        flushCompletedPacketToCloud(prevMain, prevSub);
+      }
       closeModal('contextEditModal');
       showToast(`Updated ${state.editingContextType === 'main' ? 'Main #' + state.mainPkg : 'Packet #' + state.subPkg}`, 'success');
     }
@@ -2010,9 +2050,9 @@ function doPost(e) {
       saveState();
       updateContextUI();
       renderTables();
+      markActivePacketDirty();
       closeModal('cellEditModal');
       showToast(`Updated ${category} = ${newVal}`, 'success');
-      if (state.syncUrl) pushEntriesToCloud();
     }
 
     function switchSheetTab(tab) {
@@ -2435,14 +2475,151 @@ function doPost(e) {
       const headerLabel = document.getElementById('syncHeaderLabel');
       const text = document.getElementById('syncLastStatusText');
       if (state.syncUrl) {
-        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
-        headerLabel.textContent = state.deviceId;
-        if (text) text.textContent = statusOverride || `Connected as "${state.deviceId}" • Auto-syncing today (${getTodayDDMMYYYY()})`;
+        const pendingCount = state.pendingPacketsToPush.size;
+        dot.className = pendingCount > 0 ? 'w-2 h-2 rounded-full bg-amber-400 animate-pulse' : 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+        headerLabel.textContent = pendingCount > 0 ? `${state.deviceId} (${pendingCount})` : state.deviceId;
+        if (text) text.textContent = statusOverride || `Connected as "${state.deviceId}" • Pushes when packet finishes (${pendingCount} open)`;
       } else {
         dot.className = 'w-2 h-2 rounded-full bg-slate-500';
         headerLabel.textContent = 'Sync';
         if (text) text.textContent = 'Not connected yet — working offline locally.';
       }
+    }
+
+    function buildSyncPayloadEntries(onlyPacketKeys = null) {
+      const grouped = getGroupedSubParcelRows();
+      const now = Date.now();
+      const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const entries = [];
+      grouped.forEach(g => {
+        const pktKey = `${g.mainPkg}||${g.subPkg}`;
+        if (Array.isArray(onlyPacketKeys) && !onlyPacketKeys.includes(pktKey)) return;
+        const devTag = g.devices && g.devices.size > 0 ? Array.from(g.devices).join('+') : state.deviceId;
+        const catPairs = [
+          ['1 Vaar', g.c1],
+          ['2 Vaar', g.c2],
+          ['3 Vaar', g.c3],
+          ['4 Vaar Allover', g.c4All],
+          ['4 Vaar Border', g.c4Brd]
+        ];
+        catPairs.forEach(([cat, pcs]) => {
+          entries.push({
+            key: `${g.mainPkg}||${g.subPkg}||${g.polyester ? 1 : 0}||${g.inch44 ? 1 : 0}||${cat}`,
+            time: timeStr,
+            mainPkg: g.mainPkg,
+            subPkg: g.subPkg,
+            deviceId: devTag,
+            polyester: g.polyester,
+            inch44: g.inch44,
+            category: cat,
+            pieces: pcs,
+            updatedAt: now
+          });
+        });
+      });
+      return entries;
+    }
+
+    async function pushEntriesToCloud(onlyPacketKeys = null) {
+      if (!state.syncUrl) return;
+      try {
+        const entries = buildSyncPayloadEntries(onlyPacketKeys);
+        if (entries.length === 0) return;
+        await fetch(state.syncUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ entries })
+        });
+        if (!onlyPacketKeys) state.pendingPacketsToPush.clear();
+        updateSyncStatusUI(`Pushed packet to Sheet at ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`);
+      } catch (err) {
+        console.warn('Sync push failed:', err);
+      }
+    }
+
+    async function pullEntriesFromCloud() {
+      if (!state.syncUrl || state.isSyncing) return;
+      state.isSyncing = true;
+      try {
+        const res = await fetch(`${state.syncUrl}?t=${Date.now()}`);
+        const data = await res.json();
+        if (data && data.ok && Array.isArray(data.entries)) {
+          mergeCloudEntries(data.entries);
+          updateSyncStatusUI(`Live (${state.deviceId}) • ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`);
+        }
+      } catch (err) {
+        console.warn('Sync pull failed:', err);
+      } finally {
+        state.isSyncing = false;
+      }
+    }
+
+    function mergeCloudEntries(cloudEntries) {
+      if (!Array.isArray(cloudEntries) || cloudEntries.length === 0) return;
+      let changed = false;
+      cloudEntries.forEach(item => {
+        if (!item || !item.mainPkg || !item.subPkg || !item.category) return;
+        // Ignore cloud entries created before the user clicked "Clear All"
+        if (state.clearCutoffTs && Number(item.updatedAt || 0) <= state.clearCutoffTs) return;
+        // Do not overwrite the packet currently open & being counted on this device
+        const pktKey = `${item.mainPkg}||${item.subPkg}`;
+        if (state.pendingPacketsToPush.has(pktKey)) return;
+
+        const localMatching = state.logs.filter(r =>
+          r.mainPkg === String(item.mainPkg) &&
+          r.subPkg === String(item.subPkg) &&
+          Boolean(r.polyester) === Boolean(item.polyester) &&
+          Boolean(r.inch44) === Boolean(item.inch44) &&
+          r.category === String(item.category)
+        );
+        const localSum = localMatching.reduce((s, r) => s + (Number(r.pieces) || 0), 0);
+        const cloudPieces = Number(item.pieces) || 0;
+
+        if (localSum !== cloudPieces) {
+          state.logs = state.logs.filter(r => !(
+            r.mainPkg === String(item.mainPkg) &&
+            r.subPkg === String(item.subPkg) &&
+            Boolean(r.polyester) === Boolean(item.polyester) &&
+            Boolean(r.inch44) === Boolean(item.inch44) &&
+            r.category === String(item.category)
+          ));
+          if (cloudPieces > 0) {
+            state.logs.push({
+              id: `R-SYNC-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+              batchId: `B-SYNC-${item.updatedAt || Date.now()}`,
+              time: item.time || new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+              mainPkg: String(item.mainPkg),
+              subPkg: String(item.subPkg),
+              deviceId: String(item.deviceId || 'Cloud'),
+              polyester: Boolean(item.polyester),
+              inch44: Boolean(item.inch44),
+              category: String(item.category),
+              pieces: cloudPieces
+            });
+          }
+          changed = true;
+        }
+      });
+
+      if (changed) {
+        saveState();
+        updateContextUI();
+        renderTables();
+      }
+    }
+
+    async function syncNowManual() {
+      if (!state.syncUrl) {
+        showToast('Paste your Web App URL first', 'error');
+        return;
+      }
+      state.clearCutoffTs = 0;
+      try { localStorage.removeItem(CLEAR_CUTOFF_KEY); } catch (e) {}
+      await pushEntriesToCloud();
+      await pullEntriesFromCloud();
+      showToast('Pushed open packet & synced with Google Sheet!', 'success');
+    }
     }
 
     function buildSyncPayloadEntries() {
