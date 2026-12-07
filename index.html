@@ -218,34 +218,39 @@
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3 sm:p-4">
         <div class="flex items-center justify-between mb-2 sm:mb-2.5">
           <span class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-slate-500">2. Quick-Tap Fallback</span>
-          <span id="activeTapQtyBadge" class="mono text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200">Qty: 1</span>
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="tapClearModeBtn" onclick="toggleTapClearMode()" class="px-2 py-0.5 rounded-md text-[11px] font-extrabold border border-slate-200 bg-slate-50 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 text-slate-600 transition" title="Toggle Clear mode to zero out a category on tap">
+              Clear (0)
+            </button>
+            <span id="activeTapQtyBadge" class="mono text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200">Qty: 1</span>
+          </div>
         </div>
 
         <!-- 4 Vaar Categories on Top (Harmonious Soft-Accent Combos) -->
         <div class="grid grid-cols-2 gap-1.5 sm:gap-2">
-          <button type="button" onclick="tapLogCategory('1 Vaar')" class="px-2.5 py-2 sm:p-3 rounded-xl bg-sky-50 hover:bg-sky-100 active:scale-[0.98] text-sky-950 border border-sky-200 flex items-center justify-between transition">
+          <button type="button" onclick="handleCategoryClick(event, '1 Vaar')" class="px-2.5 py-2 sm:p-3 rounded-xl bg-sky-50 hover:bg-sky-100 active:scale-[0.98] text-sky-950 border border-sky-200 flex items-center justify-between transition">
             <span class="text-xs sm:text-sm font-extrabold">1 Vaar</span>
             <span id="tapCount_1V" class="mono text-[11px] sm:text-xs font-extrabold px-1.5 py-0.5 rounded-md bg-white/90 text-sky-800 border border-sky-200">0</span>
           </button>
 
-          <button type="button" onclick="tapLogCategory('2 Vaar')" class="px-2.5 py-2 sm:p-3 rounded-xl bg-amber-50 hover:bg-amber-100 active:scale-[0.98] text-amber-950 border border-amber-200 flex items-center justify-between transition">
+          <button type="button" onclick="handleCategoryClick(event, '2 Vaar')" class="px-2.5 py-2 sm:p-3 rounded-xl bg-amber-50 hover:bg-amber-100 active:scale-[0.98] text-amber-950 border border-amber-200 flex items-center justify-between transition">
             <span class="text-xs sm:text-sm font-extrabold">2 Vaar</span>
             <span id="tapCount_2V" class="mono text-[11px] sm:text-xs font-extrabold px-1.5 py-0.5 rounded-md bg-white/90 text-amber-800 border border-amber-200">0</span>
           </button>
 
-          <button type="button" onclick="tapLogCategory('3 Vaar')" class="px-2.5 py-2 sm:p-3 rounded-xl bg-violet-50 hover:bg-violet-100 active:scale-[0.98] text-violet-950 border border-violet-200 flex items-center justify-between transition">
+          <button type="button" onclick="handleCategoryClick(event, '3 Vaar')" class="px-2.5 py-2 sm:p-3 rounded-xl bg-violet-50 hover:bg-violet-100 active:scale-[0.98] text-violet-950 border border-violet-200 flex items-center justify-between transition">
             <span class="text-xs sm:text-sm font-extrabold">3 Vaar</span>
             <span id="tapCount_3V" class="mono text-[11px] sm:text-xs font-extrabold px-1.5 py-0.5 rounded-md bg-white/90 text-violet-800 border border-violet-200">0</span>
           </button>
 
-          <button type="button" onclick="tapLogCategory('4 Vaar Allover')" class="px-2.5 py-2 sm:p-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 active:scale-[0.98] text-emerald-950 border border-emerald-200 flex items-center justify-between transition">
+          <button type="button" onclick="handleCategoryClick(event, '4 Vaar Allover')" class="px-2.5 py-2 sm:p-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 active:scale-[0.98] text-emerald-950 border border-emerald-200 flex items-center justify-between transition">
             <span class="text-xs sm:text-sm font-extrabold">4 Vaar Allover</span>
             <span id="tapCount_4VAll" class="mono text-[11px] sm:text-xs font-extrabold px-1.5 py-0.5 rounded-md bg-white/90 text-emerald-800 border border-emerald-200">0</span>
           </button>
         </div>
 
         <!-- 4 Vaar Border -->
-        <button type="button" onclick="tapLogCategory('4 Vaar Border')" class="mt-2 mb-3 w-full px-3.5 py-2.5 rounded-xl bg-slate-50 hover:bg-indigo-50/70 active:scale-[0.99] text-slate-800 hover:text-indigo-900 border border-slate-200 hover:border-indigo-200 flex items-center justify-between transition">
+        <button type="button" onclick="handleCategoryClick(event, '4 Vaar Border')" class="mt-2 mb-3 w-full px-3.5 py-2.5 rounded-xl bg-slate-50 hover:bg-indigo-50/70 active:scale-[0.99] text-slate-800 hover:text-indigo-900 border border-slate-200 hover:border-indigo-200 flex items-center justify-between transition">
           <span class="text-xs sm:text-sm font-extrabold">4 Vaar Border</span>
           <span id="tapCount_4VBrd" class="mono text-xs font-extrabold px-2 py-0.5 rounded-md bg-white text-indigo-800 border border-slate-200">0</span>
         </button>
@@ -268,13 +273,13 @@
       <!-- Sheet Tabs & Export Toolbar -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 flex-1 flex flex-col overflow-hidden">
         <div class="px-4 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-slate-50">
-          <!-- Tab Switcher -->
+          <!-- Tab Switcher (Package Summary default active) -->
           <div class="flex items-center gap-1.5 bg-slate-200/80 p-1 rounded-xl">
-            <button id="tabRawBtn" onclick="switchSheetTab('raw')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm transition">
-              Raw Sheet Log
-            </button>
-            <button id="tabSummaryBtn" onclick="switchSheetTab('summary')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition">
+            <button id="tabSummaryBtn" onclick="switchSheetTab('summary')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm transition">
               Package Summary (Pivot)
+            </button>
+            <button id="tabRawBtn" onclick="switchSheetTab('raw')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition">
+              Raw Sheet Log
             </button>
           </div>
 
@@ -293,7 +298,7 @@
         </div>
 
         <!-- TAB 1: RAW SHEET LOG -->
-        <div id="rawSheetView" class="overflow-x-auto flex-1 max-h-[520px] overflow-y-auto">
+        <div id="rawSheetView" class="hidden overflow-x-auto flex-1 max-h-[520px] overflow-y-auto">
           <table class="w-full text-left border-collapse">
             <thead class="bg-slate-100 sticky top-0 z-10 border-b border-slate-200 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
               <tr>
@@ -318,7 +323,7 @@
         </div>
 
         <!-- TAB 2: PACKAGE SUMMARY (PIVOT VIEW) -->
-        <div id="summarySheetView" class="hidden overflow-x-auto flex-1 max-h-[520px] overflow-y-auto">
+        <div id="summarySheetView" class="overflow-x-auto flex-1 max-h-[520px] overflow-y-auto">
           <table class="w-full text-left border-collapse">
             <thead class="bg-slate-100 sticky top-0 z-10 border-b border-slate-200 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
               <tr>
@@ -518,6 +523,21 @@
               <span id="calibBtnText">Start Guided Training</span>
             </button>
           </div>
+
+          <!-- Fast 1-to-100 Green Flashcard Grid -->
+          <div id="countFlashcardPanel" class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-600">1–100 Flashcards</span>
+                <span id="countFlashcardProgress" class="mono text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800">0 / 100</span>
+              </div>
+              <button type="button" onclick="resetCountFlashcards()" class="px-2 py-1 rounded-lg bg-white hover:bg-rose-50 hover:text-rose-700 border border-slate-200 text-[10px] font-extrabold text-slate-600 transition">
+                Reset 1–100
+              </button>
+            </div>
+            <p class="text-[10px] text-slate-500">Speak 1–100 in any order or pause — matched numbers turn <strong class="text-emerald-700">green</strong> instantly. Tap any tile to toggle manually.</p>
+            <div id="countFlashcardGrid" class="grid grid-cols-10 gap-1 max-h-48 overflow-y-auto pr-0.5"></div>
+          </div>
         </div>
 
         <!-- VIEW B: QUICK CUSTOM PHRASE FIX (SEPARATE TAB) -->
@@ -613,10 +633,11 @@
       polyester: false,
       inch44: false,
       tapQty: 1,
+      tapClearMode: false,
       audioMode: 'speed', // 'speed' | 'silent'
       voiceLang: 'gu-IN',
       isListening: false,
-      activeTab: 'raw',
+      activeTab: 'summary',
       batchCounter: 0,
       logs: []
     };
@@ -1382,10 +1403,36 @@
     // =========================================================================
     function syncTapQtyBadge() {
       const badge = document.getElementById('activeTapQtyBadge');
-      if (badge) badge.textContent = `Qty: ${state.tapQty || 1}`;
+      const clearBtn = document.getElementById('tapClearModeBtn');
+      if (state.tapClearMode) {
+        if (badge) {
+          badge.textContent = 'Mode: Clear (0)';
+          badge.className = 'mono text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200';
+        }
+        if (clearBtn) {
+          clearBtn.className = 'px-2 py-0.5 rounded-md text-[11px] font-extrabold border-2 border-rose-500 bg-rose-100 text-rose-800 transition';
+        }
+      } else {
+        if (badge) {
+          badge.textContent = `Qty: ${state.tapQty || 1}`;
+          badge.className = 'mono text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200';
+        }
+        if (clearBtn) {
+          clearBtn.className = 'px-2 py-0.5 rounded-md text-[11px] font-extrabold border border-slate-200 bg-slate-50 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 text-slate-600 transition';
+        }
+      }
+    }
+
+    function toggleTapClearMode() {
+      state.tapClearMode = !state.tapClearMode;
+      syncTapQtyBadge();
+      if (state.tapClearMode) {
+        showToast('Clear mode ON — tap any category to set it to 0', 'info');
+      }
     }
 
     function selectTapQty(qty) {
+      state.tapClearMode = false;
       state.tapQty = qty;
       document.getElementById('customQtyInput').value = '';
       syncTapQtyBadge();
@@ -1400,6 +1447,7 @@
     function handleCustomQty(val) {
       const n = parseInt(val, 10);
       if (n > 0) {
+        state.tapClearMode = false;
         state.tapQty = n;
         syncTapQtyBadge();
         document.querySelectorAll('.qty-pill').forEach(btn => {
@@ -1438,6 +1486,59 @@
       cueCountSuccess(1);
       renderTables();
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Clears a category to 0 in the active packet (used on double-tap of a category button)
+    function clearCategoryInActivePacket(categoryName) {
+      const beforeLen = state.logs.length;
+      state.logs = state.logs.filter(r => !(
+        r.mainPkg === state.mainPkg &&
+        r.subPkg === state.subPkg &&
+        r.polyester === state.polyester &&
+        r.inch44 === state.inch44 &&
+        r.category === categoryName
+      ));
+
+      renderTables();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      if (state.logs.length < beforeLen) {
+        document.getElementById('parsedActionLog').textContent = `✓ Cleared ${categoryName} to 0`;
+        cueUndo(`${categoryName} 0`);
+        showToast(`Cleared ${categoryName} to 0`, 'info');
+      } else {
+        document.getElementById('parsedActionLog').textContent = `✓ ${categoryName} already 0`;
+        showToast(`${categoryName} is already 0`, 'info');
+      }
+    }
+
+    // Distinguishes a single tap (log selected Qty) vs. a double tap within 320ms (set category to 0)
+    let pendingSingleTapTimer = null;
+    let lastTappedCategory = null;
+    let lastTappedAt = 0;
+
+    function handleCategoryClick(event, categoryName) {
+      if (event) event.preventDefault();
+      const now = Date.now();
+      const isDoubleTap = lastTappedCategory === categoryName && (now - lastTappedAt) <= 320;
+
+      if (isDoubleTap) {
+        clearTimeout(pendingSingleTapTimer);
+        pendingSingleTapTimer = null;
+        lastTappedCategory = null;
+        lastTappedAt = 0;
+        clearCategoryInActivePacket(categoryName);
+        return;
+      }
+
+      lastTappedCategory = categoryName;
+      lastTappedAt = now;
+      clearTimeout(pendingSingleTapTimer);
+      pendingSingleTapTimer = setTimeout(() => {
+        pendingSingleTapTimer = null;
+        lastTappedCategory = null;
+        tapLogCategory(categoryName);
+      }, 240);
     }
 
     function toggleModifier(flag) {
@@ -1609,6 +1710,8 @@
     let calibEntries = [];
     let calibPromptIndex = 0;
     let calibAccumulatedRangeNums = new Set();
+    let countGreenSet = new Set();
+    let countFlashcardsBuilt = false;
     let activeTrainerTab = 'smart'; // 'smart' | 'custom'
     let activeCustomTarget = null; // { label, expected } when teaching in Custom tab
 
@@ -1742,32 +1845,109 @@
       }
     }
 
+    // Updates the Smart Training prompt card, active track pill, flashcard panel visibility, and rule count
     function updateCalibPromptUI() {
-      const p = CALIBRATION_PROMPTS[calibPromptIndex];
-      const stepEl = document.getElementById('calibStepLabel');
-      const tagEl = document.getElementById('calibCategoryTag');
-      const targetEl = document.getElementById('calibTargetPrompt');
-      const hintEl = document.getElementById('calibTargetHint');
-      const badgeEl = document.getElementById('learnedCountBadge');
-      const drawerBadgeEl = document.getElementById('learnedCountDrawerBadge');
-      const ruleCount = Object.keys(learnedAliases).length;
+      const prompt = CALIBRATION_PROMPTS[calibPromptIndex] || CALIBRATION_PROMPTS[0];
+      const total = CALIBRATION_PROMPTS.length;
 
-      if (stepEl && p) stepEl.textContent = `Prompt ${calibPromptIndex + 1} of ${CALIBRATION_PROMPTS.length}`;
-      if (tagEl && p) tagEl.textContent = p.section.toUpperCase();
-      if (targetEl && p) targetEl.textContent = p.label;
-      if (hintEl && p) hintEl.textContent = p.hint;
-      if (badgeEl) badgeEl.textContent = `${ruleCount}`;
-      if (drawerBadgeEl) drawerBadgeEl.textContent = `${ruleCount}`;
-
-      // Highlight active track pill
-      document.querySelectorAll('.track-pill').forEach(btn => {
-        const isCurrent = p && btn.id === `trackPill_${p.section}`;
-        btn.className = isCurrent
+      // Highlight active calibration track pill
+      const sections = ['core', 'x9', 'x2', 'count'];
+      sections.forEach(sec => {
+        const pill = document.getElementById(`trackPill_${sec}`);
+        if (!pill) return;
+        const isActive = prompt.section === sec;
+        pill.className = isActive
           ? 'track-pill px-2.5 py-2 rounded-xl bg-amber-500 text-slate-950 text-[11px] font-extrabold text-center shadow-2xs transition'
           : 'track-pill px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold text-center transition';
       });
 
-      renderLearnedRulesList();
+      // Update prompt metadata & spoken text
+      const stepLabel = document.getElementById('calibStepLabel');
+      const catTag = document.getElementById('calibCategoryTag');
+      const targetPrompt = document.getElementById('calibTargetPrompt');
+      const targetHint = document.getElementById('calibTargetHint');
+      const flashPanel = document.getElementById('countFlashcardPanel');
+
+      if (stepLabel) stepLabel.textContent = `Prompt ${calibPromptIndex + 1} of ${total}`;
+      if (catTag) catTag.textContent = (prompt.section || 'core').toUpperCase();
+      if (targetPrompt) targetPrompt.textContent = prompt.label;
+      if (targetHint) targetHint.textContent = prompt.hint || '';
+
+      // Show the 1-100 flashcard grid prominently when in the 'count' track
+      if (flashPanel) {
+        if (prompt.section === 'count') {
+          flashPanel.classList.remove('hidden');
+          ensureCountFlashcardsBuilt();
+        } else {
+          flashPanel.classList.add('hidden');
+        }
+      }
+
+      // Sync learned rules badge & open drawer if visible
+      const ruleCount = Object.keys(learnedAliases || {}).length;
+      const badge = document.getElementById('learnedCountDrawerBadge');
+      if (badge) badge.textContent = String(ruleCount);
+
+      const drawer = document.getElementById('learnedRulesDrawer');
+      if (drawer && !drawer.classList.contains('hidden')) {
+        renderLearnedRulesList();
+      }
+    }
+
+    // Builds the 1..100 flashcard grid once for instant O(1) class toggles
+    function ensureCountFlashcardsBuilt() {
+      const grid = document.getElementById('countFlashcardGrid');
+      if (!grid || countFlashcardsBuilt) return;
+      const frag = document.createDocumentFragment();
+      for (let n = 1; n <= 100; n++) {
+        const tile = document.createElement('button');
+        tile.type = 'button';
+        tile.id = `countTile_${n}`;
+        tile.textContent = String(n);
+        tile.className = 'mono py-1 rounded-md text-[10px] sm:text-[11px] font-extrabold bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 transition-colors duration-100';
+        tile.onclick = () => toggleFlashcardNumber(n);
+        frag.appendChild(tile);
+      }
+      grid.appendChild(frag);
+      countFlashcardsBuilt = true;
+      syncCountFlashcardProgress();
+    }
+
+    function setFlashcardGreen(num, isGreen = true) {
+      if (num < 1 || num > 100) return;
+      ensureCountFlashcardsBuilt();
+      if (isGreen) {
+        countGreenSet.add(num);
+      } else {
+        countGreenSet.delete(num);
+      }
+      const tile = document.getElementById(`countTile_${num}`);
+      if (tile) {
+        tile.className = isGreen
+          ? 'mono py-1 rounded-md text-[10px] sm:text-[11px] font-extrabold bg-emerald-500 text-white border border-emerald-600 shadow-2xs transition-colors duration-100'
+          : 'mono py-1 rounded-md text-[10px] sm:text-[11px] font-extrabold bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 transition-colors duration-100';
+      }
+      syncCountFlashcardProgress();
+    }
+
+    function toggleFlashcardNumber(num) {
+      setFlashcardGreen(num, !countGreenSet.has(num));
+    }
+
+    function resetCountFlashcards() {
+      countGreenSet.clear();
+      for (let n = 1; n <= 100; n++) {
+        const tile = document.getElementById(`countTile_${n}`);
+        if (tile) {
+          tile.className = 'mono py-1 rounded-md text-[10px] sm:text-[11px] font-extrabold bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 transition-colors duration-100';
+        }
+      }
+      syncCountFlashcardProgress();
+    }
+
+    function syncCountFlashcardProgress() {
+      const badge = document.getElementById('countFlashcardProgress');
+      if (badge) badge.textContent = `${countGreenSet.size} / 100`;
     }
 
     function toggleLearnedRulesDrawer() {
@@ -1903,7 +2083,10 @@
           const totalInBlock = endN - startN + 1;
           const heardNums = (norm.match(/\d+/g) || []).map(n => parseInt(n, 10));
           heardNums.forEach(n => {
-            if (n >= startN && n <= endN) calibAccumulatedRangeNums.add(n);
+            if (n >= startN && n <= endN) {
+              calibAccumulatedRangeNums.add(n);
+              setFlashcardGreen(n, true);
+            }
           });
 
           // Token-by-token anchor scan between valid consecutive numbers (prevNum -> nextNum)
@@ -1922,6 +2105,7 @@
                   if (outlierRaw && outlierRaw !== String(missingTarget)) {
                     saveLearnedAlias(outlierRaw, String(missingTarget));
                     calibAccumulatedRangeNums.add(missingTarget);
+                    setFlashcardGreen(missingTarget, true);
                     autoLearnedOutliers.push(`"${outlierRaw}"→${missingTarget}`);
                   }
                 }
@@ -1940,6 +2124,7 @@
             const singleMissing = missed[0];
             saveLearnedAlias(cleaned, String(singleMissing));
             calibAccumulatedRangeNums.add(singleMissing);
+            setFlashcardGreen(singleMissing, true);
             autoLearnedOutliers.push(`"${cleaned}"→${singleMissing}`);
             missed.length = 0;
           }
@@ -2846,6 +3031,7 @@
         label.textContent = 'Silent Flash';
       }
       updateCalibPromptUI();
+      ensureCountFlashcardsBuilt();
       updateContextUI();
       renderTables();
     });
