@@ -292,11 +292,12 @@
               <th class="py-2.5 px-3">44"</th>
               <th class="py-2.5 px-3">Category</th>
               <th class="py-2.5 px-3 text-right">Pieces</th>
+              <th class="py-2.5 px-2 text-center">Del</th>
             </tr>
           </thead>
           <tbody id="rawTableBody" class="divide-y divide-slate-100 text-xs sm:text-sm">
             <tr>
-              <td colspan="8" class="py-12 text-center text-slate-400 text-xs sm:text-sm">
+              <td colspan="9" class="py-12 text-center text-slate-400 text-xs sm:text-sm">
                 No audit rows yet.
               </td>
             </tr>
@@ -341,7 +342,7 @@
         <button type="button" onclick="closeModal('setupModal')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold">✕</button>
       </div>
 
-      <div class="p-4 sm:p-5 overflow-y-auto space-y-3.5 text-xs">
+      <form onsubmit="saveSetupConfig(event)" class="p-4 sm:p-5 overflow-y-auto space-y-3.5 text-xs">
         <div>
           <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-600 mb-1">Google Sheets Web App URL (/exec)</label>
           <input
@@ -537,10 +538,12 @@ function doPost(e) {
     var data = auditSheet.getDataRange().getValues();
 
     if (payload.action === 'deletePrefixes' && Array.isArray(payload.prefixes)) {
+      var keysToDel = Array.isArray(payload.deleteKeys) ? payload.deleteKeys : [];
       for (var r = data.length - 1; r >= 1; r--) {
-        var rowKey = String(data[r][0]);
-        var match = payload.prefixes.some(function(pref) { return rowKey.indexOf(pref) === 0; });
-        if (match) auditSheet.deleteRow(r + 1);
+        var rowKey = String(data[r][0] || '');
+        var prefixMatch = payload.prefixes.some(function(pref) { return rowKey.indexOf(pref) === 0; });
+        var keyMatch = keysToDel.indexOf(rowKey) !== -1;
+        if (prefixMatch || keyMatch) auditSheet.deleteRow(r + 1);
       }
       rebuildPivotSheetFromAudit_(pivotSheet, auditSheet);
       return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
@@ -630,6 +633,8 @@ function doPost(e) {
       activeSheetTab: getTodayDDMMYYYY(),
       availableTabs: [getTodayDDMMYYYY()],
       entries: [],
+      deletedKeysGuard: new Map(),
+      dayDeletedUntil: 0,
       roster: JSON.parse(localStorage.getItem(ROSTER_KEY) || '[]'),
       filterWorker: 'ALL',
       filterMainPkg: 'ALL',
@@ -721,7 +726,15 @@ function doPost(e) {
         const res = await fetch(`${ownerState.syncUrl}?tab=${encodeURIComponent(ownerState.activeSheetTab)}&t=${Date.now()}`);
         const data = await res.json();
         if (data && data.ok && Array.isArray(data.entries)) {
-          ownerState.entries = data.entries;
+          const now = Date.now();
+          for (const [k, exp] of ownerState.deletedKeysGuard.entries()) {
+            if (exp <= now) ownerState.deletedKeysGuard.delete(k);
+          }
+          if (ownerState.dayDeletedUntil > now) {
+            ownerState.entries = [];
+          } else {
+            ownerState.entries = data.entries.filter(r => !ownerState.deletedKeysGuard.has(String(r.key || '')));
+          }
           if (Array.isArray(data.tabs) && data.tabs.length > 0) {
             ownerState.availableTabs = data.tabs;
             renderSheetTabSelector();
@@ -962,7 +975,7 @@ function doPost(e) {
 
       const rawBody = document.getElementById('rawTableBody');
       if (filtered.length === 0) {
-        rawBody.innerHTML = '<tr><td colspan="8" class="py-12 text-center text-slate-400 text-xs sm:text-sm">No audit rows yet.</td></tr>';
+        rawBody.innerHTML = '<tr><td colspan="9" class="py-12 text-center text-slate-400 text-xs sm:text-sm">No audit rows yet.</td></tr>';
       } else {
         rawBody.innerHTML = [...filtered].reverse().map(r => `
           <tr class="hover:bg-slate-50">
@@ -974,8 +987,35 @@ function doPost(e) {
             <td class="py-2 px-3 text-xs">${r.inch44 ? 'Yes' : '—'}</td>
             <td class="py-2 px-3 text-xs font-semibold">${r.category}</td>
             <td class="py-2 px-3 text-right mono font-extrabold">${r.pieces}</td>
+            <td class="py-2 px-2 text-center">
+              <button type="button" onclick="deleteSingleAuditRow('${escapeAttr(String(r.key || ''))}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold">✕</button>
+            </td>
           </tr>
         `).join('');
+      }
+    }
+
+    async function deleteSingleAuditRow(rowKey) {
+      if (!rowKey || !ownerState.syncUrl) return;
+      ownerState.deletedKeysGuard.set(rowKey, Date.now() + 8000);
+      ownerState.entries = ownerState.entries.filter(r => String(r.key || '') !== rowKey);
+      renderDashboard();
+      try {
+        await fetch(ownerState.syncUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'deletePrefixes',
+            tab: ownerState.activeSheetTab,
+            prefixes: [],
+            deleteKeys: [rowKey]
+          })
+        });
+        showToast('Deleted row from Google Sheet!', 'success');
+        setTimeout(pullFromSheet, 1800);
+      } catch (err) {
+        showToast('Failed to delete row', 'error');
       }
     }
 
@@ -1124,6 +1164,7 @@ function doPost(e) {
       const tab = ownerState.activeSheetTab;
 
       if (ownerState.pendingDeleteMode === 'day') {
+        ownerState.dayDeletedUntil = Date.now() + 8000;
         ownerState.entries = [];
         ownerState.selectedPacketPrefixes.clear();
         renderDashboard();
@@ -1135,7 +1176,7 @@ function doPost(e) {
             body: JSON.stringify({ action: 'deleteTab', tab })
           });
           showToast(`Deleted "${tab}" sheet tab in Google Sheets!`, 'success');
-          setTimeout(pullFromSheet, 1500);
+          setTimeout(pullFromSheet, 1800);
         } catch (err) {
           showToast('Failed to delete sheet tab', 'error');
         }
@@ -1148,6 +1189,9 @@ function doPost(e) {
           })
           .map(r => r.key)
           .filter(Boolean);
+
+        const guardUntil = Date.now() + 8000;
+        matchedKeys.forEach(k => ownerState.deletedKeysGuard.set(String(k), guardUntil));
 
         ownerState.entries = ownerState.entries.filter(r => {
           const p = getRowPacketPrefix(r);
@@ -1168,7 +1212,7 @@ function doPost(e) {
             })
           });
           showToast(`Deleted ${prefixes.length} packet(s) from Google Sheet!`, 'success');
-          setTimeout(pullFromSheet, 1500);
+          setTimeout(pullFromSheet, 1800);
         } catch (err) {
           showToast('Failed to delete selected rows', 'error');
         }
