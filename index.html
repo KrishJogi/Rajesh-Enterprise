@@ -482,12 +482,11 @@
               <th class="py-2.5 px-3">44"</th>
               <th class="py-2.5 px-3">Category</th>
               <th class="py-2.5 px-3 text-right">Pieces (Edit)</th>
-              <th class="py-2.5 px-2 text-center">Del</th>
             </tr>
           </thead>
           <tbody id="rawTableBody" class="divide-y divide-slate-100 text-xs sm:text-sm">
             <tr>
-              <td colspan="9" class="py-10 text-center text-slate-400 text-xs sm:text-sm">
+              <td colspan="8" class="py-10 text-center text-slate-400 text-xs sm:text-sm">
                 No entries yet. Start speaking or tap a quick-log button above.
               </td>
             </tr>
@@ -648,7 +647,7 @@
               <button
                 type="button"
                 onclick="resetCount100Trainer()"
-                class="px-2 py-1 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-[11px] font-bold"
+                class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-[11px] font-bold"
               >
                 Reset
               </button>
@@ -935,25 +934,6 @@
       return `Direct ${num} (${deviceId})`;
     }
 
-    function buildEntryRecord(mainPkg, subPkg, polyester, inch44, category, pieces, timeStr, updatedAt) {
-      const m = mainPkg || 'UNSET';
-      const s = subPkg || formatDirectPacketLabel(1);
-      const pFlag = polyester ? 1 : 0;
-      const iFlag = inch44 ? 1 : 0;
-      return {
-        key: `${m}||${s}||${pFlag}||${iFlag}||${category}`,
-        time: timeStr || new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
-        mainPkg: m,
-        subPkg: s,
-        deviceId,
-        polyester: Boolean(polyester),
-        inch44: Boolean(inch44),
-        category,
-        pieces: Number(pieces) || 0,
-        updatedAt: Number(updatedAt) || Date.now()
-      };
-    }
-
     function markPacketDirty(mainPkg, subPkg, polyester, inch44, category) {
       const m = mainPkg || 'UNSET';
       const s = subPkg || formatDirectPacketLabel(1);
@@ -1015,7 +995,6 @@
         agg.updatedAt = Math.max(agg.updatedAt, Number(row.updatedAt) || Date.now());
       });
 
-      // Any pending key with 0 remaining pieces sends 0 so sheet removes/zeros it
       keysToPush.forEach(k => {
         if (!groupedMap.has(k)) {
           const parts = k.split('||');
@@ -1281,16 +1260,6 @@
       saveState();
       renderAll();
       setFeedback(`Updated ${target.category} to ${cleanVal} pcs`);
-    }
-
-    function deleteRawRow(rowId) {
-      const target = state.logs.find(r => r.id === rowId);
-      if (!target) return;
-      state.logs = state.logs.filter(r => r.id !== rowId);
-      markPacketDirty(target.mainPkg, target.subPkg, target.polyester, target.inch44, target.category);
-      saveState();
-      renderAll();
-      setFeedback(`Deleted ${target.category} row`);
     }
 
     function undoLastBatch() {
@@ -1636,7 +1605,6 @@
         ? 'px-2 py-1 rounded-lg bg-teal-500 text-slate-950 border border-teal-400 text-[11px] font-extrabold transition'
         : 'px-2 py-1 rounded-lg bg-slate-700 text-slate-300 border border-slate-600 text-[11px] font-bold transition';
 
-      // Active packet totals & quick badges
       const activeTotals = { '1 Vaar': 0, '2 Vaar': 0, '3 Vaar': 0, '4 Vaar Allover': 0, '4 Vaar Border': 0 };
       state.logs.forEach(r => {
         if (
@@ -1661,7 +1629,6 @@
       const parts = CATEGORIES.filter(c => activeTotals[c] > 0).map(c => `${c.replace(' Vaar', 'V')}:${activeTotals[c]}`);
       $('activeSubBreakdown').innerHTML = `M#<span class="text-amber-300 font-bold">${mainDisplay}</span> • P#<span class="text-sky-300 font-bold">${subDisplay}</span> — ${parts.length ? parts.join(' • ') : 'Empty'}`;
 
-      // Summary Pivot Table
       const grouped = getGroupedPackets(state.logs);
       const sBody = $('summaryTableBody');
       const sFoot = $('summaryTableFoot');
@@ -1715,12 +1682,11 @@
         sFoot.classList.remove('hidden');
       }
 
-      // Raw Log Table with Direct Inline Editing
       const validLogs = state.logs.filter(r => (Number(r.pieces) || 0) > 0);
       $('tabRawCount').textContent = validLogs.length;
       const rBody = $('rawTableBody');
       if (validLogs.length === 0) {
-        rBody.innerHTML = '<tr><td colspan="9" class="py-10 text-center text-slate-400 text-xs sm:text-sm">No entries yet. Start speaking or tap a quick-log button above.</td></tr>';
+        rBody.innerHTML = '<tr><td colspan="8" class="py-10 text-center text-slate-400 text-xs sm:text-sm">No entries yet. Start speaking or tap a quick-log button above.</td></tr>';
       } else {
         rBody.innerHTML = [...validLogs].reverse().map(r => `
           <tr class="hover:bg-slate-50">
@@ -1739,9 +1705,6 @@
                 onchange="updateRawRowPieces('${escapeAttr(r.id)}', this.value)"
                 class="mono w-16 px-2 py-1 rounded-lg border border-slate-300 text-right text-xs font-extrabold text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
-            </td>
-            <td class="py-2 px-2 text-center">
-              <button type="button" onclick="deleteRawRow('${escapeAttr(r.id)}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold">✕</button>
             </td>
           </tr>
         `).join('');
