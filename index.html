@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+Gujarati:wght@500;600;700&display=swap" rel="stylesheet" />
   <style>
+    /* Base floor typography and touch responsiveness */
     body {
       font-family: 'Inter', 'Noto Sans Gujarati', sans-serif;
       background-color: #f8fafc;
@@ -53,7 +54,7 @@
 </head>
 <body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
 
-  <!-- TOP HEADER & CONTEXT BAR -->
+  <!-- TOP HEADER & ACTIVE PACKET CONTEXT BAR -->
   <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30 border-b border-slate-800">
     <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2">
       <div class="flex items-center justify-between gap-2">
@@ -65,7 +66,7 @@
             <h1 class="text-sm sm:text-base font-extrabold tracking-tight leading-tight flex items-center gap-1.5">
               VaarLog
               <span class="hidden sm:inline-block text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-slate-800 text-emerald-400 border border-slate-700">
-                Floor Edition
+                Worker Floor
               </span>
             </h1>
             <p class="hidden sm:block text-[11px] text-slate-400 truncate">Gujarati + English Voice Counting &amp; Packet Sheet</p>
@@ -78,7 +79,7 @@
             type="button"
             onclick="openSyncModal()"
             class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 flex items-center gap-1.5 transition"
-            title="Live Multi-Device Sync & Worker Link"
+            title="Sync Status & Worker Info"
           >
             <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
             <span id="syncHeaderLabel">Sync</span>
@@ -95,7 +96,7 @@
           <button
             type="button"
             onclick="openHelpModal()"
-            class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold border border-slate-700 transition"
+            class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold border border-slate-700 transition"
             title="Voice Commands Guide"
           >
             ?
@@ -103,13 +104,13 @@
         </div>
       </div>
 
-      <!-- COMPACT ACTIVE CONTEXT STRIP -->
+      <!-- ACTIVE CONTEXT STRIP: MAIN PKG #, PACKET #, POLY, 44" -->
       <div class="mt-2 grid grid-cols-2 lg:grid-cols-4 gap-1.5 sm:gap-2">
         <!-- Main Package Number -->
         <div class="bg-slate-800/90 border border-slate-700/80 rounded-xl p-2 flex items-center justify-between gap-1.5">
           <div class="min-w-0">
             <div class="text-[9px] uppercase tracking-wider font-bold text-slate-400 leading-none">Main Pkg #</div>
-            <div id="ctxMainPkg" class="mono text-sm sm:text-base font-extrabold text-amber-400 truncate mt-1">4521</div>
+            <div id="ctxMainPkg" class="mono text-sm sm:text-base font-extrabold text-amber-400 truncate mt-1">—</div>
           </div>
           <button
             type="button"
@@ -138,7 +139,7 @@
               type="button"
               onclick="startNewDirectSubParcel()"
               class="px-1.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 text-[11px] font-bold transition"
-              title="Next unnumbered Direct packet"
+              title="Finish current packet & start next unnumbered Direct packet"
             >
               +Dir
             </button>
@@ -185,7 +186,7 @@
             PKT: <span id="activeSubTotalBadge" class="mono">0</span>
           </span>
           <div id="activeSubBreakdown" class="mono text-[11px] text-slate-200 truncate">
-            M#<span class="text-amber-300 font-bold">4521</span> • P#<span class="text-sky-300 font-bold">Direct 1</span> — Empty
+            M#<span class="text-amber-300 font-bold">—</span> • P#<span class="text-sky-300 font-bold">Direct 1</span> — Empty
           </div>
         </div>
         <span id="lastActionPill" class="hidden sm:inline-block mono text-[11px] text-emerald-400 shrink-0"></span>
@@ -230,7 +231,7 @@
             </div>
           </div>
 
-          <!-- COMPACT MIC BUTTON -->
+          <!-- MIC BUTTON -->
           <div class="flex items-center gap-2.5">
             <button
               id="micBtn"
@@ -280,7 +281,7 @@
         </form>
       </section>
 
-      <!-- 2. QUICK-TAP FALLBACK (CATEGORIES ON TOP, NUMBERS BELOW) -->
+      <!-- 2. QUICK-TAP FALLBACK -->
       <section class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 p-3 sm:p-4 flex flex-col justify-between">
         <div>
           <div class="flex items-center justify-between gap-2 mb-2">
@@ -304,7 +305,7 @@
             </div>
           </div>
 
-          <!-- TOP: 5 CATEGORY BUTTONS -->
+          <!-- 5 CATEGORY BUTTONS -->
           <div class="grid grid-cols-2 gap-1.5 mb-2.5">
             <button
               type="button"
@@ -360,7 +361,7 @@
             </button>
           </div>
 
-          <!-- BELOW: 1-9 + CUSTOM NUMBER SELECTOR -->
+          <!-- 1-9 + CUSTOM NUMBER SELECTOR -->
           <div class="pt-2 border-t border-slate-100">
             <div class="grid grid-cols-5 gap-1.5">
               <button type="button" onclick="selectQuickQty(1)" data-qty="1" class="quick-qty-btn tap-fast py-2 rounded-lg font-extrabold mono text-xs border transition bg-slate-900 text-white border-slate-900 shadow-sm">1</button>
@@ -388,10 +389,9 @@
       </section>
     </div>
 
-    <!-- 3. DATA SHEET & PACKET SUMMARY SECTION -->
+    <!-- 3. WORKER DATA SHEET & PACKET SUMMARY -->
     <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
       <div class="p-3 sm:p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2.5 bg-slate-50/70">
-        <!-- TABS: PACKAGE SUMMARY DEFAULT -->
         <div class="flex items-center gap-1.5 bg-slate-200/80 p-1 rounded-xl">
           <button
             id="tabSummaryBtn"
@@ -411,15 +411,14 @@
           </button>
         </div>
 
-        <!-- EXPORT & SHEET ACTIONS -->
         <div class="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
-            onclick="copyForGoogleSheets()"
+            onclick="flushPendingPacketSync(true)"
             class="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1"
-            title="Copy Pivot Summary formatted for Google Sheets / Excel"
+            title="Push completed packet to Google Sheet now"
           >
-            <span>📋 Copy Summary</span>
+            <span>☁ Push Packet</span>
           </button>
           <button
             type="button"
@@ -438,11 +437,11 @@
         </div>
       </div>
 
-      <!-- TAB 1 (DEFAULT): PACKAGE SUMMARY (PIVOT TABLE) -->
+      <!-- TAB 1: PACKAGE SUMMARY (PIVOT TABLE) -->
       <div id="summarySheetPanel" class="overflow-x-auto max-h-[440px]">
         <div class="px-3.5 py-2 bg-indigo-50/70 border-b border-indigo-100 text-[11px] font-semibold text-indigo-900 flex items-center justify-between gap-2">
           <span>Tap any category cell below to edit its exact count for that packet.</span>
-          <span class="mono text-indigo-700 font-bold shrink-0">Active: M#<span id="pivotActiveMain">4521</span> / P#<span id="pivotActiveSub">Direct 1</span></span>
+          <span class="mono text-indigo-700 font-bold shrink-0">Active: M#<span id="pivotActiveMain">—</span> / P#<span id="pivotActiveSub">Direct 1</span></span>
         </div>
         <table class="w-full text-left border-collapse">
           <thead class="bg-slate-100 sticky top-0 z-10 border-b border-slate-200 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
@@ -470,7 +469,7 @@
         </table>
       </div>
 
-      <!-- TAB 2: RAW SHEET LOG -->
+      <!-- TAB 2: RAW SHEET LOG WITH DIRECT INLINE COUNT EDITING -->
       <div id="rawSheetPanel" class="hidden overflow-x-auto max-h-[440px]">
         <table class="w-full text-left border-collapse">
           <thead class="bg-slate-100 sticky top-0 z-10 border-b border-slate-200 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
@@ -482,14 +481,13 @@
               <th class="py-2.5 px-3">Poly</th>
               <th class="py-2.5 px-3">44"</th>
               <th class="py-2.5 px-3">Category</th>
-              <th class="py-2.5 px-3 text-right">Pieces</th>
-              <th class="py-2.5 px-2 text-center">Batch</th>
+              <th class="py-2.5 px-3 text-right">Pieces (Edit)</th>
               <th class="py-2.5 px-2 text-center">Del</th>
             </tr>
           </thead>
           <tbody id="rawTableBody" class="divide-y divide-slate-100 text-xs sm:text-sm">
             <tr>
-              <td colspan="10" class="py-10 text-center text-slate-400 text-xs sm:text-sm">
+              <td colspan="9" class="py-10 text-center text-slate-400 text-xs sm:text-sm">
                 No entries yet. Start speaking or tap a quick-log button above.
               </td>
             </tr>
@@ -540,6 +538,10 @@
             class="mono w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xl font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
           />
         </div>
+        <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer select-none">
+          <input id="cellEditPushSheetChk" type="checkbox" checked class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+          <span>Also push updated count to Google Sheet</span>
+        </label>
         <div class="flex justify-end gap-2">
           <button type="button" onclick="closeModal('cellEditModal')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">
             Cancel
@@ -552,7 +554,7 @@
     </div>
   </div>
 
-  <!-- MODAL 2: VOICE TRAINER & 1-100 FLASHCARD -->
+  <!-- MODAL 2: VOICE TRAINER & 1-100 GREEN FLASHCARD -->
   <div id="trainerModal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
     <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
       <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
@@ -731,124 +733,34 @@
     </div>
   </div>
 
-  <!-- MODAL 3: LIVE MULTI-DEVICE SYNC & WORKER LINK -->
+  <!-- MODAL 3: WORKER SYNC & WORKER TAG INFO -->
   <div id="syncModal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
-    <div class="bg-white rounded-2xl max-w-xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
       <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
         <div>
-          <h3 class="text-base font-extrabold flex items-center gap-2">
-            <span>☁️ Live Multi-Device Sync &amp; Worker Links</span>
-          </h3>
-          <p class="text-xs text-slate-400 mt-0.5">Auto-creates a new <strong class="text-emerald-400">DD-MM-YYYY</strong> tab every day &amp; tracks each worker.</p>
+          <h3 class="text-base font-extrabold">☁️ Worker Sync Status</h3>
+          <p class="text-xs text-slate-400 mt-0.5">Pushes completed packets to your sheet automatically.</p>
         </div>
         <button type="button" onclick="closeModal('syncModal')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold">✕</button>
       </div>
 
-      <div class="p-4 overflow-y-auto space-y-3.5 text-xs">
-        <!-- Worker Name / Device Tag Card -->
-        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2">
+      <div class="p-4 sm:p-5 space-y-3 text-xs">
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
           <div>
-            <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Worker Name / Device Tag (Baked into Link)</div>
-            <div class="text-xs font-bold text-slate-700 mt-0.5">Tracked on all numbered &amp; <span id="syncSampleDirectLabel" class="mono font-extrabold text-sky-700">Direct 1 (D-XXXX)</span> packets</div>
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Assigned Worker Tag</div>
+            <div id="workerAssignedTagDisplay" class="mono text-sm font-extrabold text-indigo-700 mt-0.5">—</div>
           </div>
-          <div class="flex items-center gap-1.5">
-            <input id="syncDeviceTagInput" type="text" maxlength="16" placeholder="e.g. Ramesh" oninput="saveDeviceTagCustom(true)" class="mono w-28 px-2.5 py-1.5 rounded-lg border border-slate-300 font-extrabold text-center text-slate-900 bg-white" />
-            <button type="button" onclick="saveDeviceTagCustom(false)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-bold">Set</button>
-          </div>
+          <span id="workerSyncStateBadge" class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700 font-bold">Standby</span>
         </div>
 
-        <!-- Google Apps Script Webhook URL Form -->
-        <form onsubmit="saveSyncConfig(event)" class="space-y-2">
-          <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-600">Google Sheets Web App URL (ends in /exec)</label>
-          <div class="flex gap-1.5">
-          <textarea id="appsScriptCodeBox" readonly rows="7" class="mono w-full p-2 rounded-lg bg-slate-900 text-emerald-300 text-[10px] leading-relaxed focus:outline-none">function getTargetSheet_(ss, tabName, createIfMissing) {
-  var tz = ss.getSpreadsheetTimeZone() || 'Asia/Kolkata';
-  var name = tabName || Utilities.formatDate(new Date(), tz, 'dd-MM-yyyy');
-  var sheet = ss.getSheetByName(name);
-  if (!sheet && createIfMissing) {
-    sheet = ss.insertSheet(name);
-    sheet.appendRow(['Key', 'Date', 'Time', 'Main_Pkg', 'Sub_Packet', 'Device_ID', 'Polyester', 'Width_44', 'Category', 'Pieces', 'Updated_At']);
-    sheet.setFrozenRows(1);
-    sheet.getRange('1:1').setFontWeight('bold').setBackground('#f1f5f9');
-  }
-  return sheet;
-}
+        <p class="text-slate-600 leading-relaxed">
+          Counts stay buffered locally while you are working inside a packet and push to Google Sheets as soon as you switch to a <strong>new Packet #</strong>, tap <strong>+Dir</strong>, switch <strong>Main Pkg #</strong>, or tap <strong>Push Packet</strong>.
+        </p>
 
-function doGet(e) {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var reqTab = (e && e.parameter && e.parameter.tab) ? String(e.parameter.tab) : '';
-  var sheet = getTargetSheet_(ss, reqTab, !reqTab);
-  var tabs = ss.getSheets().map(function(s) { return s.getName(); });
-  var out = [];
-  if (sheet) {
-    var rows = sheet.getDataRange().getValues();
-    for (var i = 1; i < rows.length; i++) {
-      out.push({
-        key: rows[i][0], date: rows[i][1], time: rows[i][2],
-        mainPkg: String(rows[i][3]), subPkg: String(rows[i][4]),
-        deviceId: String(rows[i][5]), polyester: rows[i][6] === true || rows[i][6] === 'Yes',
-        inch44: rows[i][7] === true || rows[i][7] === 'Yes',
-        category: String(rows[i][8]), pieces: Number(rows[i][9]) || 0,
-        updatedAt: Number(rows[i][10]) || 0
-      });
-    }
-  }
-  return ContentService.createTextOutput(JSON.stringify({ ok: true, tabs: tabs, entries: out })).setMimeType(ContentService.MimeType.JSON);
-}
-
-function doPost(e) {
-  var lock = LockService.getScriptLock();
-  lock.waitLock(10000);
-  try {
-    var payload = JSON.parse(e.postData.contents);
-    var ss = SpreadsheetApp.getActiveSpreadsheet();
-    var tz = ss.getSpreadsheetTimeZone() || 'Asia/Kolkata';
-    var targetTab = payload.tab || Utilities.formatDate(new Date(), tz, 'dd-MM-yyyy');
-
-    if (payload.action === 'deleteTab') {
-      var delSheet = ss.getSheetByName(targetTab);
-      if (delSheet) {
-        if (ss.getSheets().length > 1) {
-          ss.deleteSheet(delSheet);
-        } else {
-          delSheet.clearContents();
-          delSheet.appendRow(['Key', 'Date', 'Time', 'Main_Pkg', 'Sub_Packet', 'Device_ID', 'Polyester', 'Width_44', 'Category', 'Pieces', 'Updated_At']);
-        }
-      }
-      return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
-    }
-
-    var sheet = getTargetSheet_(ss, targetTab, true);
-    var data = sheet.getDataRange().getValues();
-
-    if (payload.action === 'deletePrefixes' && Array.isArray(payload.prefixes)) {
-      for (var r = data.length - 1; r >= 1; r--) {
-        var rowKey = String(data[r][0]);
-        var match = payload.prefixes.some(function(pref) { return rowKey.indexOf(pref) === 0; });
-        if (match) sheet.deleteRow(r + 1);
-      }
-      return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
-    }
-
-    var rowMap = {};
-    for (var i = 1; i < data.length; i++) { rowMap[String(data[i][0])] = i + 1; }
-    (payload.entries || []).forEach(function(item) {
-      var vals = [item.key, targetTab, item.time, item.mainPkg, item.subPkg, item.deviceId, item.polyester ? 'Yes' : 'No', item.inch44 ? 'Yes' : 'No', item.category, item.pieces, item.updatedAt];
-      if (rowMap[item.key]) {
-        if (Number(item.pieces) === 0) {
-          sheet.deleteRow(rowMap[item.key]);
-        } else {
-          sheet.getRange(rowMap[item.key], 1, 1, 11).setValues([vals]);
-        }
-      } else if (Number(item.pieces) > 0) {
-        sheet.appendRow(vals);
-      }
-    });
-    return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
-  } finally {
-    lock.releaseLock();
-  }
-}</textarea>
+        <div class="flex justify-end pt-1">
+          <button type="button" onclick="closeModal('syncModal')" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold">
+            Done
+          </button>
         </div>
       </div>
     </div>
@@ -882,7 +794,7 @@ function doPost(e) {
   <div id="clearConfirmModal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 space-y-3">
       <h3 class="text-base font-extrabold text-slate-900">Clear All Local Rows?</h3>
-      <p class="text-xs text-slate-600">This clears the local sheet on this device. (Saved Google Sheet tabs and trained voice rules stay safe.)</p>
+      <p class="text-xs text-slate-600">This clears the local sheet on this device and sets a clean reset cutoff so old rows won't re-appear.</p>
       <div class="flex justify-end gap-2 pt-1">
         <button type="button" onclick="closeModal('clearConfirmModal')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Cancel</button>
         <button type="button" onclick="clearAllSheetData()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">Clear Sheet</button>
@@ -898,7 +810,7 @@ function doPost(e) {
 
   <script>
     // =========================================================================
-    // STORAGE KEYS & INITIAL APPLICATION STATE
+    // STORAGE KEYS & APPLICATION STATE
     // =========================================================================
     const STORAGE_KEY = 'vaarlog_sheet_state_v2';
     const ALIAS_STORAGE_KEY = 'vaarlog_learned_aliases_v2';
@@ -916,832 +828,783 @@ function doPost(e) {
       '4 Vaar Border'
     ];
 
+    function $(id) {
+      return document.getElementById(id);
+    }
+
     function getTodayDDMMYYYY() {
       const d = new Date();
-      const dd = String(d.getDate()).padStart(2, '0');
-      const mm = String(d.getMonth() + 1).padStart(2, '0');
-      const yyyy = d.getFullYear();
-      return `${dd}-${mm}-${yyyy}`;
+      return `${String(d.getDate()).padStart(2, '0')}-${String(d.getMonth() + 1).padStart(2, '0')}-${d.getFullYear()}`;
     }
 
     function getOrCreateDeviceId() {
-      try {
-        const urlParams = new URLSearchParams(window.location.search);
-        const paramDev = (urlParams.get('dev') || urlParams.get('worker') || '').trim().replace(/[^a-zA-Z0-9 _-]/g, '').slice(0, 16);
-        if (paramDev) {
-          localStorage.setItem(DEVICE_ID_KEY, paramDev);
-          return paramDev;
-        }
-        let saved = localStorage.getItem(DEVICE_ID_KEY);
-        if (!saved) {
-          const timePart = (Date.now() % 10000).toString().padStart(4, '0');
-          const randChar = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)];
-          saved = `D-${timePart}${randChar}`;
-          localStorage.setItem(DEVICE_ID_KEY, saved);
-        }
-        return saved;
-      } catch (e) {
-        return `D-${Math.floor(1000 + Math.random() * 9000)}`;
+      const params = new URLSearchParams(window.location.search);
+      const fromUrl = (params.get('dev') || '').trim().replace(/[^a-zA-Z0-9 _-]/g, '').slice(0, 16);
+      if (fromUrl) {
+        localStorage.setItem(DEVICE_ID_KEY, fromUrl);
+        return fromUrl;
       }
+      const existing = localStorage.getItem(DEVICE_ID_KEY);
+      if (existing) return existing;
+      const rand = Math.floor(1000 + Math.random() * 9000);
+      const created = `W-${rand}`;
+      localStorage.setItem(DEVICE_ID_KEY, created);
+      return created;
     }
 
     function getInitialSyncUrl() {
-      try {
-        const urlParams = new URLSearchParams(window.location.search);
-        const paramSync = (urlParams.get('sync') || '').trim();
-        if (paramSync) {
-          localStorage.setItem(SYNC_URL_KEY, paramSync);
-          return paramSync;
-        }
-        return localStorage.getItem(SYNC_URL_KEY) || '';
-      } catch (e) {
-        return '';
+      const params = new URLSearchParams(window.location.search);
+      const fromUrl = (params.get('sync') || '').trim();
+      if (fromUrl) {
+        localStorage.setItem(SYNC_URL_KEY, fromUrl);
+        return fromUrl;
       }
+      return localStorage.getItem(SYNC_URL_KEY) || '';
     }
 
-    const state = {
-      mainPkg: '4521',
-      subPkg: 'Direct 1',
-      polyester: false,
-      inch44: false,
-      logs: [],
-      learnedAliases: {},
-      deviceId: getOrCreateDeviceId(),
-      syncUrl: getInitialSyncUrl(),
-      activeDate: getTodayDDMMYYYY(),
-      quickQty: 1,
-      quickClearArmed: false,
-      activeTab: 'summary',
-      isListening: false,
-      manualStopRequested: false,
-      recognition: null,
-      lang: 'gu-IN',
-      editingContextType: 'main',
-      editingCellMeta: null,
-      syncTimer: null,
-      isSyncing: false,
-      clearCutoffTs: Number(localStorage.getItem(CLEAR_CUTOFF_KEY) || 0),
-      pendingPacketsToPush: new Set()
-    };
+    function createEmptyState() {
+      return {
+        mainPkg: '',
+        subPkg: 'Direct 1',
+        directCounter: 1,
+        polyester: false,
+        inch44: false,
+        logs: [],
+        batches: []
+      };
+    }
 
-    // =========================================================================
-    // PERSISTENCE (LOAD & SAVE)
-    // =========================================================================
     function loadState() {
       try {
-        const today = getTodayDDMMYYYY();
-        const savedDate = localStorage.getItem(ACTIVE_DATE_KEY);
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed.mainPkg) state.mainPkg = String(parsed.mainPkg);
-          state.polyester = Boolean(parsed.polyester);
-          state.inch44 = Boolean(parsed.inch44);
-          if (savedDate === today && Array.isArray(parsed.logs)) {
-            state.logs = parsed.logs;
-            if (parsed.subPkg) state.subPkg = String(parsed.subPkg);
-          } else {
-            state.logs = [];
-            state.subPkg = getNextDirectLabel(state.mainPkg);
-          }
-        } else {
-          state.subPkg = getNextDirectLabel(state.mainPkg);
-        }
-        localStorage.setItem(ACTIVE_DATE_KEY, today);
-        state.activeDate = today;
-
-        const rawAliases = localStorage.getItem(ALIAS_STORAGE_KEY);
-        if (rawAliases) {
-          state.learnedAliases = JSON.parse(rawAliases) || {};
-        }
-      } catch (err) {
-        console.warn('Could not load saved state:', err);
+        if (!raw) return createEmptyState();
+        const parsed = JSON.parse(raw);
+        return {
+          ...createEmptyState(),
+          ...parsed,
+          logs: Array.isArray(parsed.logs) ? parsed.logs : [],
+          batches: Array.isArray(parsed.batches) ? parsed.batches : []
+        };
+      } catch (e) {
+        return createEmptyState();
       }
     }
+
+    function loadLearnedAliases() {
+      try {
+        const raw = localStorage.getItem(ALIAS_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    let state = loadState();
+    let learnedAliases = loadLearnedAliases();
+    let syncUrl = getInitialSyncUrl();
+    const deviceId = getOrCreateDeviceId();
+    let clearCutoffAt = Number(localStorage.getItem(CLEAR_CUTOFF_KEY) || 0);
+    let pendingPacketKeys = new Set();
+    let isPushingPacket = false;
+
+    let quickSelectedQty = 1;
+    let quickClearArmed = false;
+    let lastQuickCategoryTap = { cat: '', time: 0 };
+    let activeSheetTab = 'summary';
+    let contextEditTarget = 'main';
+    let editingCellContext = null;
 
     function saveState() {
       try {
-        const today = getTodayDDMMYYYY();
-        localStorage.setItem(ACTIVE_DATE_KEY, today);
-        state.activeDate = today;
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          mainPkg: state.mainPkg,
-          subPkg: state.subPkg,
-          polyester: state.polyester,
-          inch44: state.inch44,
-          logs: state.logs
-        }));
-      } catch (err) {
-        console.warn('Could not save state:', err);
-      }
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
     }
 
-    function saveAliases() {
+    function saveLearnedAliases() {
       try {
-        localStorage.setItem(ALIAS_STORAGE_KEY, JSON.stringify(state.learnedAliases));
-      } catch (err) {
-        console.warn('Could not save aliases:', err);
-      }
-      updateLearnedBadge();
-      renderSavedAliasesList();
+        localStorage.setItem(ALIAS_STORAGE_KEY, JSON.stringify(learnedAliases));
+      } catch (e) {}
+      renderLearnedAliases();
     }
 
     // =========================================================================
-    // DIRECT SUB-PACKET SCOPING (PREVENT COLLISIONS ACROSS WORKERS)
+    // PACKET-COMPLETION SYNC ENGINE
     // =========================================================================
-    function getNextDirectLabel(mainPkg) {
-      const tag = state.deviceId || 'D1';
-      const escapedTag = tag.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      const regex = new RegExp(`^Direct\\s+(\\d+)\\s*\\(${escapedTag}\\)$`, 'i');
-      let maxNum = 0;
-      state.logs.forEach(r => {
-        if (r.mainPkg === mainPkg) {
-          const m = String(r.subPkg).match(regex);
-          if (m) {
-            const n = parseInt(m[1], 10);
-            if (n > maxNum) maxNum = n;
-          }
+    function formatDirectPacketLabel(num) {
+      return `Direct ${num} (${deviceId})`;
+    }
+
+    function buildEntryRecord(mainPkg, subPkg, polyester, inch44, category, pieces, timeStr, updatedAt) {
+      const m = mainPkg || 'UNSET';
+      const s = subPkg || formatDirectPacketLabel(1);
+      const pFlag = polyester ? 1 : 0;
+      const iFlag = inch44 ? 1 : 0;
+      return {
+        key: `${m}||${s}||${pFlag}||${iFlag}||${category}`,
+        time: timeStr || new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+        mainPkg: m,
+        subPkg: s,
+        deviceId,
+        polyester: Boolean(polyester),
+        inch44: Boolean(inch44),
+        category,
+        pieces: Number(pieces) || 0,
+        updatedAt: Number(updatedAt) || Date.now()
+      };
+    }
+
+    function markPacketDirty(mainPkg, subPkg, polyester, inch44, category) {
+      const m = mainPkg || 'UNSET';
+      const s = subPkg || formatDirectPacketLabel(1);
+      const pFlag = polyester ? 1 : 0;
+      const iFlag = inch44 ? 1 : 0;
+      pendingPacketKeys.add(`${m}||${s}||${pFlag}||${iFlag}||${category}`);
+      updateSyncBadgeUI();
+    }
+
+    function updateSyncBadgeUI() {
+      const dot = $('syncStatusDot');
+      const lbl = $('syncHeaderLabel');
+      const badge = $('workerSyncStateBadge');
+      if (!syncUrl) {
+        dot.className = 'w-2 h-2 rounded-full bg-slate-500';
+        lbl.textContent = 'Offline';
+        if (badge) badge.textContent = 'Local Only';
+        return;
+      }
+      if (pendingPacketKeys.size > 0) {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+        lbl.textContent = `Pkt (${pendingPacketKeys.size})`;
+        if (badge) badge.textContent = `${pendingPacketKeys.size} Pending in Packet`;
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        lbl.textContent = 'Synced';
+        if (badge) badge.textContent = 'Synced to Sheet';
+      }
+    }
+
+    async function flushPendingPacketSync(showFeedback = false) {
+      if (!syncUrl || isPushingPacket) return;
+      if (pendingPacketKeys.size === 0) {
+        if (showFeedback) showToast('Current packet is already synced!', 'info');
+        return;
+      }
+
+      const keysToPush = Array.from(pendingPacketKeys);
+      const groupedMap = new Map();
+      state.logs.forEach(row => {
+        const k = `${row.mainPkg || 'UNSET'}||${row.subPkg || formatDirectPacketLabel(1)}||${row.polyester ? 1 : 0}||${row.inch44 ? 1 : 0}||${row.category}`;
+        if (!keysToPush.includes(k)) return;
+        if (!groupedMap.has(k)) {
+          groupedMap.set(k, {
+            key: k,
+            time: row.time,
+            mainPkg: row.mainPkg || 'UNSET',
+            subPkg: row.subPkg || formatDirectPacketLabel(1),
+            deviceId: row.deviceId || deviceId,
+            polyester: Boolean(row.polyester),
+            inch44: Boolean(row.inch44),
+            category: row.category,
+            pieces: 0,
+            updatedAt: row.updatedAt || Date.now()
+          });
+        }
+        const agg = groupedMap.get(k);
+        agg.pieces += Number(row.pieces) || 0;
+        agg.updatedAt = Math.max(agg.updatedAt, Number(row.updatedAt) || Date.now());
+      });
+
+      // Any pending key with 0 remaining pieces sends 0 so sheet removes/zeros it
+      keysToPush.forEach(k => {
+        if (!groupedMap.has(k)) {
+          const parts = k.split('||');
+          groupedMap.set(k, {
+            key: k,
+            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+            mainPkg: parts[0] || 'UNSET',
+            subPkg: parts[1] || formatDirectPacketLabel(1),
+            deviceId,
+            polyester: parts[2] === '1',
+            inch44: parts[3] === '1',
+            category: parts[4] || '1 Vaar',
+            pieces: 0,
+            updatedAt: Date.now()
+          });
         }
       });
-      return `Direct ${maxNum + 1} (${tag})`;
+
+      const payloadEntries = Array.from(groupedMap.values());
+      isPushingPacket = true;
+      try {
+        await fetch(syncUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            tab: getTodayDDMMYYYY(),
+            entries: payloadEntries
+          })
+        });
+        keysToPush.forEach(k => pendingPacketKeys.delete(k));
+        updateSyncBadgeUI();
+        if (showFeedback) showToast('Pushed completed packet to Google Sheet!', 'success');
+      } catch (err) {
+        if (showFeedback) showToast('Sync failed — will retry automatically', 'error');
+      } finally {
+        isPushingPacket = false;
+        updateSyncBadgeUI();
+      }
+    }
+
+    // =========================================================================
+    // CONTEXT SETTERS (FLUSH PREVIOUS PACKET ON NEW PACKET / DIRECT / MAIN)
+    // =========================================================================
+    function setMainPackageNumber(numStr, sourceLabel = 'Manual') {
+      const cleaned = String(numStr || '').replace(/[^\d]/g, '').trim();
+      if (!cleaned) return false;
+      if (state.mainPkg && state.mainPkg !== cleaned) {
+        flushPendingPacketSync(false);
+      }
+      state.mainPkg = cleaned;
+      saveState();
+      renderAll();
+      setFeedback(`Main Package # set to ${cleaned} (${sourceLabel})`);
+      return true;
+    }
+
+    function setSubPackageNumber(numStr, sourceLabel = 'Manual') {
+      const cleaned = String(numStr || '').replace(/[^\d]/g, '').trim();
+      if (!cleaned) return false;
+      if (state.subPkg && state.subPkg !== cleaned) {
+        flushPendingPacketSync(false);
+      }
+      state.subPkg = cleaned;
+      saveState();
+      renderAll();
+      setFeedback(`Packet # set to ${cleaned} (${sourceLabel})`);
+      return true;
     }
 
     function startNewDirectSubParcel() {
-      const prevMain = state.mainPkg;
-      const prevSub = state.subPkg;
-      state.subPkg = getNextDirectLabel(state.mainPkg);
+      flushPendingPacketSync(false);
+      const nextNum = (Number(state.directCounter) || 1) + (String(state.subPkg || '').startsWith('Direct') ? 1 : 0);
+      state.directCounter = nextNum;
+      state.subPkg = formatDirectPacketLabel(nextNum);
       saveState();
-      updateContextUI();
-      renderTables();
-      flushCompletedPacketToCloud(prevMain, prevSub);
-      showToast(`Saved previous & started ${state.subPkg}`, 'info');
+      renderAll();
+      setFeedback(`Started ${state.subPkg}`);
+      showToast(`New packet: ${state.subPkg}`, 'info');
     }
 
-    function markActivePacketDirty() {
-      state.pendingPacketsToPush.add(`${state.mainPkg}||${state.subPkg}`);
-      updateSyncStatusUI();
-    }
-
-    function flushCompletedPacketToCloud(completedMainPkg, completedSubPkg) {
-      if (!state.syncUrl) return;
-      const packetKey = `${completedMainPkg}||${completedSubPkg}`;
-      const hasRows = state.logs.some(r => r.mainPkg === completedMainPkg && r.subPkg === completedSubPkg);
-      if (!hasRows && !state.pendingPacketsToPush.has(packetKey)) return;
-      state.pendingPacketsToPush.delete(packetKey);
-      pushEntriesToCloud([packetKey]);
+    function toggleFlag(flagName) {
+      if (flagName === 'polyester') {
+        state.polyester = !state.polyester;
+        setFeedback(`Polyester ${state.polyester ? 'ON' : 'OFF'}`);
+      } else if (flagName === 'inch44') {
+        state.inch44 = !state.inch44;
+        setFeedback(`44-Inch width ${state.inch44 ? 'ON' : 'OFF'}`);
+      }
+      saveState();
+      renderAll();
     }
 
     // =========================================================================
-    // GUJARATI & ENGLISH NUMBER + COMMAND PARSER
+    // LOGGING, UNDO, DIRECT COUNT EDITING & CLEAR ALL
     // =========================================================================
-    const GUJARATI_DIGITS = {
+    function addLogEntry(category, pieces, source = 'Voice', batchId = null) {
+      const qty = Number(pieces);
+      if (!CATEGORIES.includes(category) || Number.isNaN(qty) || qty < 0) return null;
+
+      const now = Date.now();
+      const timeStr = new Date(now).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const activeBatchId = batchId || `batch_${now}_${Math.random().toString(36).slice(2, 6)}`;
+      const mainVal = state.mainPkg || 'UNSET';
+      const subVal = state.subPkg || formatDirectPacketLabel(state.directCounter || 1);
+
+      const entry = {
+        id: `log_${now}_${Math.random().toString(36).slice(2, 7)}`,
+        batchId: activeBatchId,
+        timestamp: now,
+        updatedAt: now,
+        time: timeStr,
+        mainPkg: mainVal,
+        subPkg: subVal,
+        deviceId,
+        polyester: Boolean(state.polyester),
+        inch44: Boolean(state.inch44),
+        category,
+        pieces: qty,
+        source
+      };
+
+      state.logs.push(entry);
+      if (!state.batches.includes(activeBatchId)) {
+        state.batches.push(activeBatchId);
+      }
+
+      markPacketDirty(mainVal, subVal, state.polyester, state.inch44, category);
+      saveState();
+      renderAll();
+      $('lastActionPill').textContent = `${category}: ${qty} pcs (${source})`;
+      return entry;
+    }
+
+    function handleQuickCategoryTap(category) {
+      const now = Date.now();
+      if (lastQuickCategoryTap.cat === category && (now - lastQuickCategoryTap.time) < 280) {
+        lastQuickCategoryTap = { cat: '', time: 0 };
+        return;
+      }
+      lastQuickCategoryTap = { cat: category, time: now };
+
+      if (quickClearArmed) {
+        quickClearArmed = false;
+        updateQuickClearButtonUI();
+        setPacketCategoryTotal(category, 0, 'Quick Clear (0)');
+        return;
+      }
+
+      const qty = Math.max(1, Number(quickSelectedQty) || 1);
+      addLogEntry(category, qty, 'Quick-Tap');
+      setFeedback(`+${qty} → ${category} (P#${state.subPkg})`);
+    }
+
+    function handleQuickCategoryDoubleTap(category) {
+      lastQuickCategoryTap = { cat: '', time: 0 };
+      quickClearArmed = false;
+      updateQuickClearButtonUI();
+      setPacketCategoryTotal(category, 0, 'Double-Tap Clear (0)');
+    }
+
+    function toggleQuickClearMode() {
+      quickClearArmed = !quickClearArmed;
+      updateQuickClearButtonUI();
+      if (quickClearArmed) {
+        setFeedback('Clear (0) armed — tap any category button to set 0');
+      } else {
+        setFeedback('Clear (0) cancelled');
+      }
+    }
+
+    function updateQuickClearButtonUI() {
+      const btn = $('quickClearToggleBtn');
+      if (!btn) return;
+      if (quickClearArmed) {
+        btn.className = 'tap-fast px-2 py-1 rounded-lg bg-rose-600 text-white border border-rose-700 text-[11px] font-extrabold shadow-xs animate-pulse';
+        btn.textContent = 'Tap Cat → 0!';
+      } else {
+        btn.className = 'tap-fast px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-extrabold transition';
+        btn.textContent = 'Clear (0)';
+      }
+    }
+
+    function selectQuickQty(qty) {
+      quickSelectedQty = Math.max(1, parseInt(qty, 10) || 1);
+      quickClearArmed = false;
+      updateQuickClearButtonUI();
+      $('quickQtyInput').value = quickSelectedQty;
+      $('quickQtyBadge').textContent = `Qty: ${quickSelectedQty}`;
+      document.querySelectorAll('.quick-qty-btn').forEach(btn => {
+        const active = Number(btn.dataset.qty) === quickSelectedQty;
+        btn.className = `quick-qty-btn tap-fast py-2 rounded-lg font-extrabold mono text-xs border transition ${
+          active
+            ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+            : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+        }`;
+      });
+    }
+
+    function syncCustomQuickQty(val) {
+      const parsed = parseInt(val, 10);
+      if (!Number.isNaN(parsed) && parsed >= 1) {
+        quickSelectedQty = parsed;
+        quickClearArmed = false;
+        updateQuickClearButtonUI();
+        $('quickQtyBadge').textContent = `Qty: ${quickSelectedQty}`;
+        document.querySelectorAll('.quick-qty-btn').forEach(btn => {
+          const active = Number(btn.dataset.qty) === quickSelectedQty;
+          btn.className = `quick-qty-btn tap-fast py-2 rounded-lg font-extrabold mono text-xs border transition ${
+            active
+              ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+              : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+          }`;
+        });
+      }
+    }
+
+    function setPacketCategoryTotal(category, newTotal, source = 'Override', pushNow = false) {
+      const cleanTotal = Math.max(0, parseInt(newTotal, 10) || 0);
+      const mainVal = state.mainPkg || 'UNSET';
+      const subVal = state.subPkg || formatDirectPacketLabel(state.directCounter || 1);
+      const pFlag = Boolean(state.polyester);
+      const iFlag = Boolean(state.inch44);
+
+      state.logs = state.logs.filter(
+        r => !(r.mainPkg === mainVal && r.subPkg === subVal && Boolean(r.polyester) === pFlag && Boolean(r.inch44) === iFlag && r.category === category)
+      );
+
+      if (cleanTotal > 0) {
+        const now = Date.now();
+        state.logs.push({
+          id: `log_${now}_${Math.random().toString(36).slice(2, 7)}`,
+          batchId: `edit_${now}`,
+          timestamp: now,
+          updatedAt: now,
+          time: new Date(now).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+          mainPkg: mainVal,
+          subPkg: subVal,
+          deviceId,
+          polyester: pFlag,
+          inch44: iFlag,
+          category,
+          pieces: cleanTotal,
+          source
+        });
+      }
+
+      markPacketDirty(mainVal, subVal, pFlag, iFlag, category);
+      saveState();
+      renderAll();
+      setFeedback(`${category} set to ${cleanTotal} pcs for P#${subVal}`);
+      if (pushNow) flushPendingPacketSync(true);
+    }
+
+    function updateRawRowPieces(rowId, newVal) {
+      const cleanVal = Math.max(0, parseInt(newVal, 10) || 0);
+      const idx = state.logs.findIndex(r => r.id === rowId);
+      if (idx === -1) return;
+      const target = state.logs[idx];
+      target.pieces = cleanVal;
+      target.updatedAt = Date.now();
+      markPacketDirty(target.mainPkg, target.subPkg, target.polyester, target.inch44, target.category);
+      saveState();
+      renderAll();
+      setFeedback(`Updated ${target.category} to ${cleanVal} pcs`);
+    }
+
+    function deleteRawRow(rowId) {
+      const target = state.logs.find(r => r.id === rowId);
+      if (!target) return;
+      state.logs = state.logs.filter(r => r.id !== rowId);
+      markPacketDirty(target.mainPkg, target.subPkg, target.polyester, target.inch44, target.category);
+      saveState();
+      renderAll();
+      setFeedback(`Deleted ${target.category} row`);
+    }
+
+    function undoLastBatch() {
+      if (!state.batches.length) {
+        showToast('Nothing to undo', 'info');
+        return;
+      }
+      const lastBatchId = state.batches.pop();
+      const removed = state.logs.filter(r => r.batchId === lastBatchId);
+      state.logs = state.logs.filter(r => r.batchId !== lastBatchId);
+      removed.forEach(r => markPacketDirty(r.mainPkg, r.subPkg, r.polyester, r.inch44, r.category));
+      saveState();
+      renderAll();
+      setFeedback(`Undid last batch (${removed.length} item${removed.length === 1 ? '' : 's'})`);
+      showToast('Undid last entry batch', 'success');
+    }
+
+    function clearAllSheetData() {
+      clearCutoffAt = Date.now();
+      localStorage.setItem(CLEAR_CUTOFF_KEY, String(clearCutoffAt));
+      pendingPacketKeys.clear();
+      state.logs = [];
+      state.batches = [];
+      state.mainPkg = '';
+      state.subPkg = formatDirectPacketLabel(1);
+      state.directCounter = 1;
+      saveState();
+      renderAll();
+      closeModal('clearConfirmModal');
+      setFeedback('Cleared local sheet & reset to 0');
+      showToast('Cleared local sheet to 0!', 'success');
+    }
+
+    // =========================================================================
+    // GUJARATI + ENGLISH NUMBER & COMMAND PARSER
+    // =========================================================================
+    const GUJ_DIGITS = {
       '૦': '0', '૧': '1', '૨': '2', '૩': '3', '૪': '4',
       '૫': '5', '૬': '6', '૭': '7', '૮': '8', '૯': '9'
     };
 
     const NUMBER_WORDS = {
-      // English 0-100
-      'zero': 0, 'one': 1, 'two': 2, 'three': 3, 'four': 4, 'five': 5,
-      'six': 6, 'seven': 7, 'eight': 8, 'nine': 9, 'ten': 10,
-      'eleven': 11, 'twelve': 12, 'thirteen': 13, 'fourteen': 14, 'fifteen': 15,
-      'sixteen': 16, 'seventeen': 17, 'eighteen': 18, 'nineteen': 19,
-      'twenty': 20, 'thirty': 30, 'forty': 40, 'fifty': 50,
-      'sixty': 60, 'seventy': 70, 'eighty': 80, 'ninety': 90, 'hundred': 100,
-
-      // Gujarati Script & Romanized Gujarati 1-100
-      'એક': 1, 'ek': 1,
-      'બે': 2, 'be': 2, 'bay': 2,
-      'ત્રણ': 3, 'tran': 3, 'tron': 3,
-      'ચાર': 4, 'char': 4, 'chaar': 4,
-      'પાંચ': 5, 'panch': 5, 'paanch': 5,
-      'છ': 6, 'chha': 6, 'chh': 6,
-      'સાત': 7, 'saat': 7, 'sat': 7,
-      'આઠ': 8, 'aath': 8, 'ath': 8,
-      'નવ': 9, 'nav': 9, 'nau': 9,
-      'દસ': 10, 'das': 10, 'dus': 10,
-      'અગિયાર': 11, 'agiyar': 11, 'agyar': 11,
-      'બાર': 12, 'baar': 12, 'bar': 12,
-      'તેર': 13, 'ter': 13, 'tair': 13,
-      'ચૌદ': 14, 'chaud': 14,
-      'પંદર': 15, 'pandar': 15,
-      'સોળ': 16, 'sol': 16,
-      'સત્તર': 17, 'sattar': 17,
-      'અઢાર': 18, 'adhar': 18, 'adhaar': 18,
-      'ઓગણીસ': 19, 'ognis': 19, 'ognish': 19,
-      'વીસ': 20, 'vees': 20, 'vis': 20, 'bish': 20,
-      'એકવીસ': 21, 'ekvis': 21, 'ekvees': 21,
-      'બાવીસ': 22, 'bavis': 22, 'bavees': 22,
-      'ત્રેવીસ': 23, 'trevis': 23, 'trevees': 23,
-      'ચોવીસ': 24, 'chovis': 24, 'chovees': 24,
-      'પચ્ચીસ': 25, 'pachis': 25, 'pachchis': 25, 'pachees': 25,
-      'છવ્વીસ': 26, 'chhavvis': 26, 'chhavis': 26,
-      'સત્તાવીસ': 27, 'sattavis': 27,
-      'અઠ્ઠાવીસ': 28, 'atthavis': 28,
-      'ઓગણત્રીસ': 29, 'ogantris': 29,
-      'ત્રીસ': 30, 'tris': 30, 'trees': 30,
-      'એકત્રીસ': 31, 'ektris': 31,
-      'બત્રીસ': 32, 'batris': 32,
-      'તેત્રીસ': 33, 'tetris': 33,
-      'ચોત્રીસ': 34, 'chotris': 34,
-      'પાંત્રીસ': 35, 'pantris': 35, 'paantris': 35,
-      'છત્રીસ': 36, 'chhatris': 36,
-      'સડત્રીસ': 37, 'sadtris': 37,
-      'અડત્રીસ': 38, 'adtris': 38,
-      'ઓગણચાલીસ': 39, 'oganchalis': 39,
-      'ચાલીસ': 40, 'chalis': 40, 'chaalis': 40,
-      'એકતાલીસ': 41, 'ektalis': 41,
-      'બેતાલીસ': 42, 'betalis': 42,
-      'તેતાલીસ': 43, 'tetalis': 43,
-      'ચુંમાલીસ': 44, 'chummalis': 44, 'chumalis': 44,
-      'પિસ્તાલીસ': 45, 'pistalis': 45,
-      'છેતાલીસ': 46, 'chetalis': 46,
-      'સુડતાલીસ': 47, 'sudtalis': 47,
-      'અડતાલીસ': 48, 'adtalis': 48,
-      'ઓગણપચાસ': 49, 'oganpachas': 49,
-      'પચાસ': 50, 'pachas': 50, 'pachaas': 50,
-      'એકાવન': 51, 'ekavan': 51,
-      'બાવન': 52, 'bavan': 52,
-      'ત્રેપન': 53, 'trepan': 53,
-      'ચોપન': 54, 'chopan': 54,
-      'પંચાવન': 55, 'panchavan': 55,
-      'છપ્પન': 56, 'chhappan': 56,
-      'સત્તાવન': 57, 'sattavan': 57,
-      'અઠ્ઠાવન': 58, 'atthavan': 58,
-      'ઓગણસાઠ': 59, 'ogansath': 59,
-      'સાઠ': 60, 'sath': 60, 'saath': 60,
-      'એકસઠ': 61, 'eksath': 61,
-      'બાસઠ': 62, 'basath': 62,
-      'ત્રેસઠ': 63, 'tresath': 63,
-      'ચોસઠ': 64, 'chosath': 64,
-      'પાંસઠ': 65, 'pansath': 65,
-      'છાસઠ': 66, 'chhasath': 66,
-      'સડસઠ': 67, 'sadsath': 67,
-      'અડસઠ': 68, 'adsath': 68,
-      'ઓગણસિત્તેર': 69, 'ogansitter': 69,
-      'સિત્તેર': 70, 'sitter': 70, 'siter': 70,
-      'એકોતેર': 71, 'ekoter': 71,
-      'બોંતેર': 72, 'bonter': 72,
-      'તોંતેર': 73, 'tonter': 73,
-      'ચુંમોતેર': 74, 'chumoter': 74,
-      'પંચોતેર': 75, 'panchoter': 75,
-      'છોંતેર': 76, 'chonter': 76,
-      'સિત્યોતેર': 77, 'sityoter': 77,
-      'ઇઠ્યોતેર': 78, 'ithyoter': 78,
-      'ઓગણાએંસી': 79, 'ognaensi': 79,
-      'એંસી': 80, 'ensi': 80, 'aishi': 80,
-      'એક્યાસી': 81, 'ekyasi': 81,
-      'બ્યાસી': 82, 'byasi': 82,
-      'ત્યાસી': 83, 'tyasi': 83,
-      'ચોર્યાસી': 84, 'choryasi': 84,
-      'પંચાસી': 85, 'panchasi': 85,
-      'છ્યાસી': 86, 'chhyasi': 86,
-      'સિત્યાસી': 87, 'sityasi': 87,
-      'અઠ્યાસી': 88, 'athyasi': 88,
-      'નેવ્યાસી': 89, 'nevyasi': 89,
-      'નેવું': 90, 'nevu': 90, 'nevoo': 90,
-      'એકાણું': 91, 'ekanu': 91,
-      'બાણું': 92, 'banu': 92,
-      'ત્રાણું': 93, 'tranu': 93,
-      'ચોરાણું': 94, 'choranu': 94,
-      'પંચાણું': 95, 'panchanu': 95,
-      'છન્નું': 96, 'chhannu': 96,
-      'સત્તાણું': 97, 'sattanu': 97,
-      'અઠ્ઠાણું': 98, 'atthanu': 98,
-      'નવ્વાણું': 99, 'navvanu': 99,
-      'સો': 100, 'so': 100, 'sau': 100
+      'zero': 0, 'shunya': 0, 'શૂન્ય': 0, 'મીંડું': 0,
+      'one': 1, 'ek': 1, 'aek': 1, 'એક': 1,
+      'two': 2, 'be': 2, 'બે': 2,
+      'three': 3, 'tran': 3, 'ત્રણ': 3,
+      'four': 4, 'char': 4, 'ચાર': 4,
+      'five': 5, 'panch': 5, 'paanch': 5, 'પાંચ': 5,
+      'six': 6, 'chha': 6, 'chhah': 6, 'છ': 6,
+      'seven': 7, 'saat': 7, 'સાત': 7,
+      'eight': 8, 'aath': 8, 'આઠ': 8,
+      'nine': 9, 'nav': 9, 'nau': 9, 'નવ': 9,
+      'ten': 10, 'das': 10, 'દસ': 10,
+      'eleven': 11, 'agyar': 11, 'અગિયાર': 11,
+      'twelve': 12, 'bar': 12, 'baar': 12, 'બાર': 12,
+      'thirteen': 13, 'ter': 13, 'તેર': 13,
+      'fourteen': 14, 'chaud': 14, 'ચૌદ': 14,
+      'fifteen': 15, 'pandar': 15, 'પંદર': 15,
+      'sixteen': 16, 'sol': 16, 'સોળ': 16,
+      'seventeen': 17, 'sattar': 17, 'સત્તર': 17,
+      'eighteen': 18, 'adhar': 18, 'અઢાર': 18,
+      'nineteen': 19, 'ognis': 19, 'ઓગણીસ': 19,
+      'twenty': 20, 'vis': 20, 'vees': 20, 'વીસ': 20,
+      'twenty one': 21, 'ekvis': 21, 'એકવીસ': 21,
+      'twenty two': 22, 'bavis': 22, 'બાવીસ': 22,
+      'twenty three': 23, 'tevis': 23, 'તેવીસ': 23,
+      'twenty four': 24, 'chovis': 24, 'ચોવીસ': 24,
+      'twenty five': 25, 'pachis': 25, 'પચ્ચીસ': 25,
+      'twenty six': 26, 'chhabbis': 26, 'છબ્બીસ': 26,
+      'twenty seven': 27, 'satavis': 27, 'સત્તાવીસ': 27,
+      'twenty eight': 28, 'athavis': 28, 'અઠ્ઠાવીસ': 28,
+      'twenty nine': 29, 'oganatris': 29, 'ઓગણત્રીસ': 29,
+      'thirty': 30, 'tris': 30, 'tees': 30, 'ત્રીસ': 30,
+      'thirty five': 35, 'patris': 35, 'પાંત્રીસ': 35,
+      'forty': 40, 'chalis': 40, 'ચાલીસ': 40,
+      'forty five': 45, 'pistalis': 45, 'પિસ્તાલીસ': 45,
+      'fifty': 50, 'pachas': 50, 'પચાસ': 50,
+      'sixty': 60, 'saith': 60, 'સાઠ': 60,
+      'seventy': 70, 'sitter': 70, 'સિત્તેર': 70,
+      'eighty': 80, 'ensi': 80, 'એંસી': 80,
+      'ninety': 90, 'nevu': 90, 'નેવું': 90,
+      'hundred': 100, 'so': 100, 'sau': 100, 'સો': 100
     };
 
-    function convertGujaratiDigits(str) {
-      return str.replace(/[૦-૯]/g, ch => GUJARATI_DIGITS[ch] || ch);
+    function normalizeText(raw) {
+      let s = String(raw || '').replace(/[૦-૯]/g, ch => GUJ_DIGITS[ch] || ch).toLowerCase().trim();
+      learnedAliases.forEach(rule => {
+        if (rule.spoken && rule.target) {
+          const esc = rule.spoken.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          s = s.replace(new RegExp(esc, 'gi'), ` ${rule.target} `);
+        }
+      });
+      return s.replace(/\s+/g, ' ').trim();
     }
 
-    function normalizeText(rawInput) {
-      let text = convertGujaratiDigits(String(rawInput || '').toLowerCase().trim());
-
-      // Apply user's learned rules first (longest phrase first)
-      const aliasKeys = Object.keys(state.learnedAliases).sort((a, b) => b.length - a.length);
-      for (const k of aliasKeys) {
-        if (!k) continue;
-        const escaped = k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        text = text.replace(new RegExp(escaped, 'gi'), ` ${state.learnedAliases[k]} `);
+    function extractNumbersFromSegment(seg) {
+      const nums = [];
+      const digitMatches = seg.match(/\d+/g);
+      if (digitMatches) {
+        digitMatches.forEach(d => nums.push(parseInt(d, 10)));
       }
-
-      // Normalize Gujarati & Phonetic Vaar Category Phrases
-      const phraseReplacements = [
-        // 4 Vaar Border
-        [/(?:ચાર\s*વાર|char\s*vaar|chaar\s*vaar|4\s*vaar|4\s*var|four\s*vaar|4v)\s*(?:બોર્ડર|બોડર|border|bodar|brd)/gi, ' __CAT_4_BORDER__ '],
-        // 4 Vaar Allover
-        [/(?:ચાર\s*વાર|char\s*vaar|chaar\s*vaar|4\s*vaar|4\s*var|four\s*vaar|4v)\s*(?:ઓલ\s*ઓવર|ઓલઓવર|all\s*over|allover|all)?/gi, ' __CAT_4_ALLOVER__ '],
-        // 3 Vaar
-        [/(?:ત્રણ\s*વાર|tran\s*vaar|tron\s*vaar|3\s*vaar|3\s*var|three\s*vaar|3v)/gi, ' __CAT_3_VAAR__ '],
-        // 2 Vaar
-        [/(?:બે\s*વાર|be\s*vaar|bay\s*vaar|2\s*vaar|2\s*var|two\s*vaar|2v)/gi, ' __CAT_2_VAAR__ '],
-        // 1 Vaar
-        [/(?:એક\s*વાર|ek\s*vaar|ek\s*var|1\s*vaar|1\s*var|one\s*vaar|1v)/gi, ' __CAT_1_VAAR__ '],
-
-        // Context commands
-        [/(?:મેઈન\s*પેકેજ|મેન\s*પેકેજ|main\s*package|main\s*pkg|main\s*parcel|main\s*number|main\s*no)/gi, ' __CMD_MAIN__ '],
-        [/(?:નાનું\s*પેકેટ|પેકેટ|પાર્સલ|smaller\s*packet|sub\s*packet|packet|parcel|pkt)/gi, ' __CMD_SUB__ '],
-        [/(?:નવું\s*ડાયરેક્ટ|ડાયરેક્ટ|new\s*direct|direct)/gi, ' __CMD_DIRECT__ '],
-        [/(?:પોલિએસ્ટર|પોલીએસ્ટર|પોલી|polyester|poly)/gi, ' __FLAG_POLY__ '],
-        [/(?:ચુંમાલીસ\s*ઇંચ|44\s*ઇંચ|44\s*inch|44\s*in|forty\s*four\s*inch)/gi, ' __FLAG_44__ '],
-        [/(?:પાછળ|અનડૂ|pachad|pachhad|undo|cancel\s*last)/gi, ' __CMD_UNDO__ ']
-      ];
-
-      for (const [regex, token] of phraseReplacements) {
-        text = text.replace(regex, token);
-      }
-
-      // Convert standalone number words into digits
-      const tokens = text.split(/[\s,.;:!?-]+/).filter(Boolean);
-      const convertedTokens = [];
-      for (let i = 0; i < tokens.length; i++) {
-        const tok = tokens[i];
-        if (Object.prototype.hasOwnProperty.call(NUMBER_WORDS, tok)) {
-          const val = NUMBER_WORDS[tok];
-          // Combine English compound tens like "twenty five" -> 25
-          if (
-            (val === 20 || val === 30 || val === 40 || val === 50 || val === 60 || val === 70 || val === 80 || val === 90) &&
-            i + 1 < tokens.length &&
-            Object.prototype.hasOwnProperty.call(NUMBER_WORDS, tokens[i + 1]) &&
-            NUMBER_WORDS[tokens[i + 1]] >= 1 &&
-            NUMBER_WORDS[tokens[i + 1]] <= 9
-          ) {
-            convertedTokens.push(String(val + NUMBER_WORDS[tokens[i + 1]]));
-            i++;
-          } else {
-            convertedTokens.push(String(val));
-          }
-        } else {
-          convertedTokens.push(tok);
+      const sortedWords = Object.keys(NUMBER_WORDS).sort((a, b) => b.length - a.length);
+      let working = ` ${seg} `;
+      sortedWords.forEach(w => {
+        const re = new RegExp(`(^|[^a-zA-Z0-9\u0A80-\u0AFF])(${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})(?=$|[^a-zA-Z0-9\u0A80-\u0AFF])`, 'gi');
+        if (re.test(working)) {
+          nums.push(NUMBER_WORDS[w]);
+          working = working.replace(re, '$1 ');
         }
-      }
-
-      return convertedTokens.join(' ');
+      });
+      return nums;
     }
 
-    const TOKEN_TO_CATEGORY = {
-      '__CAT_1_VAAR__': '1 Vaar',
-      '__CAT_2_VAAR__': '2 Vaar',
-      '__CAT_3_VAAR__': '3 Vaar',
-      '__CAT_4_ALLOVER__': '4 Vaar Allover',
-      '__CAT_4_BORDER__': '4 Vaar Border'
-    };
-
-    // =========================================================================
-    // COMMAND EXECUTION ENGINE
-    // =========================================================================
-    function processSpokenOrTypedText(rawText) {
-      if (!rawText || !rawText.trim()) return;
-      document.getElementById('liveTranscript').textContent = rawText;
-
-      const normalized = normalizeText(rawText);
-      const tokens = normalized.split(/\s+/).filter(Boolean);
-
-      if (tokens.includes('__CMD_UNDO__')) {
-        undoLastBatch();
-        document.getElementById('parsedFeedback').textContent = '↩ Undid last batch';
-        return;
-      }
-
-      let contextChanged = false;
-      const summaryMessages = [];
-      const entriesToLog = [];
-      const packetsCompletedBeforeSwitch = [];
-
-      let i = 0;
-      while (i < tokens.length) {
-        const tok = tokens[i];
-
-        // 1. Main Package #
-        if (tok === '__CMD_MAIN__') {
-          const nextNum = findNextNumberToken(tokens, i + 1);
-          if (nextNum) {
-            packetsCompletedBeforeSwitch.push([state.mainPkg, state.subPkg]);
-            state.mainPkg = nextNum.value;
-            state.subPkg = getNextDirectLabel(state.mainPkg);
-            contextChanged = true;
-            summaryMessages.push(`Main #${state.mainPkg}`);
-            i = nextNum.nextIndex;
-            continue;
-          }
-        }
-
-        // 2. Smaller Packet #
-        if (tok === '__CMD_SUB__') {
-          const nextNum = findNextNumberToken(tokens, i + 1);
-          if (nextNum) {
-            if (state.subPkg !== nextNum.value) {
-              packetsCompletedBeforeSwitch.push([state.mainPkg, state.subPkg]);
-            }
-            state.subPkg = nextNum.value;
-            contextChanged = true;
-            summaryMessages.push(`Packet #${state.subPkg}`);
-            i = nextNum.nextIndex;
-            continue;
-          }
-        }
-
-        // 2B. New Direct Packet command ("Direct" / "New Direct")
-        if (tok === '__CMD_DIRECT__') {
-          packetsCompletedBeforeSwitch.push([state.mainPkg, state.subPkg]);
-          state.subPkg = getNextDirectLabel(state.mainPkg);
-          contextChanged = true;
-          summaryMessages.push(`Started ${state.subPkg}`);
-          i++;
-          continue;
-        }
-
-        // 4. 44-Inch Flag
-        if (tok === '__FLAG_44__') {
-          state.inch44 = !state.inch44;
-          contextChanged = true;
-          summaryMessages.push(`44": ${state.inch44 ? 'ON' : 'OFF'}`);
-          i++;
-          continue;
-        }
-
-        // 5. Category + Quantity
-        if (TOKEN_TO_CATEGORY[tok]) {
-          const cat = TOKEN_TO_CATEGORY[tok];
-          const nextNum = findNextNumberToken(tokens, i + 1, 2);
-          if (nextNum) {
-            const qty = parseInt(nextNum.value, 10);
-            if (!isNaN(qty) && qty > 0) {
-              entriesToLog.push({ category: cat, pieces: qty });
-              i = nextNum.nextIndex;
-              continue;
-            }
-          }
-        }
-
-        i++;
-      }
-
-      if (entriesToLog.length > 0) {
-        const batchId = `B-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
-        const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-        entriesToLog.forEach(item => {
-          state.logs.push({
-            id: `R-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-            batchId,
-            time: timeStr,
-            mainPkg: state.mainPkg,
-            subPkg: state.subPkg,
-            deviceId: state.deviceId,
-            polyester: state.polyester,
-            inch44: state.inch44,
-            category: item.category,
-            pieces: item.pieces
-          });
-          summaryMessages.push(`+${item.pieces} ${item.category}`);
-        });
-      }
-
-      if (contextChanged || entriesToLog.length > 0) {
-        saveState();
-        updateContextUI();
-        renderTables();
-        if (entriesToLog.length > 0) {
-          markActivePacketDirty();
-        }
-        packetsCompletedBeforeSwitch.forEach(([mPkg, sPkg]) => {
-          flushCompletedPacketToCloud(mPkg, sPkg);
-        });
-        const msg = summaryMessages.join(' • ');
-        document.getElementById('parsedFeedback').textContent = msg;
-        document.getElementById('lastActionPill').textContent = `Last: ${msg}`;
-        showToast(msg, 'success');
-      } else {
-        document.getElementById('parsedFeedback').textContent = `Unrecognized: "${rawText}"`;
-      }
-    }
-
-    function findNextNumberToken(tokens, startIndex, maxLookahead = 3) {
-      const limit = Math.min(tokens.length, startIndex + maxLookahead);
-      for (let j = startIndex; j < limit; j++) {
-        if (/^\d+$/.test(tokens[j])) {
-          return { value: tokens[j], nextIndex: j + 1 };
-        }
-        if (TOKEN_TO_CATEGORY[tokens[j]] || tokens[j].startsWith('__CMD_') || tokens[j].startsWith('__FLAG_')) {
-          return null;
-        }
-      }
+    function detectCategoryInSegment(seg) {
+      const has4 = /\b4\b|ચાર|four|char/.test(seg);
+      const isBorder = /border|બોર્ડર|બોડર|kinari|કિનારી/.test(seg);
+      const isAllover = /allover|all over|ઓલઓવર|ઓલ ઓવર|all/.test(seg);
+      if (has4 && isBorder) return '4 Vaar Border';
+      if (has4 && isAllover) return '4 Vaar Allover';
+      if (has4) return '4 Vaar Allover';
+      if (/\b3\b|ત્રણ|three|tran/.test(seg)) return '3 Vaar';
+      if (/\b2\b|બે|two|be/.test(seg)) return '2 Vaar';
+      if (/\b1\b|એક|one|ek|aek/.test(seg)) return '1 Vaar';
       return null;
     }
 
-    // =========================================================================
-    // QUICK-TAP FALLBACK HANDLERS (WITH DOUBLE-TAP 0 & CLEAR MODE)
-    // =========================================================================
-    function selectQuickQty(qty) {
-      state.quickQty = qty;
-      state.quickClearArmed = false;
-      updateQuickQtyUI();
-    }
+    function processVoiceTranscript(rawTranscript, isFinal = true) {
+      $('liveTranscript').textContent = rawTranscript || '…';
+      if (!isFinal || !rawTranscript || !rawTranscript.trim()) return;
 
-    function syncCustomQuickQty(val) {
-      const n = parseInt(val, 10);
-      if (!isNaN(n) && n >= 1) {
-        state.quickQty = n;
-        state.quickClearArmed = false;
-        updateQuickQtyUI();
-      }
-    }
+      const norm = normalizeText(rawTranscript);
 
-    function toggleQuickClearMode() {
-      state.quickClearArmed = !state.quickClearArmed;
-      updateQuickQtyUI();
-    }
-
-    function updateQuickQtyUI() {
-      document.getElementById('quickQtyBadge').textContent = state.quickClearArmed ? 'Mode: CLEAR (0)' : `Qty: ${state.quickQty}`;
-      document.getElementById('quickQtyInput').value = state.quickQty;
-      const clearBtn = document.getElementById('quickClearToggleBtn');
-      if (state.quickClearArmed) {
-        clearBtn.className = 'tap-fast px-2 py-1 rounded-lg bg-rose-600 text-white border border-rose-700 text-[11px] font-extrabold shadow-xs transition';
-        clearBtn.textContent = 'Tap Category = 0';
-      } else {
-        clearBtn.className = 'tap-fast px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-extrabold transition';
-        clearBtn.textContent = 'Clear (0)';
-      }
-
-      document.querySelectorAll('.quick-qty-btn').forEach(btn => {
-        const q = parseInt(btn.getAttribute('data-qty'), 10);
-        if (!state.quickClearArmed && q === state.quickQty) {
-          btn.className = 'quick-qty-btn tap-fast py-2 rounded-lg font-extrabold mono text-xs border transition bg-slate-900 text-white border-slate-900 shadow-sm';
-        } else {
-          btn.className = 'quick-qty-btn tap-fast py-2 rounded-lg font-extrabold mono text-xs border transition bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100';
-        }
-      });
-    }
-
-    let singleTapTimer = null;
-    function handleQuickCategoryTap(category) {
-      if (singleTapTimer) clearTimeout(singleTapTimer);
-      singleTapTimer = setTimeout(() => {
-        singleTapTimer = null;
-        if (state.quickClearArmed) {
-          setExactCategoryCountForActivePacket(category, 0);
-          state.quickClearArmed = false;
-          updateQuickQtyUI();
-          return;
-        }
-        const qty = state.quickQty || 1;
-        const batchId = `B-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
-        const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-        state.logs.push({
-          id: `R-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-          batchId,
-          time: timeStr,
-          mainPkg: state.mainPkg,
-          subPkg: state.subPkg,
-          deviceId: state.deviceId,
-          polyester: state.polyester,
-          inch44: state.inch44,
-          category,
-          pieces: qty
-        });
-        saveState();
-        updateContextUI();
-        renderTables();
-        markActivePacketDirty();
-        const msg = `+${qty} ${category}`;
-        document.getElementById('parsedFeedback').textContent = msg;
-        document.getElementById('lastActionPill').textContent = `Last: ${msg}`;
-        showToast(msg, 'success');
-      }, 210);
-    }
-
-    function handleQuickCategoryDoubleTap(category) {
-      if (singleTapTimer) {
-        clearTimeout(singleTapTimer);
-        singleTapTimer = null;
-      }
-      state.quickClearArmed = false;
-      updateQuickQtyUI();
-      setExactCategoryCountForActivePacket(category, 0);
-    }
-
-    function setExactCategoryCountForActivePacket(category, newCount) {
-      // Remove existing rows for this active packet + category
-      state.logs = state.logs.filter(r => !(
-        r.mainPkg === state.mainPkg &&
-        r.subPkg === state.subPkg &&
-        Boolean(r.polyester) === Boolean(state.polyester) &&
-        Boolean(r.inch44) === Boolean(state.inch44) &&
-        r.category === category
-      ));
-
-      if (newCount > 0) {
-        const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-        state.logs.push({
-          id: `R-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-          batchId: `B-EDIT-${Date.now()}`,
-          time: timeStr,
-          mainPkg: state.mainPkg,
-          subPkg: state.subPkg,
-          deviceId: state.deviceId,
-          polyester: state.polyester,
-          inch44: state.inch44,
-          category,
-          pieces: newCount
-        });
-      }
-
-      saveState();
-      updateContextUI();
-      renderTables();
-      markActivePacketDirty();
-      const msg = newCount === 0 ? `Cleared ${category} to 0` : `Set ${category} = ${newCount}`;
-      document.getElementById('parsedFeedback').textContent = msg;
-      showToast(msg, 'info');
-    }
-
-    // =========================================================================
-    // UNDO & ROW DELETION
-    // =========================================================================
-    function undoLastBatch() {
-      if (state.logs.length === 0) {
-        showToast('Nothing to undo', 'error');
+      if (/pachad|પાછળ|undo|ભૂલ/.test(norm)) {
+        undoLastBatch();
         return;
       }
-      const lastBatchId = state.logs[state.logs.length - 1].batchId;
-      const removedCount = state.logs.filter(r => r.batchId === lastBatchId).length;
-      state.logs = state.logs.filter(r => r.batchId !== lastBatchId);
-      saveState();
-      updateContextUI();
-      renderTables();
-      showToast(`Undid last batch (${removedCount} row${removedCount > 1 ? 's' : ''})`, 'info');
-    }
 
-    function deleteSingleRow(rowId) {
-      state.logs = state.logs.filter(r => r.id !== rowId);
-      saveState();
-      updateContextUI();
-      renderTables();
-      showToast('Deleted row', 'info');
-    }
-
-    function clearAllSheetData() {
-      state.logs = [];
-      state.pendingPacketsToPush.clear();
-      state.clearCutoffTs = Date.now();
-      try { localStorage.setItem(CLEAR_CUTOFF_KEY, String(state.clearCutoffTs)); } catch (e) {}
-      state.subPkg = getNextDirectLabel(state.mainPkg);
-      saveState();
-      updateContextUI();
-      renderTables();
-      closeModal('clearConfirmModal');
-      showToast('Sheet cleared (old cloud rows muted until next sync)', 'info');
-    }
-
-    // =========================================================================
-    // CONTEXT & FLAGS UI
-    // =========================================================================
-    function toggleFlag(flagName) {
-      if (flagName === 'polyester') state.polyester = !state.polyester;
-      if (flagName === 'inch44') state.inch44 = !state.inch44;
-      saveState();
-      updateContextUI();
-      renderTables();
-    }
-
-    function updateContextUI() {
-      document.getElementById('ctxMainPkg').textContent = state.mainPkg;
-      document.getElementById('ctxSubPkg').textContent = state.subPkg;
-      document.getElementById('pivotActiveMain').textContent = state.mainPkg;
-      document.getElementById('pivotActiveSub').textContent = state.subPkg;
-
-      const polyBtn = document.getElementById('ctxPolyBtn');
-      const polyLabel = document.getElementById('ctxPolyLabel');
-      if (state.polyester) {
-        polyLabel.textContent = 'Polyester';
-        polyLabel.className = 'text-xs sm:text-sm font-extrabold text-purple-300 mt-1';
-        polyBtn.textContent = 'ON';
-        polyBtn.className = 'px-2 py-1 rounded-lg bg-purple-600 text-white border border-purple-400 text-[11px] font-extrabold transition';
-      } else {
-        polyLabel.textContent = 'Standard';
-        polyLabel.className = 'text-xs sm:text-sm font-bold text-slate-200 mt-1';
-        polyBtn.textContent = 'OFF';
-        polyBtn.className = 'px-2 py-1 rounded-lg bg-slate-700 text-slate-300 border border-slate-600 text-[11px] font-bold transition';
+      if (/direct|ડાયરેક્ટ|નવું પેકેટ|new packet|next packet/.test(norm) && !/\d/.test(norm)) {
+        startNewDirectSubParcel();
+        return;
       }
 
-      const btn44 = document.getElementById('ctx44Btn');
-      const label44 = document.getElementById('ctx44Label');
-      if (state.inch44) {
-        label44.textContent = '44-Inch';
-        label44.className = 'text-xs sm:text-sm font-extrabold text-teal-300 mt-1';
-        btn44.textContent = 'ON';
-        btn44.className = 'px-2 py-1 rounded-lg bg-teal-600 text-white border border-teal-400 text-[11px] font-extrabold transition';
-      } else {
-        label44.textContent = 'Regular';
-        label44.className = 'text-xs sm:text-sm font-bold text-slate-200 mt-1';
-        btn44.textContent = 'OFF';
-        btn44.className = 'px-2 py-1 rounded-lg bg-slate-700 text-slate-300 border border-slate-600 text-[11px] font-bold transition';
+      if (/polyester|પોલિએસ્ટર|poly/.test(norm)) {
+        toggleFlag('polyester');
+        return;
       }
 
-      // Compute active sub-packet totals
-      const activeRows = state.logs.filter(r =>
-        r.mainPkg === state.mainPkg &&
-        r.subPkg === state.subPkg &&
-        Boolean(r.polyester) === Boolean(state.polyester) &&
-        Boolean(r.inch44) === Boolean(state.inch44)
-      );
+      if (/44\s*(inch|ઇંચ)?|ચુંમાલીસ/.test(norm) && !/vaar|વાર/.test(norm)) {
+        toggleFlag('inch44');
+        return;
+      }
 
-      const sums = { '1 Vaar': 0, '2 Vaar': 0, '3 Vaar': 0, '4 Vaar Allover': 0, '4 Vaar Border': 0 };
-      let totalActive = 0;
-      activeRows.forEach(r => {
-        if (Object.prototype.hasOwnProperty.call(sums, r.category)) {
-          sums[r.category] += Number(r.pieces) || 0;
-        }
-        totalActive += Number(r.pieces) || 0;
+      const mainMatch = norm.match(/(?:main\s*package|main|મેઈન|મેઇન|મુખ્ય)\s*(?:number|no|#)?\s*(\d+)/);
+      if (mainMatch && mainMatch[1]) {
+        setMainPackageNumber(mainMatch[1], 'Voice');
+        return;
+      }
+
+      const subMatch = norm.match(/(?:packet|pkt|પેકેટ|નાનું પેકેટ|sub)\s*(?:number|no|#)?\s*(\d+)/);
+      if (subMatch && subMatch[1]) {
+        setSubPackageNumber(subMatch[1], 'Voice');
+        return;
+      }
+
+      const segments = norm.split(/,|;|\band\b|અને|પછી|\bthen\b/i).map(s => s.trim()).filter(Boolean);
+      const batchId = `voice_${Date.now()}`;
+      let addedCount = 0;
+      const summaryParts = [];
+
+      segments.forEach(seg => {
+        const cat = detectCategoryInSegment(seg);
+        if (!cat) return;
+        const nums = extractNumbersFromSegment(seg.replace(/\b(1|2|3|4|vaar|વાર|allover|ઓલઓવર|border|બોર્ડર)\b/gi, ' '));
+        const qty = nums.length ? nums[nums.length - 1] : 1;
+        addLogEntry(cat, qty, 'Voice', batchId);
+        addedCount++;
+        summaryParts.push(`${cat}: ${qty}`);
       });
 
-      document.getElementById('activeSubTotalBadge').textContent = totalActive;
-      document.getElementById('catBadge_1_Vaar').textContent = sums['1 Vaar'];
-      document.getElementById('catBadge_2_Vaar').textContent = sums['2 Vaar'];
-      document.getElementById('catBadge_3_Vaar').textContent = sums['3 Vaar'];
-      document.getElementById('catBadge_4_Vaar_Allover').textContent = sums['4 Vaar Allover'];
-      document.getElementById('catBadge_4_Vaar_Border').textContent = sums['4 Vaar Border'];
-
-      const parts = [];
-      if (sums['1 Vaar']) parts.push(`1V:${sums['1 Vaar']}`);
-      if (sums['2 Vaar']) parts.push(`2V:${sums['2 Vaar']}`);
-      if (sums['3 Vaar']) parts.push(`3V:${sums['3 Vaar']}`);
-      if (sums['4 Vaar Allover']) parts.push(`4V-All:${sums['4 Vaar Allover']}`);
-      if (sums['4 Vaar Border']) parts.push(`4V-Brd:${sums['4 Vaar Border']}`);
-
-      document.getElementById('activeSubBreakdown').innerHTML =
-        `M#<span class="text-amber-300 font-bold">${state.mainPkg}</span> • P#<span class="text-sky-300 font-bold">${state.subPkg}</span>` +
-        (parts.length ? ` — <span class="text-emerald-300 font-bold">${parts.join(' | ')}</span>` : ' — Empty');
-    }
-
-    function openContextEditModal(type) {
-      state.editingContextType = type;
-      const modal = document.getElementById('contextEditModal');
-      const title = document.getElementById('contextEditTitle');
-      const desc = document.getElementById('contextEditDesc');
-      const input = document.getElementById('contextEditInput');
-      if (type === 'main') {
-        title.textContent = 'Set Main Package Number';
-        desc.textContent = 'Enter the Main Package # (e.g. 4521).';
-        input.value = state.mainPkg;
+      if (addedCount > 0) {
+        setFeedback(`Logged ${summaryParts.join(', ')}`);
       } else {
-        title.textContent = 'Set Smaller Packet Number';
-        desc.textContent = 'Enter Packet # (e.g. 904) or leave Direct label.';
-        input.value = state.subPkg;
+        setFeedback(`Heard "${rawTranscript}" — no category matched`);
       }
-      modal.classList.remove('hidden');
-      setTimeout(() => { input.focus(); input.select(); }, 50);
     }
 
-    function saveContextEdit(e) {
+    function handleManualCommandSubmit(e) {
       e.preventDefault();
-      const val = (document.getElementById('contextEditInput').value || '').trim();
+      const inp = $('manualCommandInput');
+      const val = (inp.value || '').trim();
       if (!val) return;
-      const prevMain = state.mainPkg;
-      const prevSub = state.subPkg;
-      if (state.editingContextType === 'main') {
-        state.mainPkg = val;
-        state.subPkg = getNextDirectLabel(val);
-      } else {
-        state.subPkg = val;
-      }
-      saveState();
-      updateContextUI();
-      renderTables();
-      if (prevMain !== state.mainPkg || prevSub !== state.subPkg) {
-        flushCompletedPacketToCloud(prevMain, prevSub);
-      }
-      closeModal('contextEditModal');
-      showToast(`Updated ${state.editingContextType === 'main' ? 'Main #' + state.mainPkg : 'Packet #' + state.subPkg}`, 'success');
+      processVoiceTranscript(val, true);
+      inp.value = '';
+    }
+
+    function setFeedback(msg) {
+      $('parsedFeedback').textContent = msg;
     }
 
     // =========================================================================
-    // PIVOT SUMMARY & RAW LOG TABLES
+    // SPEECH RECOGNITION (MAIN FLOOR MIC)
     // =========================================================================
-    function getGroupedSubParcelRows() {
+    const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    let isListening = false;
+    let currentLang = 'gu-IN';
+
+    function changeRecognitionLang(lang) {
+      currentLang = lang;
+      if (recognition) {
+        recognition.lang = lang;
+        if (isListening) {
+          recognition.stop();
+        }
+      }
+    }
+
+    function toggleMic() {
+      if (!SpeechRecognitionAPI) {
+        showToast('Speech recognition not supported in this browser — use Quick-Tap or Type box', 'error');
+        return;
+      }
+      if (isListening) {
+        isListening = false;
+        if (recognition) recognition.stop();
+        updateMicUI(false);
+      } else {
+        startRecognition();
+      }
+    }
+
+    function startRecognition() {
+      if (count100Listening) stopCount100Trainer();
+      recognition = new SpeechRecognitionAPI();
+      recognition.lang = currentLang;
+      recognition.continuous = true;
+      recognition.interimResults = true;
+
+      recognition.onstart = () => {
+        isListening = true;
+        updateMicUI(true);
+      };
+
+      recognition.onresult = (event) => {
+        let interim = '';
+        let finalText = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const transcript = event.results[i][0].transcript;
+          if (event.results[i].isFinal) finalText += transcript;
+          else interim += transcript;
+        }
+        if (interim) $('liveTranscript').textContent = interim;
+        if (finalText.trim()) processVoiceTranscript(finalText.trim(), true);
+      };
+
+      recognition.onerror = () => {
+        isListening = false;
+        updateMicUI(false);
+      };
+
+      recognition.onend = () => {
+        if (isListening) {
+          try { recognition.start(); } catch (e) { isListening = false; updateMicUI(false); }
+        } else {
+          updateMicUI(false);
+        }
+      };
+
+      try {
+        recognition.start();
+      } catch (e) {
+        isListening = false;
+        updateMicUI(false);
+      }
+    }
+
+    function updateMicUI(active) {
+      const btn = $('micBtn');
+      const iconWrap = $('micIconWrap');
+      const title = $('micBtnTitle');
+      const sub = $('micBtnSub');
+      if (active) {
+        btn.classList.replace('bg-slate-900', 'bg-rose-950');
+        iconWrap.classList.add('mic-pulse');
+        title.textContent = 'Listening Live… Tap to Stop';
+        sub.textContent = `Language: ${currentLang} • Speak naturally`;
+      } else {
+        btn.classList.replace('bg-rose-950', 'bg-slate-900');
+        iconWrap.classList.remove('mic-pulse');
+        title.textContent = 'Tap to Start Voice';
+        sub.textContent = 'Say: "1 Vaar 20, 2 Vaar 30" or "Packet 904"';
+      }
+    }
+
+    // =========================================================================
+    // PIVOT SUMMARY & RAW LOG TABLE RENDERING
+    // =========================================================================
+    function getGroupedPackets(entriesList) {
       const map = new Map();
-      state.logs.forEach(r => {
-        const key = `${r.mainPkg}||${r.subPkg}||${r.polyester ? 1 : 0}||${r.inch44 ? 1 : 0}`;
+      entriesList.forEach(r => {
+        const pcs = Number(r.pieces) || 0;
+        const key = `${r.mainPkg || 'UNSET'}||${r.subPkg || formatDirectPacketLabel(1)}||${r.polyester ? 1 : 0}||${r.inch44 ? 1 : 0}`;
         if (!map.has(key)) {
           map.set(key, {
-            mainPkg: r.mainPkg,
-            subPkg: r.subPkg,
+            mainPkg: r.mainPkg || 'UNSET',
+            subPkg: r.subPkg || formatDirectPacketLabel(1),
             polyester: Boolean(r.polyester),
             inch44: Boolean(r.inch44),
-            devices: new Set(),
-            c1: 0,
-            c2: 0,
-            c3: 0,
-            c4All: 0,
-            c4Brd: 0,
-            total: 0
+            workers: new Set(),
+            c1: 0, c2: 0, c3: 0, c4All: 0, c4Brd: 0, total: 0
           });
         }
         const g = map.get(key);
-        if (r.deviceId) g.devices.add(r.deviceId);
-        const pcs = Number(r.pieces) || 0;
+        if (r.deviceId) g.workers.add(String(r.deviceId));
         if (r.category === '1 Vaar') g.c1 += pcs;
         else if (r.category === '2 Vaar') g.c2 += pcs;
         else if (r.category === '3 Vaar') g.c3 += pcs;
@@ -1752,1047 +1615,551 @@ function doPost(e) {
       return Array.from(map.values()).filter(g => g.total > 0);
     }
 
-    function renderTables() {
-      const visibleLogs = state.logs;
-      document.getElementById('tabRawCount').textContent = visibleLogs.length;
+    function renderAll() {
+      const mainDisplay = state.mainPkg || '—';
+      const subDisplay = state.subPkg || formatDirectPacketLabel(1);
 
-      // 1. Render Package Summary (Pivot)
-      const summaryBody = document.getElementById('summaryTableBody');
-      const summaryFoot = document.getElementById('summaryTableFoot');
-      const grouped = getGroupedSubParcelRows();
+      $('ctxMainPkg').textContent = mainDisplay;
+      $('ctxSubPkg').textContent = subDisplay;
+      $('pivotActiveMain').textContent = mainDisplay;
+      $('pivotActiveSub').textContent = subDisplay;
 
+      $('ctxPolyLabel').textContent = state.polyester ? 'Polyester' : 'Standard';
+      $('ctxPolyBtn').textContent = state.polyester ? 'ON' : 'OFF';
+      $('ctxPolyBtn').className = state.polyester
+        ? 'px-2 py-1 rounded-lg bg-purple-500 text-white border border-purple-400 text-[11px] font-bold transition'
+        : 'px-2 py-1 rounded-lg bg-slate-700 text-slate-300 border border-slate-600 text-[11px] font-bold transition';
+
+      $('ctx44Label').textContent = state.inch44 ? '44 Inch' : 'Regular';
+      $('ctx44Btn').textContent = state.inch44 ? 'ON' : 'OFF';
+      $('ctx44Btn').className = state.inch44
+        ? 'px-2 py-1 rounded-lg bg-teal-500 text-slate-950 border border-teal-400 text-[11px] font-extrabold transition'
+        : 'px-2 py-1 rounded-lg bg-slate-700 text-slate-300 border border-slate-600 text-[11px] font-bold transition';
+
+      // Active packet totals & quick badges
+      const activeTotals = { '1 Vaar': 0, '2 Vaar': 0, '3 Vaar': 0, '4 Vaar Allover': 0, '4 Vaar Border': 0 };
+      state.logs.forEach(r => {
+        if (
+          (r.mainPkg || 'UNSET') === (state.mainPkg || 'UNSET') &&
+          (r.subPkg || formatDirectPacketLabel(1)) === (state.subPkg || formatDirectPacketLabel(1)) &&
+          Boolean(r.polyester) === Boolean(state.polyester) &&
+          Boolean(r.inch44) === Boolean(state.inch44)
+        ) {
+          if (activeTotals[r.category] !== undefined) {
+            activeTotals[r.category] += Number(r.pieces) || 0;
+          }
+        }
+      });
+
+      CATEGORIES.forEach(cat => {
+        const badge = $(`catBadge_${cat.replace(/\s+/g, '_')}`);
+        if (badge) badge.textContent = activeTotals[cat] || 0;
+      });
+
+      const pktSum = Object.values(activeTotals).reduce((a, b) => a + b, 0);
+      $('activeSubTotalBadge').textContent = pktSum;
+      const parts = CATEGORIES.filter(c => activeTotals[c] > 0).map(c => `${c.replace(' Vaar', 'V')}:${activeTotals[c]}`);
+      $('activeSubBreakdown').innerHTML = `M#<span class="text-amber-300 font-bold">${mainDisplay}</span> • P#<span class="text-sky-300 font-bold">${subDisplay}</span> — ${parts.length ? parts.join(' • ') : 'Empty'}`;
+
+      // Summary Pivot Table
+      const grouped = getGroupedPackets(state.logs);
+      const sBody = $('summaryTableBody');
+      const sFoot = $('summaryTableFoot');
       if (grouped.length === 0) {
-        summaryBody.innerHTML = `
-          <tr>
-            <td colspan="9" class="py-10 text-center text-slate-400 text-xs sm:text-sm">
-              No packets logged yet. Tap the mic or quick-tap a category above!
-            </td>
-          </tr>`;
-        summaryFoot.classList.add('hidden');
+        sBody.innerHTML = '<tr><td colspan="9" class="py-10 text-center text-slate-400 text-xs sm:text-sm">No packets logged yet. Tap the mic or quick-tap a category above!</td></tr>';
+        sFoot.classList.add('hidden');
       } else {
-        const totals = { c1: 0, c2: 0, c3: 0, c4All: 0, c4Brd: 0, total: 0 };
-        summaryBody.innerHTML = grouped.map(g => {
-          totals.c1 += g.c1;
-          totals.c2 += g.c2;
-          totals.c3 += g.c3;
-          totals.c4All += g.c4All;
-          totals.c4Brd += g.c4Brd;
-          totals.total += g.total;
+        const tot = { c1: 0, c2: 0, c3: 0, c4All: 0, c4Brd: 0, total: 0 };
+        sBody.innerHTML = grouped.map(g => {
+          tot.c1 += g.c1; tot.c2 += g.c2; tot.c3 += g.c3;
+          tot.c4All += g.c4All; tot.c4Brd += g.c4Brd; tot.total += g.total;
 
-          const workerList = g.devices && g.devices.size > 0 ? Array.from(g.devices).join(', ') : '';
-          const tagBadges = [
+          const workerLabel = Array.from(g.workers).join(', ');
+          const tags = [
             g.polyester ? '<span class="px-1.5 py-0.5 rounded bg-purple-100 text-purple-800 text-[10px] font-bold">Poly</span>' : '',
-            g.inch44 ? '<span class="px-1.5 py-0.5 rounded bg-teal-100 text-teal-800 text-[10px] font-bold">44"</span>' : '',
-            workerList
-              ? `<span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 mono text-[10px] font-extrabold">👤 ${workerList}</span>`
-              : ''
-          ].filter(Boolean).join(' ');
+            g.inch44 ? '<span class="px-1.5 py-0.5 rounded bg-teal-100 text-teal-800 text-[10px] font-bold">44"</span>' : ''
+          ].filter(Boolean).join(' ') || '<span class="text-slate-400">—</span>';
 
-          const safeMain = escapeAttr(g.mainPkg);
-          const safeSub = escapeAttr(g.subPkg);
-          const pFlag = g.polyester ? 1 : 0;
-          const iFlag = g.inch44 ? 1 : 0;
+          const sM = escapeAttr(g.mainPkg);
+          const sS = escapeAttr(g.subPkg);
+          const pF = g.polyester ? 1 : 0;
+          const iF = g.inch44 ? 1 : 0;
 
           return `
-            <tr class="hover:bg-slate-50 transition-colors">
-              <td class="py-2.5 px-3 mono font-bold text-amber-700">${g.mainPkg}</td>
-              <td class="py-2.5 px-3 mono font-bold ${g.subPkg.startsWith('Direct') ? 'text-slate-600' : 'text-sky-700'}">${g.subPkg}</td>
-              <td class="py-2.5 px-3">${tagBadges || '<span class="text-slate-300 text-xs">—</span>'}</td>
-              <td onclick="openCellEditModal('${safeMain}','${safeSub}',${pFlag},${iFlag},'1 Vaar',${g.c1})" class="py-2.5 px-2 text-right mono font-bold cursor-pointer hover:bg-sky-50 text-slate-800">${g.c1 || '—'}</td>
-              <td onclick="openCellEditModal('${safeMain}','${safeSub}',${pFlag},${iFlag},'2 Vaar',${g.c2})" class="py-2.5 px-2 text-right mono font-bold cursor-pointer hover:bg-amber-50 text-slate-800">${g.c2 || '—'}</td>
-              <td onclick="openCellEditModal('${safeMain}','${safeSub}',${pFlag},${iFlag},'3 Vaar',${g.c3})" class="py-2.5 px-2 text-right mono font-bold cursor-pointer hover:bg-violet-50 text-slate-800">${g.c3 || '—'}</td>
-              <td onclick="openCellEditModal('${safeMain}','${safeSub}',${pFlag},${iFlag},'4 Vaar Allover',${g.c4All})" class="py-2.5 px-2 text-right mono font-bold cursor-pointer hover:bg-emerald-50 text-emerald-700">${g.c4All || '—'}</td>
-              <td onclick="openCellEditModal('${safeMain}','${safeSub}',${pFlag},${iFlag},'4 Vaar Border',${g.c4Brd})" class="py-2.5 px-2 text-right mono font-bold cursor-pointer hover:bg-indigo-50 text-indigo-700">${g.c4Brd || '—'}</td>
-              <td class="py-2.5 px-3 text-right mono font-extrabold text-slate-900">${g.total}</td>
+            <tr class="hover:bg-slate-50">
+              <td class="py-2 px-3 mono font-bold text-amber-700">${g.mainPkg}</td>
+              <td class="py-2 px-3">
+                <div class="mono font-bold text-sky-700">${g.subPkg}</div>
+                ${workerLabel ? `<div class="text-[10px] font-semibold text-slate-500">👤 ${workerLabel}</div>` : ''}
+              </td>
+              <td class="py-2 px-3">${tags}</td>
+              <td onclick="openCellEditModal('${sM}','${sS}',${pF},${iF},'1 Vaar',${g.c1})" class="py-2 px-2 text-right mono font-bold cursor-pointer hover:bg-indigo-50">${g.c1 || '—'}</td>
+              <td onclick="openCellEditModal('${sM}','${sS}',${pF},${iF},'2 Vaar',${g.c2})" class="py-2 px-2 text-right mono font-bold cursor-pointer hover:bg-indigo-50">${g.c2 || '—'}</td>
+              <td onclick="openCellEditModal('${sM}','${sS}',${pF},${iF},'3 Vaar',${g.c3})" class="py-2 px-2 text-right mono font-bold cursor-pointer hover:bg-indigo-50">${g.c3 || '—'}</td>
+              <td onclick="openCellEditModal('${sM}','${sS}',${pF},${iF},'4 Vaar Allover',${g.c4All})" class="py-2 px-2 text-right mono font-bold cursor-pointer hover:bg-indigo-50 text-emerald-700">${g.c4All || '—'}</td>
+              <td onclick="openCellEditModal('${sM}','${sS}',${pF},${iF},'4 Vaar Border',${g.c4Brd})" class="py-2 px-2 text-right mono font-bold cursor-pointer hover:bg-indigo-50 text-indigo-700">${g.c4Brd || '—'}</td>
+              <td class="py-2 px-3 text-right mono font-extrabold text-slate-900">${g.total}</td>
             </tr>`;
         }).join('');
 
-        summaryFoot.innerHTML = `
+        sFoot.innerHTML = `
           <tr>
-            <td colspan="3" class="py-2.5 px-3 uppercase tracking-wider text-slate-300">TOTAL (${grouped.length} Packets)</td>
-            <td class="py-2.5 px-2 text-right mono">${totals.c1}</td>
-            <td class="py-2.5 px-2 text-right mono">${totals.c2}</td>
-            <td class="py-2.5 px-2 text-right mono">${totals.c3}</td>
-            <td class="py-2.5 px-2 text-right mono text-emerald-300">${totals.c4All}</td>
-            <td class="py-2.5 px-2 text-right mono text-indigo-300">${totals.c4Brd}</td>
-            <td class="py-2.5 px-3 text-right mono text-amber-300">${totals.total}</td>
+            <td colspan="3" class="py-2.5 px-3 uppercase tracking-wider text-slate-300">TOTAL (${grouped.length} PACKETS)</td>
+            <td class="py-2.5 px-2 text-right mono">${tot.c1}</td>
+            <td class="py-2.5 px-2 text-right mono">${tot.c2}</td>
+            <td class="py-2.5 px-2 text-right mono">${tot.c3}</td>
+            <td class="py-2.5 px-2 text-right mono text-emerald-300">${tot.c4All}</td>
+            <td class="py-2.5 px-2 text-right mono text-indigo-300">${tot.c4Brd}</td>
+            <td class="py-2.5 px-3 text-right mono text-amber-300">${tot.total}</td>
           </tr>`;
-        summaryFoot.classList.remove('hidden');
+        sFoot.classList.remove('hidden');
       }
 
-      // 2. Render Raw Sheet Log
-      const rawBody = document.getElementById('rawTableBody');
-      if (visibleLogs.length === 0) {
-        rawBody.innerHTML = `
-          <tr>
-            <td colspan="10" class="py-10 text-center text-slate-400 text-xs sm:text-sm">
-              No entries yet. Start speaking or tap a quick-log button above.
-            </td>
-          </tr>`;
+      // Raw Log Table with Direct Inline Editing
+      const validLogs = state.logs.filter(r => (Number(r.pieces) || 0) > 0);
+      $('tabRawCount').textContent = validLogs.length;
+      const rBody = $('rawTableBody');
+      if (validLogs.length === 0) {
+        rBody.innerHTML = '<tr><td colspan="9" class="py-10 text-center text-slate-400 text-xs sm:text-sm">No entries yet. Start speaking or tap a quick-log button above.</td></tr>';
       } else {
-        const latestBatchId = visibleLogs[visibleLogs.length - 1].batchId;
-        rawBody.innerHTML = [...visibleLogs].reverse().map(row => {
-          const isLatest = row.batchId === latestBatchId;
-          const catColor =
-            row.category === '4 Vaar Allover' ? 'text-emerald-700 font-bold' :
-            row.category === '4 Vaar Border' ? 'text-indigo-700 font-bold' :
-            'text-slate-800 font-semibold';
-
-          return `
-            <tr class="${isLatest ? 'bg-emerald-50/70' : 'hover:bg-slate-50'} transition-colors">
-              <td class="py-2.5 px-3 mono text-[11px] text-slate-500">${row.time}</td>
-              <td class="py-2.5 px-3 mono font-bold text-amber-700">${row.mainPkg}</td>
-              <td class="py-2.5 px-3 mono font-bold ${row.subPkg.startsWith('Direct') ? 'text-slate-500' : 'text-sky-700'}">${row.subPkg}</td>
-              <td class="py-2.5 px-3 mono text-[11px] font-bold text-indigo-700">${row.deviceId || state.deviceId}</td>
-              <td class="py-2.5 px-3">
-                ${row.polyester
-                  ? '<span class="px-1.5 py-0.5 rounded bg-purple-100 text-purple-800 text-[10px] font-extrabold">Yes</span>'
-                  : '<span class="text-slate-300 text-xs">—</span>'}
-              </td>
-              <td class="py-2.5 px-3">
-                ${row.inch44
-                  ? '<span class="px-1.5 py-0.5 rounded bg-teal-100 text-teal-800 text-[10px] font-extrabold">Yes</span>'
-                  : '<span class="text-slate-300 text-xs">—</span>'}
-              </td>
-              <td class="py-2.5 px-3 text-xs ${catColor}">${row.category}</td>
-              <td class="py-2.5 px-3 text-right mono font-extrabold text-slate-900">${row.pieces}</td>
-              <td class="py-2.5 px-2 text-center mono text-[10px] text-slate-400">${row.batchId.slice(-4)}</td>
-              <td class="py-2.5 px-2 text-center">
-                <button type="button" onclick="deleteSingleRow('${row.id}')" class="px-2 py-0.5 rounded hover:bg-rose-100 text-rose-600 font-bold text-xs">✕</button>
-              </td>
-            </tr>`;
-        }).join('');
+        rBody.innerHTML = [...validLogs].reverse().map(r => `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2 px-3 mono text-[11px] text-slate-500">${r.time || ''}</td>
+            <td class="py-2 px-3 mono font-bold text-amber-700">${r.mainPkg}</td>
+            <td class="py-2 px-3 mono font-bold text-sky-700">${r.subPkg}</td>
+            <td class="py-2 px-3 mono text-xs font-bold text-indigo-700">${r.deviceId || deviceId}</td>
+            <td class="py-2 px-3 text-xs">${r.polyester ? 'Yes' : '—'}</td>
+            <td class="py-2 px-3 text-xs">${r.inch44 ? 'Yes' : '—'}</td>
+            <td class="py-2 px-3 text-xs font-semibold">${r.category}</td>
+            <td class="py-2 px-3 text-right">
+              <input
+                type="number"
+                min="0"
+                value="${r.pieces}"
+                onchange="updateRawRowPieces('${escapeAttr(r.id)}', this.value)"
+                class="mono w-16 px-2 py-1 rounded-lg border border-slate-300 text-right text-xs font-extrabold text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </td>
+            <td class="py-2 px-2 text-center">
+              <button type="button" onclick="deleteRawRow('${escapeAttr(r.id)}')" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold">✕</button>
+            </td>
+          </tr>
+        `).join('');
       }
+
+      updateSyncBadgeUI();
+    }
+
+    function switchSheetTab(tab) {
+      activeSheetTab = tab;
+      const sPanel = $('summarySheetPanel');
+      const rPanel = $('rawSheetPanel');
+      const sBtn = $('tabSummaryBtn');
+      const rBtn = $('tabRawBtn');
+      if (tab === 'summary') {
+        sPanel.classList.remove('hidden');
+        rPanel.classList.add('hidden');
+        sBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold transition bg-white text-slate-900 shadow-sm';
+        rBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900';
+      } else {
+        rPanel.classList.remove('hidden');
+        sPanel.classList.add('hidden');
+        rBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold transition bg-white text-slate-900 shadow-sm';
+        sBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900';
+      }
+    }
+
+    // =========================================================================
+    // MODALS: CONTEXT NUMBER, PIVOT CELL EDIT, CSV, TRAINER & SYNC INFO
+    // =========================================================================
+    function openContextEditModal(target) {
+      contextEditTarget = target;
+      if (target === 'main') {
+        $('contextEditTitle').textContent = 'Set Main Package Number';
+        $('contextEditDesc').textContent = 'Enter the main bundle number (e.g. 4521).';
+        $('contextEditInput').value = state.mainPkg || '';
+      } else {
+        $('contextEditTitle').textContent = 'Set Smaller Packet Number';
+        $('contextEditDesc').textContent = 'Enter packet number (e.g. 904) or leave blank/Direct.';
+        $('contextEditInput').value = String(state.subPkg || '').startsWith('Direct') ? '' : (state.subPkg || '');
+      }
+      $('contextEditModal').classList.remove('hidden');
+      setTimeout(() => { $('contextEditInput').focus(); $('contextEditInput').select(); }, 50);
+    }
+
+    function saveContextEdit(e) {
+      e.preventDefault();
+      const val = $('contextEditInput').value.trim();
+      if (contextEditTarget === 'main') {
+        setMainPackageNumber(val, 'Manual');
+      } else {
+        setSubPackageNumber(val, 'Manual');
+      }
+      closeModal('contextEditModal');
+    }
+
+    function openCellEditModal(mainPkg, subPkg, pFlag, iFlag, category, currentVal) {
+      editingCellContext = { mainPkg, subPkg, polyester: Boolean(pFlag), inch44: Boolean(iFlag), category };
+      $('cellEditTitle').textContent = `Edit ${category}`;
+      $('cellEditSubtitle').textContent = `Main #${mainPkg} • Packet #${subPkg}`;
+      $('cellEditInput').value = currentVal || 0;
+      $('cellEditPushSheetChk').checked = Boolean(syncUrl);
+      $('cellEditModal').classList.remove('hidden');
+      setTimeout(() => { $('cellEditInput').focus(); $('cellEditInput').select(); }, 50);
+    }
+
+    function saveCellEdit(e) {
+      e.preventDefault();
+      if (!editingCellContext) return;
+      const newVal = Math.max(0, parseInt($('cellEditInput').value, 10) || 0);
+      const pushNow = $('cellEditPushSheetChk').checked;
+      const { mainPkg, subPkg, polyester, inch44, category } = editingCellContext;
+
+      state.logs = state.logs.filter(
+        r => !(r.mainPkg === mainPkg && r.subPkg === subPkg && Boolean(r.polyester) === polyester && Boolean(r.inch44) === inch44 && r.category === category)
+      );
+      if (newVal > 0) {
+        const now = Date.now();
+        state.logs.push({
+          id: `log_${now}_${Math.random().toString(36).slice(2, 7)}`,
+          batchId: `edit_${now}`,
+          timestamp: now,
+          updatedAt: now,
+          time: new Date(now).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+          mainPkg,
+          subPkg,
+          deviceId,
+          polyester,
+          inch44,
+          category,
+          pieces: newVal,
+          source: 'Pivot Edit'
+        });
+      }
+      markPacketDirty(mainPkg, subPkg, polyester, inch44, category);
+      saveState();
+      renderAll();
+      closeModal('cellEditModal');
+      if (pushNow) flushPendingPacketSync(true);
+    }
+
+    function downloadCSV() {
+      const grouped = getGroupedPackets(state.logs);
+      if (grouped.length === 0) {
+        showToast('No packet data to export', 'error');
+        return;
+      }
+      const headers = ['Main_Pkg_No', 'Sub_Packet_No', 'Worker', 'Polyester', 'Width_44_Inch', '1_Vaar', '2_Vaar', '3_Vaar', '4_Vaar_Allover', '4_Vaar_Border', 'Total_Pieces'];
+      const rows = grouped.map(g => [
+        `"${g.mainPkg}"`, `"${g.subPkg}"`, `"${Array.from(g.workers).join(' + ')}"`,
+        g.polyester ? 'Yes' : 'No', g.inch44 ? 'Yes' : 'No',
+        g.c1, g.c2, g.c3, g.c4All, g.c4Brd, g.total
+      ].join(','));
+      const blob = new Blob(['\uFEFF' + [headers.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `VaarLog_Worker_${deviceId}_${getTodayDDMMYYYY()}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('CSV downloaded!', 'success');
+    }
+
+    // =========================================================================
+    // TRAINER & 1-100 FLASHCARD LOGIC
+    // =========================================================================
+    const CALIBRATION_TRACKS = {
+      categories: [
+        { target: '1 Vaar', phrase: 'એકવાર વીસ (1 Vaar 20)', hint: 'Say: "Ek vaar vees" or "1 Vaar 20"' },
+        { target: '2 Vaar', phrase: 'બેવાર ત્રીસ (2 Vaar 30)', hint: 'Say: "Be vaar tees" or "2 Vaar 30"' },
+        { target: '3 Vaar', phrase: 'ત્રણવાર પંદર (3 Vaar 15)', hint: 'Say: "Tran vaar pandar" or "3 Vaar 15"' },
+        { target: '4 Vaar Allover', phrase: 'ચારવાર ઓલઓવર પચ્ચીસ (4 Vaar Allover 25)', hint: 'Say: "Char vaar allover pachis"' },
+        { target: '4 Vaar Border', phrase: 'ચારવાર બોર્ડર બાર (4 Vaar Border 12)', hint: 'Say: "Char vaar border bar"' }
+      ],
+      commands: [
+        { target: 'main package', phrase: 'મેઈન પેકેટ ૪૫૨૧ (Main Package 4521)', hint: 'Say: "Main package 4521"' },
+        { target: 'packet', phrase: 'પેકેટ ૯૦૪ (Packet 904)', hint: 'Say: "Packet 904"' },
+        { target: 'polyester', phrase: 'પોલિએસ્ટર (Polyester)', hint: 'Say: "Polyester"' },
+        { target: '44 inch', phrase: 'ચુંમાલીસ ઇંચ (44 Inch)', hint: 'Say: "44 inch"' },
+        { target: 'pachad', phrase: 'પાછળ / Undo (Pachad)', hint: 'Say: "Pachad" to undo last batch' }
+      ],
+      numbers: [
+        { target: '12', phrase: 'બાર (12)', hint: 'Say: "Bar" or "12"' },
+        { target: '20', phrase: 'વીસ (20)', hint: 'Say: "Vees" or "20"' },
+        { target: '24', phrase: 'ચોવીસ (24)', hint: 'Say: "Chovis" or "24"' },
+        { target: '30', phrase: 'ત્રીસ (30)', hint: 'Say: "Tees" or "30"' },
+        { target: '50', phrase: 'પચાસ (50)', hint: 'Say: "Pachas" or "50"' }
+      ]
+    };
+
+    let calibTrack = 'categories';
+    let calibIdx = 0;
+    let lastCalibHeard = '';
+    let calibRec = null;
+
+    let count100Green = new Set(JSON.parse(localStorage.getItem(COUNT100_GREEN_KEY) || '[]'));
+    let count100Listening = false;
+    let count100Rec = null;
+
+    function selectCalibrationTrack(track) {
+      calibTrack = track;
+      calibIdx = 0;
+      lastCalibHeard = '';
+      $('calibResultBox').classList.add('hidden');
+      document.querySelectorAll('.calib-track-btn').forEach(b => {
+        const active = b.dataset.track === track;
+        b.className = active
+          ? 'calib-track-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-indigo-600 text-white'
+          : 'calib-track-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white text-indigo-800 border border-indigo-200';
+      });
+      renderCalibrationPrompt();
+    }
+
+    function renderCalibrationPrompt() {
+      const list = CALIBRATION_TRACKS[calibTrack] || CALIBRATION_TRACKS.categories;
+      const item = list[calibIdx % list.length];
+      $('calibStepLabel').textContent = `${(calibIdx % list.length) + 1} / ${list.length}`;
+      $('calibTargetCat').textContent = item.target;
+      $('calibTargetPhrase').textContent = item.phrase;
+      $('calibHintText').textContent = item.hint;
+    }
+
+    function nextCalibrationPrompt() {
+      const list = CALIBRATION_TRACKS[calibTrack] || CALIBRATION_TRACKS.categories;
+      calibIdx = (calibIdx + 1) % list.length;
+      lastCalibHeard = '';
+      $('calibResultBox').classList.add('hidden');
+      renderCalibrationPrompt();
+    }
+
+    function captureCalibrationSample() {
+      if (!SpeechRecognitionAPI) {
+        showToast('Speech API not available here — add a manual rule below', 'error');
+        return;
+      }
+      if (isListening && recognition) {
+        isListening = false;
+        recognition.stop();
+        updateMicUI(false);
+      }
+      if (count100Listening) stopCount100Trainer();
+
+      calibRec = new SpeechRecognitionAPI();
+      calibRec.lang = currentLang;
+      calibRec.interimResults = false;
+      $('calibSpeakBtnLabel').textContent = 'Listening…';
+
+      calibRec.onresult = (ev) => {
+        const heard = (ev.results[0][0].transcript || '').trim();
+        lastCalibHeard = heard;
+        $('calibHeardText').textContent = heard;
+        $('calibResultBox').classList.remove('hidden');
+        $('calibSpeakBtnLabel').textContent = 'Speak Prompt';
+      };
+
+      calibRec.onerror = () => {
+        $('calibSpeakBtnLabel').textContent = 'Speak Prompt';
+      };
+
+      calibRec.onend = () => {
+        $('calibSpeakBtnLabel').textContent = 'Speak Prompt';
+      };
+
+      try { calibRec.start(); } catch (e) { $('calibSpeakBtnLabel').textContent = 'Speak Prompt'; }
+    }
+
+    function saveLastCalibrationCapture() {
+      const list = CALIBRATION_TRACKS[calibTrack] || CALIBRATION_TRACKS.categories;
+      const item = list[calibIdx % list.length];
+      const spoken = lastCalibHeard.replace(/[૦-૯]/g, ch => GUJ_DIGITS[ch] || ch).toLowerCase().trim();
+      if (!spoken) return;
+      learnedAliases.push({ spoken, target: item.target });
+      saveLearnedAliases();
+      showToast(`Saved "${spoken}" → ${item.target}`, 'success');
+      nextCalibrationPrompt();
+    }
+
+    function renderCount100Grid() {
+      const grid = $('count100Grid');
+      if (!grid) return;
+      let html = '';
+      for (let n = 1; n <= 100; n++) {
+        const isGreen = count100Green.has(n);
+        html += `<button type="button" onclick="toggleCount100Tile(${n})" class="mono py-1 rounded text-[10px] font-extrabold border transition ${
+          isGreen
+            ? 'bg-emerald-500 text-white border-emerald-600 shadow-2xs'
+            : 'bg-white text-slate-600 border-slate-200 hover:bg-emerald-50'
+        }">${n}</button>`;
+      }
+      grid.innerHTML = html;
+      $('count100Badge').textContent = `${count100Green.size} / 100 Green`;
+    }
+
+    function toggleCount100Tile(n) {
+      if (count100Green.has(n)) count100Green.delete(n);
+      else count100Green.add(n);
+      localStorage.setItem(COUNT100_GREEN_KEY, JSON.stringify(Array.from(count100Green)));
+      renderCount100Grid();
+    }
+
+    function resetCount100Trainer() {
+      count100Green.clear();
+      localStorage.setItem(COUNT100_GREEN_KEY, '[]');
+      renderCount100Grid();
+    }
+
+    function toggleCount100Trainer() {
+      if (count100Listening) stopCount100Trainer();
+      else startCount100Trainer();
+    }
+
+    function startCount100Trainer() {
+      if (!SpeechRecognitionAPI) return;
+      if (isListening && recognition) {
+        isListening = false;
+        recognition.stop();
+        updateMicUI(false);
+      }
+      count100Listening = true;
+      $('count100MicBtn').textContent = 'Stop Mic';
+      $('count100LiveBar').classList.remove('hidden');
+
+      count100Rec = new SpeechRecognitionAPI();
+      count100Rec.lang = currentLang;
+      count100Rec.continuous = true;
+      count100Rec.interimResults = true;
+
+      count100Rec.onresult = (ev) => {
+        let txt = '';
+        for (let i = ev.resultIndex; i < ev.results.length; i++) {
+          txt += ' ' + ev.results[i][0].transcript;
+        }
+        const clean = txt.trim();
+        $('count100Heard').textContent = clean;
+        const nums = extractNumbersFromSegment(normalizeText(clean));
+        let caughtAny = false;
+        nums.forEach(n => {
+          if (n >= 1 && n <= 100 && !count100Green.has(n)) {
+            count100Green.add(n);
+            caughtAny = true;
+          }
+        });
+        if (caughtAny) {
+          localStorage.setItem(COUNT100_GREEN_KEY, JSON.stringify(Array.from(count100Green)));
+          renderCount100Grid();
+        }
+      };
+
+      count100Rec.onend = () => {
+        if (count100Listening) {
+          try { count100Rec.start(); } catch (e) {}
+        }
+      };
+
+      try { count100Rec.start(); } catch (e) {}
+    }
+
+    function stopCount100Trainer() {
+      count100Listening = false;
+      $('count100MicBtn').textContent = 'Start Mic';
+      if (count100Rec) {
+        try { count100Rec.stop(); } catch (e) {}
+      }
+    }
+
+    function addManualAliasRule(e) {
+      e.preventDefault();
+      const spoken = ($('aliasSpokenInput').value || '').replace(/[૦-૯]/g, ch => GUJ_DIGITS[ch] || ch).toLowerCase().trim();
+      const target = $('aliasTargetSelect').value;
+      if (!spoken || !target) return;
+      learnedAliases.push({ spoken, target });
+      saveLearnedAliases();
+      $('aliasSpokenInput').value = '';
+      showToast(`Saved rule "${spoken}" → ${target}`, 'success');
+    }
+
+    function deleteAliasRule(idx) {
+      learnedAliases.splice(idx, 1);
+      saveLearnedAliases();
+    }
+
+    function resetLearnedAliases() {
+      learnedAliases = [];
+      saveLearnedAliases();
+      showToast('Cleared custom rules', 'info');
+    }
+
+    function renderLearnedAliases() {
+      $('learnedCountBadge').textContent = learnedAliases.length;
+      const box = $('savedAliasesList');
+      if (!box) return;
+      if (!learnedAliases.length) {
+        box.innerHTML = '<div class="p-3 text-slate-400 text-center">No custom rules saved yet.</div>';
+        return;
+      }
+      box.innerHTML = learnedAliases.map((r, i) => `
+        <div class="px-3 py-2 flex items-center justify-between gap-2 bg-white">
+          <div class="guj font-semibold text-slate-800">"${r.spoken}" → <span class="mono font-extrabold text-indigo-700">${r.target}</span></div>
+          <button type="button" onclick="deleteAliasRule(${i})" class="text-rose-600 font-bold hover:underline">Remove</button>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // MODAL & TOAST HELPERS
+    // =========================================================================
+    function openTrainerModal() {
+      renderCalibrationPrompt();
+      renderCount100Grid();
+      renderLearnedAliases();
+      $('trainerModal').classList.remove('hidden');
+    }
+
+    function openSyncModal() {
+      $('workerAssignedTagDisplay').textContent = deviceId;
+      updateSyncBadgeUI();
+      $('syncModal').classList.remove('hidden');
+    }
+
+    function openHelpModal() {
+      $('helpModal').classList.remove('hidden');
+    }
+
+    function openClearConfirmModal() {
+      $('clearConfirmModal').classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      if (id === 'trainerModal' && count100Listening) stopCount100Trainer();
+      $(id).classList.add('hidden');
     }
 
     function escapeAttr(str) {
       return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
     }
 
-    function openCellEditModal(mainPkg, subPkg, pFlag, iFlag, category, currentVal) {
-      state.editingCellMeta = {
-        mainPkg,
-        subPkg,
-        polyester: Boolean(pFlag),
-        inch44: Boolean(iFlag),
-        category
-      };
-      document.getElementById('cellEditTitle').textContent = `Edit ${category}`;
-      document.getElementById('cellEditSubtitle').textContent = `Main #${mainPkg} • Packet #${subPkg}`;
-      const inp = document.getElementById('cellEditInput');
-      inp.value = currentVal || 0;
-      document.getElementById('cellEditModal').classList.remove('hidden');
-      setTimeout(() => { inp.focus(); inp.select(); }, 50);
-    }
-
-    function saveCellEdit(e) {
-      e.preventDefault();
-      if (!state.editingCellMeta) return;
-      const newVal = Math.max(0, parseInt(document.getElementById('cellEditInput').value, 10) || 0);
-      const { mainPkg, subPkg, polyester, inch44, category } = state.editingCellMeta;
-
-      state.logs = state.logs.filter(r => !(
-        r.mainPkg === mainPkg &&
-        r.subPkg === subPkg &&
-        Boolean(r.polyester) === polyester &&
-        Boolean(r.inch44) === inch44 &&
-        r.category === category
-      ));
-
-      if (newVal > 0) {
-        const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-        state.logs.push({
-          id: `R-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-          batchId: `B-CELL-${Date.now()}`,
-          time: timeStr,
-          mainPkg,
-          subPkg,
-          deviceId: state.deviceId,
-          polyester,
-          inch44,
-          category,
-          pieces: newVal
-        });
-      }
-
-      saveState();
-      updateContextUI();
-      renderTables();
-      markActivePacketDirty();
-      closeModal('cellEditModal');
-      showToast(`Updated ${category} = ${newVal}`, 'success');
-    }
-
-    function switchSheetTab(tab) {
-      state.activeTab = tab;
-      const summaryPanel = document.getElementById('summarySheetPanel');
-      const rawPanel = document.getElementById('rawSheetPanel');
-      const tabSummaryBtn = document.getElementById('tabSummaryBtn');
-      const tabRawBtn = document.getElementById('tabRawBtn');
-
-      if (tab === 'summary') {
-        summaryPanel.classList.remove('hidden');
-        rawPanel.classList.add('hidden');
-        tabSummaryBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold transition bg-white text-slate-900 shadow-sm';
-        tabRawBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900';
-      } else {
-        rawPanel.classList.remove('hidden');
-        summaryPanel.classList.add('hidden');
-        tabRawBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold transition bg-white text-slate-900 shadow-sm';
-        tabSummaryBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900';
-      }
-    }
-
-    // =========================================================================
-    // CSV & GOOGLE SHEETS CLIPBOARD EXPORTS (WITH WORKER ATTRIBUTION)
-    // =========================================================================
-    function downloadCSV() {
-      if (state.logs.length === 0) {
-        showToast('No data to export yet', 'error');
-        return;
-      }
-      const groupedRows = getGroupedSubParcelRows();
-      const headers = [
-        'Main_Pkg_No',
-        'Sub_Packet_No',
-        'Worker',
-        'Polyester',
-        'Width_44_Inch',
-        '1_Vaar',
-        '2_Vaar',
-        '3_Vaar',
-        '4_Vaar_Allover',
-        '4_Vaar_Border',
-        'Total_Pieces'
-      ];
-
-      const totals = { c1: 0, c2: 0, c3: 0, c4All: 0, c4Brd: 0, total: 0 };
-      const rows = groupedRows.map(g => {
-        totals.c1 += g.c1;
-        totals.c2 += g.c2;
-        totals.c3 += g.c3;
-        totals.c4All += g.c4All;
-        totals.c4Brd += g.c4Brd;
-        totals.total += g.total;
-        const workerNames = g.devices && g.devices.size > 0 ? Array.from(g.devices).join(' + ') : '';
-        return [
-          `"${g.mainPkg}"`,
-          `"${g.subPkg}"`,
-          `"${workerNames}"`,
-          g.polyester ? 'Yes' : 'No',
-          g.inch44 ? 'Yes' : 'No',
-          g.c1,
-          g.c2,
-          g.c3,
-          g.c4All,
-          g.c4Brd,
-          g.total
-        ].join(',');
-      });
-
-      const totalRow = [
-        '"TOTAL"',
-        '""',
-        '""',
-        '""',
-        '""',
-        totals.c1,
-        totals.c2,
-        totals.c3,
-        totals.c4All,
-        totals.c4Brd,
-        totals.total
-      ].join(',');
-
-      const csvContent = '\uFEFF' + [headers.join(','), ...rows, totalRow].join('\n');
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `VaarLog_${getTodayDDMMYYYY()}.csv`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast('Packet CSV downloaded!', 'success');
-    }
-
-    function copyForGoogleSheets() {
-      if (state.logs.length === 0) {
-        showToast('No data to copy yet', 'error');
-        return;
-      }
-      const groupedRows = getGroupedSubParcelRows();
-      const headers = [
-        'Main Pkg #',
-        'Sub-Packet #',
-        'Worker',
-        'Polyester',
-        '44-Inch',
-        '1 Vaar',
-        '2 Vaar',
-        '3 Vaar',
-        '4 Vaar Allover',
-        '4 Vaar Border',
-        'Total Pieces'
-      ];
-
-      const totals = { c1: 0, c2: 0, c3: 0, c4All: 0, c4Brd: 0, total: 0 };
-      const rows = groupedRows.map(g => {
-        totals.c1 += g.c1;
-        totals.c2 += g.c2;
-        totals.c3 += g.c3;
-        totals.c4All += g.c4All;
-        totals.c4Brd += g.c4Brd;
-        totals.total += g.total;
-        const workerNames = g.devices && g.devices.size > 0 ? Array.from(g.devices).join(' + ') : '';
-        return [
-          g.mainPkg,
-          g.subPkg,
-          workerNames,
-          g.polyester ? 'Yes' : 'No',
-          g.inch44 ? 'Yes' : 'No',
-          g.c1,
-          g.c2,
-          g.c3,
-          g.c4All,
-          g.c4Brd,
-          g.total
-        ].join('\t');
-      });
-
-      const totalRow = [
-        'TOTAL',
-        '',
-        '',
-        '',
-        '',
-        totals.c1,
-        totals.c2,
-        totals.c3,
-        totals.c4All,
-        totals.c4Brd,
-        totals.total
-      ].join('\t');
-
-      const tsv = [headers.join('\t'), ...rows, totalRow].join('\n');
-      const helper = document.getElementById('clipboardHelper');
-      helper.value = tsv;
-      helper.select();
-      try {
-        document.execCommand('copy');
-        showToast('Copied Summary! Paste directly into Google Sheets (Ctrl+V)', 'success');
-      } catch (e) {
-        showToast('Copy failed — use Packet CSV button instead', 'error');
-      }
-    }
-
-    // =========================================================================
-    // LIVE MULTI-DEVICE GOOGLE SHEETS SYNC & WORKER LINKS
-    // =========================================================================
-    function openSyncModal() {
-      document.getElementById('syncDeviceTagInput').value = state.deviceId;
-      document.getElementById('syncSampleDirectLabel').textContent = `Direct 1 (${state.deviceId})`;
-      document.getElementById('syncWebhookInput').value = state.syncUrl || '';
-      updateSyncStatusUI();
-      document.getElementById('syncModal').classList.remove('hidden');
-    }
-
-    function saveDeviceTagCustom(silent = false) {
-      const inp = document.getElementById('syncDeviceTagInput');
-      const clean = (inp.value || '').trim().replace(/[^a-zA-Z0-9 _-]/g, '').slice(0, 16);
-      if (!clean) return;
-      state.deviceId = clean;
-      try { localStorage.setItem(DEVICE_ID_KEY, clean); } catch (e) {}
-      try {
-        const nextUrl = new URL(window.location.href);
-        nextUrl.searchParams.set('dev', clean);
-        if (state.syncUrl) nextUrl.searchParams.set('sync', state.syncUrl);
-        window.history.replaceState({}, '', nextUrl.toString());
-      } catch (e) {}
-      if (/^Direct\b/i.test(state.subPkg) && !state.logs.some(r => r.mainPkg === state.mainPkg && r.subPkg === state.subPkg)) {
-        state.subPkg = getNextDirectLabel(state.mainPkg);
-        updateContextUI();
-      }
-      document.getElementById('syncSampleDirectLabel').textContent = `Direct 1 (${state.deviceId})`;
-      updateSyncStatusUI();
-      if (!silent) showToast(`Worker name "${clean}" locked into link!`, 'success');
-    }
-
-    function saveSyncConfig(e) {
-      e.preventDefault();
-      saveDeviceTagCustom(true);
-      const url = (document.getElementById('syncWebhookInput').value || '').trim();
-      if (!url) return;
-      state.syncUrl = url;
-      try { localStorage.setItem(SYNC_URL_KEY, url); } catch (err) {}
-      try {
-        const nextUrl = new URL(window.location.href);
-        nextUrl.searchParams.set('sync', url);
-        nextUrl.searchParams.set('dev', state.deviceId);
-        window.history.replaceState({}, '', nextUrl.toString());
-      } catch (err) {}
-      startSyncPolling();
-      syncNowManual();
-      showToast(`Connected for worker "${state.deviceId}" & locked into URL!`, 'success');
-    }
-
-    function copyPermanentBookmarkLink() {
-      saveDeviceTagCustom(true);
-      const url = (document.getElementById('syncWebhookInput').value || state.syncUrl || '').trim();
-      if (!url) {
-        showToast('Paste your Google Apps Script URL first', 'error');
-        return;
-      }
-      const shareUrl = new URL(window.location.href);
-      shareUrl.searchParams.set('sync', url);
-      shareUrl.searchParams.set('dev', state.deviceId);
-      const helper = document.getElementById('clipboardHelper');
-      helper.value = shareUrl.toString();
-      helper.select();
-      try {
-        document.execCommand('copy');
-        showToast(`Worker link copied for "${state.deviceId}"!`, 'success');
-      } catch (e) {
-        showToast('Could not copy link automatically', 'error');
-      }
-    }
-
-    function disconnectSync() {
-      state.syncUrl = '';
-      try { localStorage.removeItem(SYNC_URL_KEY); } catch (e) {}
-      if (state.syncTimer) clearInterval(state.syncTimer);
-      updateSyncStatusUI();
-      showToast('Disconnected live sync', 'info');
-    }
-
-    function copyAppsScriptCode() {
-      const box = document.getElementById('appsScriptCodeBox');
-      box.select();
-      try {
-        document.execCommand('copy');
-        showToast('Google Apps Script copied!', 'success');
-      } catch (e) {
-        showToast('Select and copy the script text manually', 'error');
-      }
-    }
-
-    function updateSyncStatusUI(statusOverride) {
-      const dot = document.getElementById('syncStatusDot');
-      const headerLabel = document.getElementById('syncHeaderLabel');
-      const text = document.getElementById('syncLastStatusText');
-      if (state.syncUrl) {
-        const pendingCount = state.pendingPacketsToPush.size;
-        dot.className = pendingCount > 0 ? 'w-2 h-2 rounded-full bg-amber-400 animate-pulse' : 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
-        headerLabel.textContent = pendingCount > 0 ? `${state.deviceId} (${pendingCount})` : state.deviceId;
-        if (text) text.textContent = statusOverride || `Connected as "${state.deviceId}" • Pushes when packet finishes (${pendingCount} open)`;
-      } else {
-        dot.className = 'w-2 h-2 rounded-full bg-slate-500';
-        headerLabel.textContent = 'Sync';
-        if (text) text.textContent = 'Not connected yet — working offline locally.';
-      }
-    }
-
-    function buildSyncPayloadEntries(onlyPacketKeys = null) {
-      const grouped = getGroupedSubParcelRows();
-      const now = Date.now();
-      const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-      const entries = [];
-      grouped.forEach(g => {
-        const pktKey = `${g.mainPkg}||${g.subPkg}`;
-        if (Array.isArray(onlyPacketKeys) && !onlyPacketKeys.includes(pktKey)) return;
-        const devTag = g.devices && g.devices.size > 0 ? Array.from(g.devices).join('+') : state.deviceId;
-        const catPairs = [
-          ['1 Vaar', g.c1],
-          ['2 Vaar', g.c2],
-          ['3 Vaar', g.c3],
-          ['4 Vaar Allover', g.c4All],
-          ['4 Vaar Border', g.c4Brd]
-        ];
-        catPairs.forEach(([cat, pcs]) => {
-          entries.push({
-            key: `${g.mainPkg}||${g.subPkg}||${g.polyester ? 1 : 0}||${g.inch44 ? 1 : 0}||${cat}`,
-            time: timeStr,
-            mainPkg: g.mainPkg,
-            subPkg: g.subPkg,
-            deviceId: devTag,
-            polyester: g.polyester,
-            inch44: g.inch44,
-            category: cat,
-            pieces: pcs,
-            updatedAt: now
-          });
-        });
-      });
-      return entries;
-    }
-
-    async function pushEntriesToCloud(onlyPacketKeys = null) {
-      if (!state.syncUrl) return;
-      try {
-        const entries = buildSyncPayloadEntries(onlyPacketKeys);
-        if (entries.length === 0) return;
-        await fetch(state.syncUrl, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ entries })
-        });
-        if (!onlyPacketKeys) state.pendingPacketsToPush.clear();
-        updateSyncStatusUI(`Pushed packet to Sheet at ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`);
-      } catch (err) {
-        console.warn('Sync push failed:', err);
-      }
-    }
-
-    async function pullEntriesFromCloud() {
-      if (!state.syncUrl || state.isSyncing) return;
-      state.isSyncing = true;
-      try {
-        const res = await fetch(`${state.syncUrl}?t=${Date.now()}`);
-        const data = await res.json();
-        if (data && data.ok && Array.isArray(data.entries)) {
-          mergeCloudEntries(data.entries);
-          updateSyncStatusUI(`Live (${state.deviceId}) • ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`);
-        }
-      } catch (err) {
-        console.warn('Sync pull failed:', err);
-      } finally {
-        state.isSyncing = false;
-      }
-    }
-
-    function mergeCloudEntries(cloudEntries) {
-      if (!Array.isArray(cloudEntries) || cloudEntries.length === 0) return;
-      let changed = false;
-      cloudEntries.forEach(item => {
-        if (!item || !item.mainPkg || !item.subPkg || !item.category) return;
-        // Ignore cloud entries created before the user clicked "Clear All"
-        if (state.clearCutoffTs && Number(item.updatedAt || 0) <= state.clearCutoffTs) return;
-        // Do not overwrite the packet currently open & being counted on this device
-        const pktKey = `${item.mainPkg}||${item.subPkg}`;
-        if (state.pendingPacketsToPush.has(pktKey)) return;
-
-        const localMatching = state.logs.filter(r =>
-          r.mainPkg === String(item.mainPkg) &&
-          r.subPkg === String(item.subPkg) &&
-          Boolean(r.polyester) === Boolean(item.polyester) &&
-          Boolean(r.inch44) === Boolean(item.inch44) &&
-          r.category === String(item.category)
-        );
-        const localSum = localMatching.reduce((s, r) => s + (Number(r.pieces) || 0), 0);
-        const cloudPieces = Number(item.pieces) || 0;
-
-        if (localSum !== cloudPieces) {
-          state.logs = state.logs.filter(r => !(
-            r.mainPkg === String(item.mainPkg) &&
-            r.subPkg === String(item.subPkg) &&
-            Boolean(r.polyester) === Boolean(item.polyester) &&
-            Boolean(r.inch44) === Boolean(item.inch44) &&
-            r.category === String(item.category)
-          ));
-          if (cloudPieces > 0) {
-            state.logs.push({
-              id: `R-SYNC-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-              batchId: `B-SYNC-${item.updatedAt || Date.now()}`,
-              time: item.time || new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-              mainPkg: String(item.mainPkg),
-              subPkg: String(item.subPkg),
-              deviceId: String(item.deviceId || 'Cloud'),
-              polyester: Boolean(item.polyester),
-              inch44: Boolean(item.inch44),
-              category: String(item.category),
-              pieces: cloudPieces
-            });
-          }
-          changed = true;
-        }
-      });
-
-      if (changed) {
-        saveState();
-        updateContextUI();
-        renderTables();
-      }
-    }
-
-    async function syncNowManual() {
-      if (!state.syncUrl) {
-        showToast('Paste your Web App URL first', 'error');
-        return;
-      }
-      state.clearCutoffTs = 0;
-      try { localStorage.removeItem(CLEAR_CUTOFF_KEY); } catch (e) {}
-      await pushEntriesToCloud();
-      await pullEntriesFromCloud();
-      showToast('Pushed open packet & synced with Google Sheet!', 'success');
-    }
-
-    function startSyncPolling() {
-      if (state.syncTimer) clearInterval(state.syncTimer);
-      updateSyncStatusUI();
-      if (!state.syncUrl) return;
-      pullEntriesFromCloud();
-      state.syncTimer = setInterval(() => {
-        if (!document.hidden) pullEntriesFromCloud();
-      }, 4500);
-    }
-
-    // =========================================================================
-    // VOICE RECOGNITION ENGINE (CONTINUOUS + AUTO-RECONNECT)
-    // =========================================================================
-    function initSpeechRecognition() {
-      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRecognition) {
-        document.getElementById('micBtnSub').textContent = 'Voice unsupported in this browser — use Quick-Tap or Type box';
-        return null;
-      }
-
-      const rec = new SpeechRecognition();
-      rec.lang = state.lang;
-      rec.continuous = true;
-      rec.interimResults = true;
-      rec.maxAlternatives = 1;
-
-      rec.onstart = () => {
-        state.isListening = true;
-        updateMicButtonUI(true);
-      };
-
-      rec.onresult = (event) => {
-        let interim = '';
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-          const transcript = event.results[i][0].transcript;
-          if (event.results[i].isFinal) {
-            processSpokenOrTypedText(transcript);
-          } else {
-            interim += transcript;
-          }
-        }
-        if (interim) {
-          document.getElementById('liveTranscript').textContent = `${interim} …`;
-        }
-      };
-
-      rec.onerror = (event) => {
-        if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
-          state.manualStopRequested = true;
-          state.isListening = false;
-          updateMicButtonUI(false);
-          showToast('Microphone permission denied', 'error');
-        }
-      };
-
-      rec.onend = () => {
-        state.isListening = false;
-        if (!state.manualStopRequested) {
-          setTimeout(() => {
-            if (!state.manualStopRequested) {
-              try { rec.start(); } catch (e) {}
-            }
-          }, 250);
-        } else {
-          updateMicButtonUI(false);
-        }
-      };
-
-      return rec;
-    }
-
-    function toggleMic() {
-      if (!state.recognition) {
-        state.recognition = initSpeechRecognition();
-      }
-      if (!state.recognition) return;
-
-      if (state.isListening || !state.manualStopRequested && state.isListening) {
-        state.manualStopRequested = true;
-        try { state.recognition.stop(); } catch (e) {}
-        state.isListening = false;
-        updateMicButtonUI(false);
-      } else {
-        state.manualStopRequested = false;
-        state.recognition.lang = state.lang;
-        try {
-          state.recognition.start();
-        } catch (e) {
-          state.isListening = true;
-          updateMicButtonUI(true);
-        }
-      }
-    }
-
-    function changeRecognitionLang(newLang) {
-      state.lang = newLang;
-      if (state.recognition && state.isListening) {
-        try { state.recognition.stop(); } catch (e) {}
-        state.recognition.lang = newLang;
-      }
-    }
-
-    function updateMicButtonUI(active) {
-      const btn = document.getElementById('micBtn');
-      const iconWrap = document.getElementById('micIconWrap');
-      const title = document.getElementById('micBtnTitle');
-      if (active) {
-        btn.className = 'relative flex-1 py-2.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 active:scale-[0.99] text-white font-bold shadow-sm transition flex items-center justify-center gap-2.5 cursor-pointer';
-        iconWrap.className = 'relative mic-pulse w-8 h-8 rounded-full bg-white text-rose-600 flex items-center justify-center shadow-sm shrink-0';
-        title.textContent = 'Listening… (Tap to Pause)';
-      } else {
-        btn.className = 'relative flex-1 py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-bold shadow-sm transition flex items-center justify-center gap-2.5 cursor-pointer';
-        iconWrap.className = 'relative w-8 h-8 rounded-full bg-rose-500 flex items-center justify-center text-white shadow-sm shrink-0';
-        title.textContent = 'Tap to Start Voice';
-      }
-    }
-
-    function handleManualCommandSubmit(e) {
-      e.preventDefault();
-      const inp = document.getElementById('manualCommandInput');
-      const val = inp.value.trim();
-      if (!val) return;
-      processSpokenOrTypedText(val);
-      inp.value = '';
-    }
-
-    // =========================================================================
-    // VOICE TRAINER, GUIDED CALIBRATION & 1-100 GREEN FLASHCARD GRID
-    // =========================================================================
-    const CALIBRATION_TRACKS = {
-      categories: [
-        { target: '1 Vaar', phrase: 'એકવાર (1 Vaar)', hint: 'Say: "Ek vaar" or "1 Vaar"' },
-        { target: '2 Vaar', phrase: 'બેવાર (2 Vaar)', hint: 'Say: "Be vaar" or "2 Vaar"' },
-        { target: '3 Vaar', phrase: 'ત્રણવાર (3 Vaar)', hint: 'Say: "Tran vaar" or "3 Vaar"' },
-        { target: '4 Vaar Allover', phrase: 'ચારવાર ઓલઓવર (4 Vaar Allover)', hint: 'Say: "Char vaar allover"' },
-        { target: '4 Vaar Border', phrase: 'ચારવાર બોર્ડર (4 Vaar Border)', hint: 'Say: "Char vaar border"' }
-      ],
-      commands: [
-        { target: 'main package', phrase: 'મેઈન પેકેજ (Main Package)', hint: 'Say: "Main package"' },
-        { target: 'packet', phrase: 'પેકેટ (Smaller Packet)', hint: 'Say: "Packet"' },
-        { target: 'polyester', phrase: 'પોલિએસ્ટર (Polyester)', hint: 'Say: "Polyester"' },
-        { target: '44 inch', phrase: '૪૪ ઇંચ (44 Inch)', hint: 'Say: "44 inch"' },
-        { target: 'pachad', phrase: 'પાછળ (Undo)', hint: 'Say: "Pachad"' }
-      ],
-      numbers: [
-        { target: '20', phrase: 'વીસ (20)', hint: 'Say: "Vees" or "Twenty"' },
-        { target: '24', phrase: 'ચોવીસ (24)', hint: 'Say: "Chovis" or "Twenty four"' },
-        { target: '25', phrase: 'પચ્ચીસ (25)', hint: 'Say: "Pachis" or "Twenty five"' },
-        { target: '30', phrase: 'ત્રીસ (30)', hint: 'Say: "Tris" or "Thirty"' },
-        { target: '50', phrase: 'પચાસ (50)', hint: 'Say: "Pachas" or "Fifty"' }
-      ]
-    };
-
-    let activeCalibTrack = 'categories';
-    let activeCalibIndex = 0;
-    let lastCalibHeard = '';
-
-    function openTrainerModal() {
-      updateCalibPromptUI();
-      renderSavedAliasesList();
-      initCount100Grid();
-      document.getElementById('trainerModal').classList.remove('hidden');
-    }
-
-    function selectCalibrationTrack(track) {
-      activeCalibTrack = track;
-      activeCalibIndex = 0;
-      document.getElementById('calibResultBox').classList.add('hidden');
-      updateCalibPromptUI();
-    }
-
-    function nextCalibrationPrompt() {
-      const list = CALIBRATION_TRACKS[activeCalibTrack] || CALIBRATION_TRACKS.categories;
-      activeCalibIndex = (activeCalibIndex + 1) % list.length;
-      document.getElementById('calibResultBox').classList.add('hidden');
-      updateCalibPromptUI();
-    }
-
-    function updateCalibPromptUI() {
-      const list = CALIBRATION_TRACKS[activeCalibTrack] || CALIBRATION_TRACKS.categories;
-      const item = list[activeCalibIndex] || list[0];
-      document.querySelectorAll('.calib-track-btn').forEach(btn => {
-        if (btn.getAttribute('data-track') === activeCalibTrack) {
-          btn.className = 'calib-track-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-indigo-600 text-white';
-        } else {
-          btn.className = 'calib-track-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white text-indigo-800 border border-indigo-200';
-        }
-      });
-      document.getElementById('calibStepLabel').textContent = `${activeCalibIndex + 1} / ${list.length}`;
-      document.getElementById('calibTargetCat').textContent = item.target;
-      document.getElementById('calibTargetPhrase').textContent = item.phrase;
-      document.getElementById('calibHintText').textContent = item.hint;
-      updateLearnedBadge();
-    }
-
-    function captureCalibrationSample() {
-      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRecognition) {
-        showToast('Speech recognition not supported in this browser', 'error');
-        return;
-      }
-      const rec = new SpeechRecognition();
-      rec.lang = state.lang;
-      rec.interimResults = false;
-      rec.maxAlternatives = 1;
-      const btnLabel = document.getElementById('calibSpeakBtnLabel');
-      btnLabel.textContent = 'Listening…';
-
-      rec.onresult = (e) => {
-        const heard = (e.results[0][0].transcript || '').trim().toLowerCase();
-        lastCalibHeard = heard;
-        document.getElementById('calibHeardText').textContent = heard;
-        document.getElementById('calibResultBox').classList.remove('hidden');
-        btnLabel.textContent = 'Speak Prompt';
-      };
-      rec.onerror = () => {
-        btnLabel.textContent = 'Speak Prompt';
-        showToast('Could not hear clearly — try again', 'error');
-      };
-      rec.onend = () => {
-        btnLabel.textContent = 'Speak Prompt';
-      };
-      try { rec.start(); } catch (e) { btnLabel.textContent = 'Speak Prompt'; }
-    }
-
-    function saveLastCalibrationCapture() {
-      if (!lastCalibHeard) return;
-      const list = CALIBRATION_TRACKS[activeCalibTrack] || CALIBRATION_TRACKS.categories;
-      const item = list[activeCalibIndex];
-      state.learnedAliases[lastCalibHeard] = item.target;
-      saveAliases();
-      showToast(`Saved "${lastCalibHeard}" → "${item.target}"`, 'success');
-      nextCalibrationPrompt();
-    }
-
-    function addManualAliasRule(e) {
-      e.preventDefault();
-      const spoken = (document.getElementById('aliasSpokenInput').value || '').trim().toLowerCase();
-      const target = document.getElementById('aliasTargetSelect').value;
-      if (!spoken) return;
-      state.learnedAliases[spoken] = target;
-      saveAliases();
-      document.getElementById('aliasSpokenInput').value = '';
-      showToast(`Saved "${spoken}" → "${target}"`, 'success');
-    }
-
-    function deleteAliasRule(key) {
-      delete state.learnedAliases[key];
-      saveAliases();
-    }
-
-    function resetLearnedAliases() {
-      state.learnedAliases = {};
-      saveAliases();
-      showToast('Custom voice rules reset', 'info');
-    }
-
-    function updateLearnedBadge() {
-      const count = Object.keys(state.learnedAliases).length;
-      const badge = document.getElementById('learnedCountBadge');
-      if (badge) badge.textContent = count;
-    }
-
-    function renderSavedAliasesList() {
-      const container = document.getElementById('savedAliasesList');
-      const keys = Object.keys(state.learnedAliases);
-      if (keys.length === 0) {
-        container.innerHTML = '<div class="p-3 text-slate-400 text-center">No custom rules saved yet.</div>';
-        return;
-      }
-      container.innerHTML = keys.map(k => `
-        <div class="px-3 py-2 flex items-center justify-between gap-2 bg-white">
-          <div class="truncate">
-            <span class="guj font-bold text-slate-800">"${k}"</span>
-            <span class="text-slate-400 mx-1">→</span>
-            <span class="mono font-extrabold text-indigo-700">${state.learnedAliases[k]}</span>
-          </div>
-          <button type="button" onclick="deleteAliasRule('${escapeAttr(k)}')" class="text-rose-600 font-bold px-2 py-0.5 rounded hover:bg-rose-50">✕</button>
-        </div>
-      `).join('');
-    }
-
-    // 1-100 Green Flashcard Trainer
-    let greenNumbersSet = new Set();
-    let count100Rec = null;
-    let count100Listening = false;
-
-    function loadGreenNumbers() {
-      try {
-        const raw = localStorage.getItem(COUNT100_GREEN_KEY);
-        if (raw) {
-          const arr = JSON.parse(raw);
-          if (Array.isArray(arr)) greenNumbersSet = new Set(arr);
-        }
-      } catch (e) {}
-    }
-
-    function saveGreenNumbers() {
-      try {
-        localStorage.setItem(COUNT100_GREEN_KEY, JSON.stringify(Array.from(greenNumbersSet)));
-      } catch (e) {}
-      document.getElementById('count100Badge').textContent = `${greenNumbersSet.size} / 100 Green`;
-    }
-
-    function initCount100Grid() {
-      loadGreenNumbers();
-      const grid = document.getElementById('count100Grid');
-      if (!grid.children.length) {
-        let html = '';
-        for (let n = 1; n <= 100; n++) {
-          html += `<button id="countTile_${n}" type="button" onclick="toggleCountTile(${n})" class="tap-fast py-1.5 rounded-lg border text-[11px] mono font-extrabold transition text-center">${n}</button>`;
-        }
-        grid.innerHTML = html;
-      }
-      for (let n = 1; n <= 100; n++) {
-        styleCountTile(n, greenNumbersSet.has(n));
-      }
-      document.getElementById('count100Badge').textContent = `${greenNumbersSet.size} / 100 Green`;
-    }
-
-    function styleCountTile(n, isGreen) {
-      const tile = document.getElementById(`countTile_${n}`);
-      if (!tile) return;
-      if (isGreen) {
-        tile.className = 'tap-fast py-1.5 rounded-lg border border-emerald-600 bg-emerald-500 text-white text-[11px] mono font-extrabold transition text-center shadow-xs';
-      } else {
-        tile.className = 'tap-fast py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-[11px] mono font-bold transition text-center';
-      }
-    }
-
-    function markCountTileGreen(n) {
-      if (n >= 1 && n <= 100 && !greenNumbersSet.has(n)) {
-        greenNumbersSet.add(n);
-        styleCountTile(n, true);
-        saveGreenNumbers();
-      }
-    }
-
-    function toggleCountTile(n) {
-      if (greenNumbersSet.has(n)) {
-        greenNumbersSet.delete(n);
-        styleCountTile(n, false);
-      } else {
-        greenNumbersSet.add(n);
-        styleCountTile(n, true);
-      }
-      saveGreenNumbers();
-    }
-
-    function resetCount100Trainer() {
-      greenNumbersSet.clear();
-      saveGreenNumbers();
-      for (let n = 1; n <= 100; n++) styleCountTile(n, false);
-      showToast('Reset 1–100 flashcard grid', 'info');
-    }
-
-    function toggleCount100Trainer() {
-      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRecognition) {
-        showToast('Speech recognition unsupported in this browser', 'error');
-        return;
-      }
-      const btn = document.getElementById('count100MicBtn');
-      const liveBar = document.getElementById('count100LiveBar');
-
-      if (count100Listening && count100Rec) {
-        count100Listening = false;
-        try { count100Rec.stop(); } catch (e) {}
-        btn.textContent = 'Start Mic';
-        btn.className = 'px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-extrabold transition';
-        return;
-      }
-
-      if (!count100Rec) {
-        count100Rec = new SpeechRecognition();
-        count100Rec.lang = state.lang;
-        count100Rec.continuous = true;
-        count100Rec.interimResults = true;
-
-        count100Rec.onresult = (event) => {
-          for (let i = event.resultIndex; i < event.results.length; i++) {
-            const raw = event.results[i][0].transcript;
-            document.getElementById('count100Heard').textContent = raw;
-            const norm = normalizeText(raw);
-            const parts = norm.split(/\s+/).filter(Boolean);
-            parts.forEach((p, idx) => {
-              const num = parseInt(p, 10);
-              if (!isNaN(num) && num >= 1 && num <= 100) {
-                markCountTileGreen(num);
-              } else if (idx > 0 && idx < parts.length - 1) {
-                // Gap outlier learning: e.g. "21 [outlier] 23" -> learn outlier = 22
-                const prev = parseInt(parts[idx - 1], 10);
-                const next = parseInt(parts[idx + 1], 10);
-                if (!isNaN(prev) && !isNaN(next) && next - prev === 2 && !greenNumbersSet.has(prev + 1)) {
-                  const missing = prev + 1;
-                  state.learnedAliases[p.toLowerCase()] = String(missing);
-                  saveAliases();
-                  markCountTileGreen(missing);
-                  document.getElementById('count100Status').textContent = `Auto-learned "${p}" = ${missing}`;
-                }
-              }
-            });
-          }
-        };
-
-        count100Rec.onend = () => {
-          if (count100Listening) {
-            try { count100Rec.start(); } catch (e) {}
-          }
-        };
-      }
-
-      count100Listening = true;
-      count100Rec.lang = state.lang;
-      liveBar.classList.remove('hidden');
-      btn.textContent = 'Stop Mic';
-      btn.className = 'px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-extrabold transition';
-      try { count100Rec.start(); } catch (e) {}
-    }
-
-    // =========================================================================
-    // MODALS & TOAST HELPERS
-    // =========================================================================
-    function openHelpModal() {
-      document.getElementById('helpModal').classList.remove('hidden');
-    }
-
-    function openClearConfirmModal() {
-      document.getElementById('clearConfirmModal').classList.remove('hidden');
-    }
-
-    function closeModal(id) {
-      document.getElementById(id).classList.add('hidden');
-      if (id === 'trainerModal' && count100Listening && count100Rec) {
-        count100Listening = false;
-        try { count100Rec.stop(); } catch (e) {}
-        document.getElementById('count100MicBtn').textContent = 'Start Mic';
-        document.getElementById('count100MicBtn').className = 'px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-extrabold transition';
-      }
-    }
-
-    let toastTimeout = null;
-    function showToast(message, type = 'info') {
-      const el = document.getElementById('toastBanner');
-      el.textContent = message;
-      const colorClass =
+    let toastTimer = null;
+    function showToast(msg, type = 'info') {
+      const el = $('toastBanner');
+      el.textContent = msg;
+      el.className = `fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl text-xs font-bold shadow-xl border max-w-[92vw] text-center ${
         type === 'success' ? 'bg-emerald-900 border-emerald-600 text-emerald-50' :
         type === 'error' ? 'bg-rose-900 border-rose-600 text-rose-50' :
-        'bg-slate-900 border-slate-700 text-white';
-      el.className = `fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl text-xs font-bold shadow-xl border max-w-[92vw] text-center ${colorClass}`;
+        'bg-slate-900 border-slate-700 text-white'
+      }`;
       el.classList.remove('hidden');
-      if (toastTimeout) clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => el.classList.add('hidden'), 2600);
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
     }
 
-    // =========================================================================
-    // INITIALIZE APP ON LOAD
-    // =========================================================================
+    // Daily tab auto-rollover guard
+    localStorage.setItem(ACTIVE_DATE_KEY, getTodayDDMMYYYY());
+
     window.addEventListener('DOMContentLoaded', () => {
-      loadState();
-      updateContextUI();
-      updateQuickQtyUI();
-      updateLearnedBadge();
-      renderTables();
-      startSyncPolling();
+      renderAll();
+      renderLearnedAliases();
     });
   </script>
 </body>
