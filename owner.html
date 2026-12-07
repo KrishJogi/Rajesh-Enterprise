@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VaarLog Owner Portal — Live Floor Supervision & Worker Links</title>
+  <title>VaarLog Owner Portal — Live Floor Supervision &amp; Worker Links</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -129,7 +129,7 @@
       <section class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs space-y-3">
         <div>
           <div class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-600">Worker Onboarding</div>
-          <h2 class="text-sm sm:text-base font-extrabold text-slate-900">Create & Forward Worker Links</h2>
+          <h2 class="text-sm sm:text-base font-extrabold text-slate-900">Create &amp; Forward Worker Links</h2>
           <p class="text-xs text-slate-500 mt-0.5">Generates a worker-only link pointing to <code class="mono text-[11px] bg-slate-100 px-1 py-0.5 rounded">index.html</code> with their name baked in.</p>
         </div>
 
@@ -729,7 +729,7 @@ function getUsedDirectNumbers_(dayTab, sheetUsedMap) {
 
 function allocateNextDirectNumber_(dayTab, sheetUsedMap, devId, minCandidate) {
   var used = getUsedDirectNumbers_(dayTab, sheetUsedMap);
-  var candidate = Math.max(1, parseInt(minCandidate, 10) || 1);
+  var candidate = 1;
   while (used[candidate]) {
     candidate += 1;
   }
@@ -739,7 +739,6 @@ function allocateNextDirectNumber_(dayTab, sheetUsedMap, devId, minCandidate) {
 }
 
 function rebuildPivotSheetFromEntries_(pivotSheet, entryList) {
-  formatPivotHeaders_(pivotSheet);
   var pktMap = {};
   for (var i = 0; i < entryList.length; i++) {
     var r = entryList[i];
@@ -779,8 +778,6 @@ function rebuildPivotSheetFromEntries_(pivotSheet, entryList) {
   }
 
   var keys = Object.keys(pktMap);
-  if (keys.length === 0) return;
-
   var rows = [];
   var sum = { c1: 0, c2: 0, c3: 0, c4All: 0, c4Brd: 0, total: 0 };
   for (var k = 0; k < keys.length; k++) {
@@ -807,20 +804,29 @@ function rebuildPivotSheetFromEntries_(pivotSheet, entryList) {
     ]);
   }
 
-  rows.push([
-    'TOTAL (' + keys.length + ' PACKETS)',
-    '',
-    '',
-    sum.c1,
-    sum.c2,
-    sum.c3,
-    sum.c4All,
-    sum.c4Brd,
-    sum.total
-  ]);
+  if (rows.length > 0) {
+    rows.push([
+      'TOTAL (' + keys.length + ' PACKETS)',
+      '',
+      '',
+      sum.c1,
+      sum.c2,
+      sum.c3,
+      sum.c4All,
+      sum.c4Brd,
+      sum.total
+    ]);
+  }
 
-  pivotSheet.getRange(2, 1, rows.length, 9).setValues(rows);
-  pivotSheet.getRange(rows.length + 1, 1, 1, 9).setFontWeight('bold').setBackground('#0f172a').setFontColor('#ffffff');
+  var lastRow = pivotSheet.getLastRow();
+  var maxRows = Math.max(rows.length + 1, lastRow);
+  formatPivotHeaders_(pivotSheet);
+  if (rows.length > 0) {
+    pivotSheet.getRange(2, 1, rows.length, 9).setValues(rows);
+    pivotSheet.getRange(rows.length + 1, 1, 1, 9).setFontWeight('bold').setBackground('#0f172a').setFontColor('#ffffff');
+  } else if (maxRows > 1) {
+    pivotSheet.getRange(2, 1, maxRows - 1, 9).clearContent();
+  }
 }`;
 
     const appsScriptBoxEl = document.getElementById('appsScriptBox');
@@ -1098,26 +1104,16 @@ function rebuildPivotSheetFromEntries_(pivotSheet, entryList) {
     async function postToSheet(bodyObj) {
       if (!webhookUrl) return true;
       try {
-        const res = await fetch(webhookUrl, {
+        await fetch(webhookUrl, {
           method: 'POST',
+          mode: 'no-cors',
+          keepalive: true,
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(bodyObj)
         });
-        if (!res.ok) return false;
-        const json = await res.json().catch(() => ({ ok: true }));
-        return json.ok !== false;
+        return true;
       } catch (err) {
-        try {
-          await fetch(webhookUrl, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify(bodyObj)
-          });
-          return true;
-        } catch (e2) {
-          return false;
-        }
+        return false;
       }
     }
 
@@ -1218,8 +1214,9 @@ function rebuildPivotSheetFromEntries_(pivotSheet, entryList) {
       selectedPacketPrefixes.clear();
       renderOwnerDashboard();
 
-      const ok = await postToSheet({ action: 'deletePrefixes', tab: currentDayTab, prefixes });
-      showOwnerToast(ok ? `Deleted ${prefixes.length} packet(s)` : 'Deleted locally (sheet sync failed)', ok ? 'success' : 'error');
+      postToSheet({ action: 'deletePrefixes', tab: currentDayTab, prefixes }).then(ok => {
+        showOwnerToast(ok ? `Deleted ${prefixes.length} packet(s)` : 'Deleted locally (sheet sync failed)', ok ? 'success' : 'error');
+      });
     }
 
     async function deleteSingleAuditRow(rowKey) {
@@ -1227,12 +1224,13 @@ function rebuildPivotSheetFromEntries_(pivotSheet, entryList) {
       recentDeleteGuardUntil = Date.now() + 8000;
       entries = entries.filter(r => String(r.key || '') !== rowKey);
       renderOwnerDashboard();
-      const ok = await postToSheet({
+      postToSheet({
         action: 'upsert',
         tab: currentDayTab,
         entries: [{ key: rowKey, pieces: 0, updatedAt: Date.now() }]
+      }).then(ok => {
+        showOwnerToast(ok ? 'Deleted row' : 'Deleted locally (sheet sync failed)', ok ? 'success' : 'error');
       });
-      showOwnerToast(ok ? 'Deleted row' : 'Deleted locally (sheet sync failed)', ok ? 'success' : 'error');
     }
 
     async function clearCurrentDayTab() {
@@ -1240,8 +1238,9 @@ function rebuildPivotSheetFromEntries_(pivotSheet, entryList) {
       entries = [];
       selectedPacketPrefixes.clear();
       renderOwnerDashboard();
-      const ok = await postToSheet({ action: 'deleteTab', tab: currentDayTab });
-      showOwnerToast(ok ? `Cleared "${currentDayTab}" sheet tab!` : 'Cleared locally (sheet sync failed)', ok ? 'success' : 'error');
+      postToSheet({ action: 'deleteTab', tab: currentDayTab }).then(ok => {
+        showOwnerToast(ok ? `Cleared "${currentDayTab}" sheet tab!` : 'Cleared locally (sheet sync failed)', ok ? 'success' : 'error');
+      });
     }
 
     function openOwnerCellEdit(prefix, category, currentVal) {
@@ -1290,23 +1289,25 @@ function rebuildPivotSheetFromEntries_(pivotSheet, entryList) {
       closeModal('ownerCellModal');
       renderOwnerDashboard();
 
-      const ok = await postToSheet({
+      const payloadItem = {
+        key,
+        date: currentDayTab,
+        time: new Date(now).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+        mainPkg,
+        subPkg,
+        deviceId: 'Owner',
+        polyester: isPoly,
+        inch44: is44,
+        category,
+        pieces: newVal,
+        updatedAt: now
+      };
+      postToSheet({
         tab: currentDayTab,
-        entries: [{
-          key,
-          date: currentDayTab,
-          time: new Date(now).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
-          mainPkg,
-          subPkg,
-          deviceId: 'Owner',
-          polyester: isPoly,
-          inch44: is44,
-          category,
-          pieces: newVal,
-          updatedAt: now
-        }]
+        entries: [payloadItem]
+      }).then(ok => {
+        showOwnerToast(ok ? `Updated ${category} to ${newVal}` : 'Updated locally (sheet sync failed)', ok ? 'success' : 'error');
       });
-      showOwnerToast(ok ? `Updated ${category} to ${newVal}` : 'Updated locally (sheet sync failed)', ok ? 'success' : 'error');
     }
 
     function buildWorkerLink(name) {
