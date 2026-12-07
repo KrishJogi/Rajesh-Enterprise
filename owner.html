@@ -382,31 +382,129 @@
   var sheet = ss.getSheetByName(name);
   if (!sheet && createIfMissing) {
     sheet = ss.insertSheet(name);
-    sheet.appendRow(['Key', 'Date', 'Time', 'Main_Pkg', 'Sub_Packet', 'Device_ID', 'Polyester', 'Width_44', 'Category', 'Pieces', 'Updated_At']);
-    sheet.setFrozenRows(1);
-    sheet.getRange('1:1').setFontWeight('bold').setBackground('#f1f5f9');
+    formatPivotHeaders_(sheet);
   }
   return sheet;
+}
+
+function formatPivotHeaders_(sheet) {
+  sheet.clearContents();
+  sheet.appendRow(['MAIN #', 'PACKET #', 'WORKER & TAGS', '1V', '2V', '3V', '4V ALL', '4V BRD', 'TOTAL', '_Keys']);
+  sheet.setFrozenRows(1);
+  sheet.getRange('1:1').setFontWeight('bold').setBackground('#f1f5f9');
+  sheet.hideColumns(10);
+}
+
+function getAuditSheet_(ss, dayTab) {
+  var auditName = 'Audit_' + dayTab;
+  var sheet = ss.getSheetByName(auditName);
+  if (!sheet) {
+    sheet = ss.insertSheet(auditName);
+    sheet.appendRow(['Key', 'Date', 'Time', 'Main_Pkg', 'Sub_Packet', 'Device_ID', 'Polyester', 'Width_44', 'Category', 'Pieces', 'Updated_At']);
+    sheet.setFrozenRows(1);
+    sheet.getRange('1:1').setFontWeight('bold').setBackground('#f8fafc');
+  }
+  return sheet;
+}
+
+function rebuildPivotSheetFromAudit_(pivotSheet, auditSheet) {
+  var rows = auditSheet.getDataRange().getValues();
+  var packetMap = {};
+  var order = [];
+
+  for (var i = 1; i < rows.length; i++) {
+    var key = String(rows[i][0] || '');
+    var mainPkg = String(rows[i][3] || '');
+    var subPkg = String(rows[i][4] || '');
+    var devId = String(rows[i][5] || '');
+    var poly = rows[i][6] === true || rows[i][6] === 'Yes';
+    var w44 = rows[i][7] === true || rows[i][7] === 'Yes';
+    var cat = String(rows[i][8] || '');
+    var pcs = Number(rows[i][9]) || 0;
+    if (pcs <= 0) continue;
+
+    var pKey = mainPkg + '||' + subPkg + '||' + (poly ? '1' : '0') + '||' + (w44 ? '1' : '0');
+    if (!packetMap[pKey]) {
+      packetMap[pKey] = {
+        mainPkg: mainPkg,
+        subPkg: subPkg,
+        workers: [],
+        poly: poly,
+        w44: w44,
+        c1: 0, c2: 0, c3: 0, c4All: 0, c4Brd: 0,
+        total: 0,
+        keys: []
+      };
+      order.push(pKey);
+    }
+    var pkt = packetMap[pKey];
+    if (devId && pkt.workers.indexOf(devId) === -1) pkt.workers.push(devId);
+    if (cat === '1 Vaar') pkt.c1 += pcs;
+    else if (cat === '2 Vaar') pkt.c2 += pcs;
+    else if (cat === '3 Vaar') pkt.c3 += pcs;
+    else if (cat === '4 Vaar Allover') pkt.c4All += pcs;
+    else if (cat === '4 Vaar Border') pkt.c4Brd += pcs;
+    pkt.total += pcs;
+    if (key && pkt.keys.indexOf(key) === -1) pkt.keys.push(key);
+  }
+
+  formatPivotHeaders_(pivotSheet);
+  var sum1 = 0, sum2 = 0, sum3 = 0, sum4All = 0, sum4Brd = 0, sumTot = 0;
+  var outRows = [];
+
+  order.forEach(function(pKey) {
+    var pkt = packetMap[pKey];
+    if (pkt.total <= 0) return;
+    sum1 += pkt.c1; sum2 += pkt.c2; sum3 += pkt.c3;
+    sum4All += pkt.c4All; sum4Brd += pkt.c4Brd; sumTot += pkt.total;
+
+    var tags = [];
+    if (pkt.workers.length) tags.push(pkt.workers.join(', '));
+    if (pkt.poly) tags.push('Poly');
+    if (pkt.w44) tags.push('44"');
+
+    outRows.push([
+      pkt.mainPkg,
+      pkt.subPkg,
+      tags.join(' • '),
+      pkt.c1 || '—',
+      pkt.c2 || '—',
+      pkt.c3 || '—',
+      pkt.c4All || '—',
+      pkt.c4Brd || '—',
+      pkt.total,
+      pkt.keys.join(',')
+    ]);
+  });
+
+  if (outRows.length > 0) {
+    pivotSheet.getRange(2, 1, outRows.length, 10).setValues(outRows);
+    var totalRowIdx = outRows.length + 2;
+    pivotSheet.getRange(totalRowIdx, 1, 1, 9).setValues([[
+      'TOTAL (' + outRows.length + ' PACKETS)', '', '',
+      sum1, sum2, sum3, sum4All, sum4Brd, sumTot
+    ]]);
+    pivotSheet.getRange(totalRowIdx, 1, 1, 9).setFontWeight('bold').setBackground('#0f172a').setFontColor('#ffffff');
+  }
 }
 
 function doGet(e) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var reqTab = (e && e.parameter && e.parameter.tab) ? String(e.parameter.tab) : '';
-  var sheet = getTargetSheet_(ss, reqTab, !reqTab);
-  var tabs = ss.getSheets().map(function(s) { return s.getName(); });
+  var dayTab = reqTab || Utilities.formatDate(new Date(), ss.getSpreadsheetTimeZone() || 'Asia/Kolkata', 'dd-MM-yyyy');
+  var auditSheet = getAuditSheet_(ss, dayTab);
+  var tabs = ss.getSheets().map(function(s) { return s.getName(); }).filter(function(n) { return n.indexOf('Audit_') !== 0; });
+  var rows = auditSheet.getDataRange().getValues();
   var out = [];
-  if (sheet) {
-    var rows = sheet.getDataRange().getValues();
-    for (var i = 1; i < rows.length; i++) {
-      out.push({
-        key: rows[i][0], date: rows[i][1], time: rows[i][2],
-        mainPkg: String(rows[i][3]), subPkg: String(rows[i][4]),
-        deviceId: String(rows[i][5]), polyester: rows[i][6] === true || rows[i][6] === 'Yes',
-        inch44: rows[i][7] === true || rows[i][7] === 'Yes',
-        category: String(rows[i][8]), pieces: Number(rows[i][9]) || 0,
-        updatedAt: Number(rows[i][10]) || 0
-      });
-    }
+  for (var i = 1; i < rows.length; i++) {
+    out.push({
+      key: rows[i][0], date: rows[i][1], time: rows[i][2],
+      mainPkg: String(rows[i][3]), subPkg: String(rows[i][4]),
+      deviceId: String(rows[i][5]), polyester: rows[i][6] === true || rows[i][6] === 'Yes',
+      inch44: rows[i][7] === true || rows[i][7] === 'Yes',
+      category: String(rows[i][8]), pieces: Number(rows[i][9]) || 0,
+      updatedAt: Number(rows[i][10]) || 0
+    });
   }
   return ContentService.createTextOutput(JSON.stringify({ ok: true, tabs: tabs, entries: out })).setMimeType(ContentService.MimeType.JSON);
 }
@@ -421,27 +519,30 @@ function doPost(e) {
     var targetTab = payload.tab || Utilities.formatDate(new Date(), tz, 'dd-MM-yyyy');
 
     if (payload.action === 'deleteTab') {
-      var delSheet = ss.getSheetByName(targetTab);
-      if (delSheet) {
+      var delPivot = ss.getSheetByName(targetTab);
+      var delAudit = ss.getSheetByName('Audit_' + targetTab);
+      if (delAudit) ss.deleteSheet(delAudit);
+      if (delPivot) {
         if (ss.getSheets().length > 1) {
-          ss.deleteSheet(delSheet);
+          ss.deleteSheet(delPivot);
         } else {
-          delSheet.clearContents();
-          delSheet.appendRow(['Key', 'Date', 'Time', 'Main_Pkg', 'Sub_Packet', 'Device_ID', 'Polyester', 'Width_44', 'Category', 'Pieces', 'Updated_At']);
+          formatPivotHeaders_(delPivot);
         }
       }
       return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
     }
 
-    var sheet = getTargetSheet_(ss, targetTab, true);
-    var data = sheet.getDataRange().getValues();
+    var pivotSheet = getTargetSheet_(ss, targetTab, true);
+    var auditSheet = getAuditSheet_(ss, targetTab);
+    var data = auditSheet.getDataRange().getValues();
 
     if (payload.action === 'deletePrefixes' && Array.isArray(payload.prefixes)) {
       for (var r = data.length - 1; r >= 1; r--) {
         var rowKey = String(data[r][0]);
         var match = payload.prefixes.some(function(pref) { return rowKey.indexOf(pref) === 0; });
-        if (match) sheet.deleteRow(r + 1);
+        if (match) auditSheet.deleteRow(r + 1);
       }
+      rebuildPivotSheetFromAudit_(pivotSheet, auditSheet);
       return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
     }
 
@@ -451,21 +552,23 @@ function doPost(e) {
       var vals = [item.key, targetTab, item.time, item.mainPkg, item.subPkg, item.deviceId, item.polyester ? 'Yes' : 'No', item.inch44 ? 'Yes' : 'No', item.category, item.pieces, item.updatedAt];
       if (rowMap[item.key]) {
         if (Number(item.pieces) === 0) {
-          sheet.deleteRow(rowMap[item.key]);
+          auditSheet.deleteRow(rowMap[item.key]);
         } else {
-          sheet.getRange(rowMap[item.key], 1, 1, 11).setValues([vals]);
+          auditSheet.getRange(rowMap[item.key], 1, 1, 11).setValues([vals]);
         }
       } else if (Number(item.pieces) > 0) {
-        sheet.appendRow(vals);
+        auditSheet.appendRow(vals);
       }
     });
+
+    rebuildPivotSheetFromAudit_(pivotSheet, auditSheet);
     return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
   } finally {
     lock.releaseLock();
   }
 }</textarea>
         </div>
-      </div>
+      </form>
     </div>
   </div>
 
@@ -814,9 +917,9 @@ function doPost(e) {
 
           const workerStr = Array.from(g.workers).join(', ');
           const badges = [
-            workerStr ? `<span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 mono text-[10px] font-extrabold">👤 ${workerStr}</span>` : '',
-            g.polyester ? '<span class="px-1.5 py-0.5 rounded bg-purple-100 text-purple-800 text-[10px] font-bold">Poly</span>' : '',
-            g.inch44 ? '<span class="px-1.5 py-0.5 rounded bg-teal-100 text-teal-800 text-[10px] font-bold">44"</span>' : ''
+            workerStr ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold">👤 ${workerStr}</span>` : '',
+            g.polyester ? '<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-purple-100 text-purple-800 text-[10px] font-bold">Poly</span>' : '',
+            g.inch44 ? '<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-teal-100 text-teal-800 text-[10px] font-bold">44"</span>' : ''
           ].filter(Boolean).join(' ');
 
           const sMain = escapeAttr(g.mainPkg);
@@ -833,7 +936,7 @@ function doPost(e) {
               </td>
               <td class="py-2.5 px-3 mono font-bold text-amber-700">${g.mainPkg}</td>
               <td class="py-2.5 px-3 mono font-bold ${g.subPkg.startsWith('Direct') ? 'text-slate-600' : 'text-sky-700'}">${g.subPkg}</td>
-              <td class="py-2.5 px-3">${badges}</td>
+              <td class="py-2.5 px-3">${badges || '<span class="text-slate-400">—</span>'}</td>
               <td onclick="openSupervisorCellModal('${sMain}','${sSub}',${pF},${iF},'1 Vaar',${g.c1},'${escapeAttr(workerStr)}')" class="py-2.5 px-2 text-right mono font-bold cursor-pointer hover:bg-amber-50">${g.c1 || '—'}</td>
               <td onclick="openSupervisorCellModal('${sMain}','${sSub}',${pF},${iF},'2 Vaar',${g.c2},'${escapeAttr(workerStr)}')" class="py-2.5 px-2 text-right mono font-bold cursor-pointer hover:bg-amber-50">${g.c2 || '—'}</td>
               <td onclick="openSupervisorCellModal('${sMain}','${sSub}',${pF},${iF},'3 Vaar',${g.c3},'${escapeAttr(workerStr)}')" class="py-2.5 px-2 text-right mono font-bold cursor-pointer hover:bg-amber-50">${g.c3 || '—'}</td>
@@ -845,7 +948,7 @@ function doPost(e) {
 
         tfoot.innerHTML = `
           <tr>
-            <td colspan="4" class="py-2.5 px-3 uppercase tracking-wider text-slate-300">TOTAL (${grouped.length} Packets)</td>
+            <td colspan="4" class="py-2.5 px-3 uppercase tracking-wider text-slate-300">TOTAL (${grouped.length} PACKETS)</td>
             <td class="py-2.5 px-2 text-right mono">${totals.c1}</td>
             <td class="py-2.5 px-2 text-right mono">${totals.c2}</td>
             <td class="py-2.5 px-2 text-right mono">${totals.c3}</td>
