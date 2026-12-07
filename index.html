@@ -74,15 +74,6 @@
 
         <div class="flex items-center gap-1.5 shrink-0">
           <button
-            id="ownerPortalNavBtn"
-            type="button"
-            onclick="toggleOwnerPortalDrawer()"
-            class="hidden px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow-sm flex items-center gap-1 transition"
-            title="Private Owner Portal"
-          >
-            <span>👑 Owner</span>
-          </button>
-          <button
             id="openSyncBtn"
             type="button"
             onclick="openSyncModal()"
@@ -204,98 +195,6 @@
 
   <!-- MAIN WORKSPACE -->
   <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-2.5 sm:py-4 space-y-3">
-
-    <!-- PRIVATE OWNER PORTAL PANEL (VISIBLE ONLY ON YOUR SECRET ?role=admin LINK) -->
-    <section id="ownerPortalSection" class="hidden bg-slate-900 text-white rounded-2xl shadow-lg border border-amber-500/40 p-3.5 sm:p-5 space-y-3.5">
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
-        <div>
-          <div class="flex items-center gap-2">
-            <span class="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[10px] font-extrabold uppercase tracking-wider">Private Owner Link</span>
-            <span id="ownerLiveDateBadge" class="mono text-[11px] text-slate-400"></span>
-          </div>
-          <h2 class="text-base sm:text-lg font-extrabold tracking-tight text-white mt-1">👑 Main Floor Control Portal</h2>
-          <p class="text-xs text-slate-400">Live overview across all workers, filters, and 1-click worker link generator.</p>
-        </div>
-        <div class="flex flex-wrap items-center gap-1.5">
-          <button type="button" onclick="copyPrivateOwnerLink()" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow-sm transition">
-            🔒 Copy My Private Owner Link
-          </button>
-          <button type="button" onclick="syncNowManual()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold transition">
-            ↻ Refresh Live
-          </button>
-        </div>
-      </div>
-
-      <!-- KPI SUMMARY CARDS -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-        <div class="bg-slate-800/90 border border-slate-700 rounded-xl p-2.5">
-          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Grand Total Pieces</div>
-          <div id="ownerKpiPieces" class="mono text-xl sm:text-2xl font-extrabold text-amber-400 mt-0.5">0</div>
-        </div>
-        <div class="bg-slate-800/90 border border-slate-700 rounded-xl p-2.5">
-          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total Packets</div>
-          <div id="ownerKpiPackets" class="mono text-xl sm:text-2xl font-extrabold text-sky-400 mt-0.5">0</div>
-        </div>
-        <div class="bg-slate-800/90 border border-slate-700 rounded-xl p-2.5">
-          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Main Packages</div>
-          <div id="ownerKpiMainPkgs" class="mono text-xl sm:text-2xl font-extrabold text-emerald-400 mt-0.5">0</div>
-        </div>
-        <div class="bg-slate-800/90 border border-slate-700 rounded-xl p-2.5">
-          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Active Workers</div>
-          <div id="ownerKpiWorkers" class="mono text-xl sm:text-2xl font-extrabold text-indigo-400 mt-0.5">0</div>
-        </div>
-      </div>
-
-      <!-- WORKER BREAKDOWN & 1-CLICK WORKER LINK GENERATOR -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
-        <!-- Live Worker Leaderboard -->
-        <div class="lg:col-span-6 bg-slate-800/80 border border-slate-700 rounded-xl p-3 space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-300">Live Worker Output Today</span>
-            <span class="text-[10px] text-slate-400">Tap worker to filter sheet</span>
-          </div>
-          <div id="ownerWorkerBreakdownList" class="space-y-1.5 text-xs">
-            <div class="text-slate-400 py-2">No worker entries synced yet today.</div>
-          </div>
-        </div>
-
-        <!-- Quick Worker Link Roster Generator -->
-        <div class="lg:col-span-6 bg-slate-800/80 border border-slate-700 rounded-xl p-3 space-y-2">
-          <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-300">Generate &amp; Forward Separate Worker Link</div>
-          <form onsubmit="generateAndCopyWorkerLinkFromPortal(event)" class="flex gap-1.5">
-            <input
-              id="portalNewWorkerNameInput"
-              type="text"
-              required
-              maxlength="16"
-              placeholder="Enter Worker Name (e.g. Ramesh)"
-              class="flex-1 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-600 text-xs font-bold text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400"
-            />
-            <button type="submit" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold shrink-0 transition">
-              📋 Copy Worker Link
-            </button>
-          </form>
-          <div id="portalSavedRosterChips" class="flex flex-wrap gap-1.5 pt-1"></div>
-        </div>
-      </div>
-
-      <!-- MASTER SHEET FILTERS -->
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800 text-xs">
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Filter Sheet:</span>
-          <select id="ownerFilterWorker" onchange="setOwnerFilter('worker', this.value)" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-white text-xs font-bold">
-            <option value="ALL">All Workers</option>
-          </select>
-          <select id="ownerFilterMainPkg" onchange="setOwnerFilter('mainPkg', this.value)" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-white text-xs font-bold">
-            <option value="ALL">All Main Packages</option>
-          </select>
-          <button type="button" onclick="resetOwnerFilters()" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-bold">
-            Reset
-          </button>
-        </div>
-        <span id="ownerFilterStatusLabel" class="text-[11px] text-amber-300 font-semibold">Showing all entries</span>
-      </div>
-    </section>
 
     <!-- TOP GRID: VOICE CONSOLE & QUICK-TAP FALLBACK -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 sm:gap-4 items-start">
@@ -862,45 +761,12 @@
         <form onsubmit="saveSyncConfig(event)" class="space-y-2">
           <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-600">Google Sheets Web App URL (ends in /exec)</label>
           <div class="flex gap-1.5">
-            <input
-              id="syncWebhookInput"
-              type="url"
-              required
-              placeholder="https://script.google.com/macros/s/.../exec"
-              class="mono flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500"
-            />
-            <button type="submit" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold shadow-sm shrink-0">
-              Save &amp; Connect
-            </button>
-          </div>
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-            <span id="syncLastStatusText" class="text-[11px] font-semibold text-slate-500">Not connected yet — working offline locally.</span>
-            <div class="flex flex-wrap items-center gap-1.5">
-              <button type="button" onclick="copyPrivateOwnerLink()" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 font-extrabold">👑 Copy Private Owner Link</button>
-              <button type="button" onclick="copyPermanentBookmarkLink()" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-bold">🔗 Copy Worker Link</button>
-              <button type="button" onclick="syncNowManual()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">↻ Push &amp; Sync Now</button>
-              <button type="button" onclick="disconnectSync()" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold">Disconnect</button>
-            </div>
-          </div>
-        </form>
-
-        <!-- Copy-Paste Google Apps Script -->
-        <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200 space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <span class="font-extrabold text-amber-900">1-Minute Google Sheet Backend (Auto DD-MM-YYYY Daily Tabs)</span>
-            <button type="button" onclick="copyAppsScriptCode()" class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-extrabold">📋 Copy Script</button>
-          </div>
-          <ol class="list-decimal list-inside text-[11px] text-amber-900 space-y-0.5">
-            <li>Open a blank Google Sheet → <strong>Extensions → Apps Script</strong>.</li>
-            <li>Paste the copied code below, click <strong>Deploy → New deployment → Web app</strong>.</li>
-            <li>Set <strong>Execute as: Me</strong> and <strong>Who has access: Anyone</strong>, then paste the <code>/exec</code> URL above.</li>
-          </ol>
-          <textarea id="appsScriptCodeBox" readonly rows="7" class="mono w-full p-2 rounded-lg bg-slate-900 text-emerald-300 text-[10px] leading-relaxed focus:outline-none">function getTodaySheet_(ss) {
+          <textarea id="appsScriptCodeBox" readonly rows="7" class="mono w-full p-2 rounded-lg bg-slate-900 text-emerald-300 text-[10px] leading-relaxed focus:outline-none">function getTargetSheet_(ss, tabName, createIfMissing) {
   var tz = ss.getSpreadsheetTimeZone() || 'Asia/Kolkata';
-  var todayName = Utilities.formatDate(new Date(), tz, 'dd-MM-yyyy');
-  var sheet = ss.getSheetByName(todayName);
-  if (!sheet) {
-    sheet = ss.insertSheet(todayName);
+  var name = tabName || Utilities.formatDate(new Date(), tz, 'dd-MM-yyyy');
+  var sheet = ss.getSheetByName(name);
+  if (!sheet && createIfMissing) {
+    sheet = ss.insertSheet(name);
     sheet.appendRow(['Key', 'Date', 'Time', 'Main_Pkg', 'Sub_Packet', 'Device_ID', 'Polyester', 'Width_44', 'Category', 'Pieces', 'Updated_At']);
     sheet.setFrozenRows(1);
     sheet.getRange('1:1').setFontWeight('bold').setBackground('#f1f5f9');
@@ -910,20 +776,24 @@
 
 function doGet(e) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var sheet = getTodaySheet_(ss);
-  var rows = sheet.getDataRange().getValues();
+  var reqTab = (e && e.parameter && e.parameter.tab) ? String(e.parameter.tab) : '';
+  var sheet = getTargetSheet_(ss, reqTab, !reqTab);
+  var tabs = ss.getSheets().map(function(s) { return s.getName(); });
   var out = [];
-  for (var i = 1; i < rows.length; i++) {
-    out.push({
-      key: rows[i][0], date: rows[i][1], time: rows[i][2],
-      mainPkg: String(rows[i][3]), subPkg: String(rows[i][4]),
-      deviceId: String(rows[i][5]), polyester: rows[i][6] === true || rows[i][6] === 'Yes',
-      inch44: rows[i][7] === true || rows[i][7] === 'Yes',
-      category: String(rows[i][8]), pieces: Number(rows[i][9]) || 0,
-      updatedAt: Number(rows[i][10]) || 0
-    });
+  if (sheet) {
+    var rows = sheet.getDataRange().getValues();
+    for (var i = 1; i < rows.length; i++) {
+      out.push({
+        key: rows[i][0], date: rows[i][1], time: rows[i][2],
+        mainPkg: String(rows[i][3]), subPkg: String(rows[i][4]),
+        deviceId: String(rows[i][5]), polyester: rows[i][6] === true || rows[i][6] === 'Yes',
+        inch44: rows[i][7] === true || rows[i][7] === 'Yes',
+        category: String(rows[i][8]), pieces: Number(rows[i][9]) || 0,
+        updatedAt: Number(rows[i][10]) || 0
+      });
+    }
   }
-  return ContentService.createTextOutput(JSON.stringify({ ok: true, entries: out })).setMimeType(ContentService.MimeType.JSON);
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, tabs: tabs, entries: out })).setMimeType(ContentService.MimeType.JSON);
 }
 
 function doPost(e) {
@@ -932,17 +802,45 @@ function doPost(e) {
   try {
     var payload = JSON.parse(e.postData.contents);
     var ss = SpreadsheetApp.getActiveSpreadsheet();
-    var sheet = getTodaySheet_(ss);
     var tz = ss.getSpreadsheetTimeZone() || 'Asia/Kolkata';
-    var todayStr = Utilities.formatDate(new Date(), tz, 'dd-MM-yyyy');
+    var targetTab = payload.tab || Utilities.formatDate(new Date(), tz, 'dd-MM-yyyy');
+
+    if (payload.action === 'deleteTab') {
+      var delSheet = ss.getSheetByName(targetTab);
+      if (delSheet) {
+        if (ss.getSheets().length > 1) {
+          ss.deleteSheet(delSheet);
+        } else {
+          delSheet.clearContents();
+          delSheet.appendRow(['Key', 'Date', 'Time', 'Main_Pkg', 'Sub_Packet', 'Device_ID', 'Polyester', 'Width_44', 'Category', 'Pieces', 'Updated_At']);
+        }
+      }
+      return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    var sheet = getTargetSheet_(ss, targetTab, true);
     var data = sheet.getDataRange().getValues();
+
+    if (payload.action === 'deletePrefixes' && Array.isArray(payload.prefixes)) {
+      for (var r = data.length - 1; r >= 1; r--) {
+        var rowKey = String(data[r][0]);
+        var match = payload.prefixes.some(function(pref) { return rowKey.indexOf(pref) === 0; });
+        if (match) sheet.deleteRow(r + 1);
+      }
+      return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
+    }
+
     var rowMap = {};
     for (var i = 1; i < data.length; i++) { rowMap[String(data[i][0])] = i + 1; }
     (payload.entries || []).forEach(function(item) {
-      var vals = [item.key, todayStr, item.time, item.mainPkg, item.subPkg, item.deviceId, item.polyester ? 'Yes' : 'No', item.inch44 ? 'Yes' : 'No', item.category, item.pieces, item.updatedAt];
+      var vals = [item.key, targetTab, item.time, item.mainPkg, item.subPkg, item.deviceId, item.polyester ? 'Yes' : 'No', item.inch44 ? 'Yes' : 'No', item.category, item.pieces, item.updatedAt];
       if (rowMap[item.key]) {
-        sheet.getRange(rowMap[item.key], 1, 1, 11).setValues([vals]);
-      } else {
+        if (Number(item.pieces) === 0) {
+          sheet.deleteRow(rowMap[item.key]);
+        } else {
+          sheet.getRange(rowMap[item.key], 1, 1, 11).setValues([vals]);
+        }
+      } else if (Number(item.pieces) > 0) {
         sheet.appendRow(vals);
       }
     });
@@ -1008,18 +906,7 @@ function doPost(e) {
     const DEVICE_ID_KEY = 'vaarlog_device_tag_v1';
     const ACTIVE_DATE_KEY = 'vaarlog_active_date_v1';
     const COUNT100_GREEN_KEY = 'vaarlog_count100_green_v1';
-    const OWNER_ROSTER_KEY = 'vaarlog_owner_roster_v1';
     const CLEAR_CUTOFF_KEY = 'vaarlog_clear_cutoff_v1';
-
-    function isOwnerModeFromUrl() {
-      try {
-        const params = new URLSearchParams(window.location.search);
-        const role = (params.get('role') || params.get('portal') || '').trim().toLowerCase();
-        return role === 'admin' || role === 'owner' || role === 'master';
-      } catch (e) {
-        return false;
-      }
-    }
 
     const CATEGORIES = [
       '1 Vaar',
@@ -1093,10 +980,6 @@ function doPost(e) {
       editingCellMeta: null,
       syncTimer: null,
       isSyncing: false,
-      isOwnerPortal: isOwnerModeFromUrl(),
-      ownerFilterWorker: 'ALL',
-      ownerFilterMainPkg: 'ALL',
-      ownerRoster: [],
       clearCutoffTs: Number(localStorage.getItem(CLEAR_CUTOFF_KEY) || 0),
       pendingPacketsToPush: new Set()
     };
@@ -1105,10 +988,6 @@ function doPost(e) {
     // PERSISTENCE (LOAD & SAVE)
     // =========================================================================
     function loadState() {
-      try {
-        const savedRoster = localStorage.getItem(OWNER_ROSTER_KEY);
-        if (savedRoster) state.ownerRoster = JSON.parse(savedRoster) || [];
-      } catch (e) {}
       try {
         const today = getTodayDDMMYYYY();
         const savedDate = localStorage.getItem(ACTIVE_DATE_KEY);
@@ -1841,19 +1720,9 @@ function doPost(e) {
     // =========================================================================
     // PIVOT SUMMARY & RAW LOG TABLES
     // =========================================================================
-    function getFilteredLogsForView() {
-      if (!state.isOwnerPortal) return state.logs;
-      return state.logs.filter(r => {
-        if (state.ownerFilterWorker !== 'ALL' && (r.deviceId || '') !== state.ownerFilterWorker) return false;
-        if (state.ownerFilterMainPkg !== 'ALL' && String(r.mainPkg) !== state.ownerFilterMainPkg) return false;
-        return true;
-      });
-    }
-
     function getGroupedSubParcelRows() {
       const map = new Map();
-      const sourceLogs = getFilteredLogsForView();
-      sourceLogs.forEach(r => {
+      state.logs.forEach(r => {
         const key = `${r.mainPkg}||${r.subPkg}||${r.polyester ? 1 : 0}||${r.inch44 ? 1 : 0}`;
         if (!map.has(key)) {
           map.set(key, {
@@ -1884,9 +1753,8 @@ function doPost(e) {
     }
 
     function renderTables() {
-      const visibleLogs = getFilteredLogsForView();
+      const visibleLogs = state.logs;
       document.getElementById('tabRawCount').textContent = visibleLogs.length;
-      if (state.isOwnerPortal) renderOwnerPortalDashboard();
 
       // 1. Render Package Summary (Pivot)
       const summaryBody = document.getElementById('summaryTableBody');
@@ -2277,8 +2145,6 @@ function doPost(e) {
         return;
       }
       const shareUrl = new URL(window.location.href);
-      shareUrl.searchParams.delete('role');
-      shareUrl.searchParams.delete('portal');
       shareUrl.searchParams.set('sync', url);
       shareUrl.searchParams.set('dev', state.deviceId);
       const helper = document.getElementById('clipboardHelper');
@@ -2286,169 +2152,10 @@ function doPost(e) {
       helper.select();
       try {
         document.execCommand('copy');
-        showToast(`Worker link copied for "${state.deviceId}" (no Owner access)!`, 'success');
+        showToast(`Worker link copied for "${state.deviceId}"!`, 'success');
       } catch (e) {
         showToast('Could not copy link automatically', 'error');
       }
-    }
-
-    function copyPrivateOwnerLink() {
-      const url = (document.getElementById('syncWebhookInput')?.value || state.syncUrl || '').trim();
-      if (!url) {
-        showToast('Connect your Google Apps Script URL in Sync first', 'error');
-        openSyncModal();
-        return;
-      }
-      const ownerUrl = new URL(window.location.href);
-      ownerUrl.searchParams.set('sync', url);
-      ownerUrl.searchParams.set('dev', 'Owner');
-      ownerUrl.searchParams.set('role', 'admin');
-      const helper = document.getElementById('clipboardHelper');
-      helper.value = ownerUrl.toString();
-      helper.select();
-      try {
-        document.execCommand('copy');
-        showToast('🔒 Private Owner Portal link copied! Keep this link only for yourself.', 'success');
-      } catch (e) {
-        showToast('Could not copy private link', 'error');
-      }
-    }
-
-    function toggleOwnerPortalDrawer() {
-      const sec = document.getElementById('ownerPortalSection');
-      if (sec) sec.classList.toggle('hidden');
-    }
-
-    function setOwnerFilter(type, value) {
-      if (type === 'worker') state.ownerFilterWorker = value;
-      if (type === 'mainPkg') state.ownerFilterMainPkg = value;
-      renderTables();
-    }
-
-    function resetOwnerFilters() {
-      state.ownerFilterWorker = 'ALL';
-      state.ownerFilterMainPkg = 'ALL';
-      renderTables();
-    }
-
-    function generateAndCopyWorkerLinkFromPortal(e) {
-      e.preventDefault();
-      const inp = document.getElementById('portalNewWorkerNameInput');
-      const cleanName = (inp.value || '').trim().replace(/[^a-zA-Z0-9 _-]/g, '').slice(0, 16);
-      if (!cleanName) return;
-      if (!state.syncUrl) {
-        showToast('Connect your Google Sheet URL in Sync first', 'error');
-        openSyncModal();
-        return;
-      }
-      if (!state.ownerRoster.includes(cleanName)) {
-        state.ownerRoster.push(cleanName);
-        try { localStorage.setItem(OWNER_ROSTER_KEY, JSON.stringify(state.ownerRoster)); } catch (err) {}
-      }
-      inp.value = '';
-      copySpecificWorkerLink(cleanName);
-      renderOwnerPortalDashboard();
-    }
-
-    function copySpecificWorkerLink(workerName) {
-      if (!state.syncUrl) {
-        showToast('Connect your Google Sheet URL in Sync first', 'error');
-        return;
-      }
-      const workerUrl = new URL(window.location.href);
-      workerUrl.searchParams.delete('role');
-      workerUrl.searchParams.delete('portal');
-      workerUrl.searchParams.set('sync', state.syncUrl);
-      workerUrl.searchParams.set('dev', workerName);
-      const helper = document.getElementById('clipboardHelper');
-      helper.value = workerUrl.toString();
-      helper.select();
-      try {
-        document.execCommand('copy');
-        showToast(`📋 Copied worker link for "${workerName}" — ready to forward!`, 'success');
-      } catch (e) {
-        showToast('Could not copy worker link', 'error');
-      }
-    }
-
-    function renderOwnerPortalDashboard() {
-      const sec = document.getElementById('ownerPortalSection');
-      const navBtn = document.getElementById('ownerPortalNavBtn');
-      if (!state.isOwnerPortal) return;
-      if (sec) sec.classList.remove('hidden');
-      if (navBtn) navBtn.classList.remove('hidden');
-      document.getElementById('ownerLiveDateBadge').textContent = `Sheet Date: ${getTodayDDMMYYYY()}`;
-
-      let grandPieces = 0;
-      const mainSet = new Set();
-      const packetSet = new Set();
-      const workerTotals = new Map();
-
-      state.logs.forEach(r => {
-        const pcs = Number(r.pieces) || 0;
-        if (pcs <= 0) return;
-        grandPieces += pcs;
-        mainSet.add(String(r.mainPkg));
-        packetSet.add(`${r.mainPkg}||${r.subPkg}||${r.polyester ? 1 : 0}||${r.inch44 ? 1 : 0}`);
-        const w = String(r.deviceId || 'Unknown');
-        workerTotals.set(w, (workerTotals.get(w) || 0) + pcs);
-      });
-
-      document.getElementById('ownerKpiPieces').textContent = grandPieces;
-      document.getElementById('ownerKpiPackets').textContent = packetSet.size;
-      document.getElementById('ownerKpiMainPkgs').textContent = mainSet.size;
-      document.getElementById('ownerKpiWorkers').textContent = workerTotals.size;
-
-      // Worker breakdown list
-      const breakdownEl = document.getElementById('ownerWorkerBreakdownList');
-      if (workerTotals.size === 0) {
-        breakdownEl.innerHTML = '<div class="text-slate-400 py-2">No worker entries synced yet today.</div>';
-      } else {
-        const sortedWorkers = Array.from(workerTotals.entries()).sort((a, b) => b[1] - a[1]);
-        breakdownEl.innerHTML = sortedWorkers.map(([wName, pcs]) => {
-          const pct = grandPieces > 0 ? Math.round((pcs / grandPieces) * 100) : 0;
-          const isSelected = state.ownerFilterWorker === wName;
-          return `
-            <button
-              type="button"
-              onclick="setOwnerFilter('worker', '${isSelected ? 'ALL' : escapeAttr(wName)}')"
-              class="w-full text-left p-2 rounded-lg border transition flex items-center justify-between gap-2 ${isSelected ? 'bg-amber-500/20 border-amber-400' : 'bg-slate-900/70 border-slate-700 hover:border-slate-500'}"
-            >
-              <div class="flex items-center gap-2 min-w-0">
-                <span class="font-extrabold text-white truncate">👤 ${wName}</span>
-                <span class="text-[10px] text-slate-400">(${pct}%)</span>
-              </div>
-              <span class="mono font-extrabold text-amber-300 shrink-0">${pcs} pcs</span>
-            </button>`;
-        }).join('');
-      }
-
-      // Saved Roster chips
-      const allKnownWorkers = Array.from(new Set([...state.ownerRoster, ...Array.from(workerTotals.keys())])).filter(w => w && w !== 'Owner');
-      const chipsEl = document.getElementById('portalSavedRosterChips');
-      if (allKnownWorkers.length === 0) {
-        chipsEl.innerHTML = '<span class="text-[11px] text-slate-400">Add worker names above to keep 1-tap copy buttons here.</span>';
-      } else {
-        chipsEl.innerHTML = allKnownWorkers.map(w => `
-          <button type="button" onclick="copySpecificWorkerLink('${escapeAttr(w)}')" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-700 border border-slate-600 text-[11px] font-bold text-emerald-300 flex items-center gap-1 transition">
-            <span>🔗 ${w}</span>
-          </button>
-        `).join('');
-      }
-
-      // Populate Filter Dropdowns
-      const workerSel = document.getElementById('ownerFilterWorker');
-      const mainSel = document.getElementById('ownerFilterMainPkg');
-      const workerOptions = ['<option value="ALL">All Workers</option>', ...Array.from(workerTotals.keys()).map(w => `<option value="${escapeAttr(w)}" ${state.ownerFilterWorker === w ? 'selected' : ''}>👤 ${w}</option>`)];
-      workerSel.innerHTML = workerOptions.join('');
-
-      const mainOptions = ['<option value="ALL">All Main Packages</option>', ...Array.from(mainSet).map(m => `<option value="${escapeAttr(m)}" ${state.ownerFilterMainPkg === m ? 'selected' : ''}>Main #${m}</option>`)];
-      mainSel.innerHTML = mainOptions.join('');
-
-      const activeFilters = [];
-      if (state.ownerFilterWorker !== 'ALL') activeFilters.push(`Worker: ${state.ownerFilterWorker}`);
-      if (state.ownerFilterMainPkg !== 'ALL') activeFilters.push(`Main #${state.ownerFilterMainPkg}`);
-      document.getElementById('ownerFilterStatusLabel').textContent = activeFilters.length ? `Filtered by ${activeFilters.join(' • ')}` : `Showing all ${state.logs.length} entries`;
     }
 
     function disconnectSync() {
@@ -2619,130 +2326,6 @@ function doPost(e) {
       await pushEntriesToCloud();
       await pullEntriesFromCloud();
       showToast('Pushed open packet & synced with Google Sheet!', 'success');
-    }
-    }
-
-    function buildSyncPayloadEntries() {
-      const grouped = getGroupedSubParcelRows();
-      const now = Date.now();
-      const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-      const entries = [];
-      grouped.forEach(g => {
-        const devTag = g.devices && g.devices.size > 0 ? Array.from(g.devices).join('+') : state.deviceId;
-        const catPairs = [
-          ['1 Vaar', g.c1],
-          ['2 Vaar', g.c2],
-          ['3 Vaar', g.c3],
-          ['4 Vaar Allover', g.c4All],
-          ['4 Vaar Border', g.c4Brd]
-        ];
-        catPairs.forEach(([cat, pcs]) => {
-          entries.push({
-            key: `${g.mainPkg}||${g.subPkg}||${g.polyester ? 1 : 0}||${g.inch44 ? 1 : 0}||${cat}`,
-            time: timeStr,
-            mainPkg: g.mainPkg,
-            subPkg: g.subPkg,
-            deviceId: devTag,
-            polyester: g.polyester,
-            inch44: g.inch44,
-            category: cat,
-            pieces: pcs,
-            updatedAt: now
-          });
-        });
-      });
-      return entries;
-    }
-
-    async function pushEntriesToCloud() {
-      if (!state.syncUrl) return;
-      try {
-        const entries = buildSyncPayloadEntries();
-        await fetch(state.syncUrl, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ entries })
-        });
-        updateSyncStatusUI(`Synced at ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })} (${state.deviceId})`);
-      } catch (err) {
-        console.warn('Sync push failed:', err);
-      }
-    }
-
-    async function pullEntriesFromCloud() {
-      if (!state.syncUrl || state.isSyncing) return;
-      state.isSyncing = true;
-      try {
-        const res = await fetch(`${state.syncUrl}?t=${Date.now()}`);
-        const data = await res.json();
-        if (data && data.ok && Array.isArray(data.entries)) {
-          mergeCloudEntries(data.entries);
-          updateSyncStatusUI(`Live (${state.deviceId}) • ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`);
-        }
-      } catch (err) {
-        console.warn('Sync pull failed:', err);
-      } finally {
-        state.isSyncing = false;
-      }
-    }
-
-    function mergeCloudEntries(cloudEntries) {
-      if (!Array.isArray(cloudEntries) || cloudEntries.length === 0) return;
-      let changed = false;
-      cloudEntries.forEach(item => {
-        if (!item || !item.mainPkg || !item.subPkg || !item.category) return;
-        const localMatching = state.logs.filter(r =>
-          r.mainPkg === String(item.mainPkg) &&
-          r.subPkg === String(item.subPkg) &&
-          Boolean(r.polyester) === Boolean(item.polyester) &&
-          Boolean(r.inch44) === Boolean(item.inch44) &&
-          r.category === String(item.category)
-        );
-        const localSum = localMatching.reduce((s, r) => s + (Number(r.pieces) || 0), 0);
-        const cloudPieces = Number(item.pieces) || 0;
-
-        if (localSum !== cloudPieces) {
-          state.logs = state.logs.filter(r => !(
-            r.mainPkg === String(item.mainPkg) &&
-            r.subPkg === String(item.subPkg) &&
-            Boolean(r.polyester) === Boolean(item.polyester) &&
-            Boolean(r.inch44) === Boolean(item.inch44) &&
-            r.category === String(item.category)
-          ));
-          if (cloudPieces > 0) {
-            state.logs.push({
-              id: `R-SYNC-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-              batchId: `B-SYNC-${item.updatedAt || Date.now()}`,
-              time: item.time || new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-              mainPkg: String(item.mainPkg),
-              subPkg: String(item.subPkg),
-              deviceId: String(item.deviceId || 'Cloud'),
-              polyester: Boolean(item.polyester),
-              inch44: Boolean(item.inch44),
-              category: String(item.category),
-              pieces: cloudPieces
-            });
-          }
-          changed = true;
-        }
-      });
-
-      if (changed) {
-        saveState();
-        updateContextUI();
-        renderTables();
-      }
-    }
-
-    async function syncNowManual() {
-      if (!state.syncUrl) {
-        showToast('Paste your Web App URL first', 'error');
-        return;
-      }
-      await pushEntriesToCloud();
-      await pullEntriesFromCloud();
-      showToast('Synced with Google Sheet!', 'success');
     }
 
     function startSyncPolling() {
