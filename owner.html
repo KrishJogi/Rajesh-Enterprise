@@ -333,6 +333,49 @@
   <!-- MODAL 2: GOOGLE SHEET CONNECTION & SCRIPT SETUP -->
   <div id="setupModal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
     <div class="bg-white rounded-2xl max-w-xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold">Google Sheet &amp; Worker URL Setup</h3>
+          <p class="text-xs text-slate-400 mt-0.5">Connect your Apps Script Web App URL and verify your worker app URL.</p>
+        </div>
+        <button type="button" onclick="closeModal('setupModal')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold">✕</button>
+      </div>
+
+      <form onsubmit="saveSetupConfig(event)" class="p-4 sm:p-5 overflow-y-auto space-y-3.5 text-xs">
+        <div>
+          <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-600 mb-1">Google Sheets Web App URL (/exec)</label>
+          <input
+            id="setupWebhookInput"
+            type="url"
+            required
+            placeholder="https://script.google.com/macros/s/.../exec"
+            class="mono w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500"
+          />
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-600 mb-1">Worker App URL (index.html)</label>
+          <input
+            id="setupWorkerBaseInput"
+            type="url"
+            required
+            placeholder="https://krishjogi.github.io/Rajesh-Enterprise/index.html"
+            class="mono w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500"
+          />
+        </div>
+
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="closeModal('setupModal')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold shadow-xs">Save &amp; Connect</button>
+        </div>
+
+        <div class="pt-3 border-t border-slate-200 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-600">Google Apps Script (Auto DD-MM-YYYY Tabs)</span>
+            <button type="button" onclick="copyAppsScriptCode()" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold">
+              📋 Copy Script
+            </button>
+          </div>
           <textarea id="appsScriptBox" readonly rows="8" class="mono w-full p-2 rounded-lg bg-slate-900 text-emerald-300 text-[10px] leading-relaxed focus:outline-none">function getTargetSheet_(ss, tabName, createIfMissing) {
   var tz = ss.getSpreadsheetTimeZone() || 'Asia/Kolkata';
   var name = tabName || Utilities.formatDate(new Date(), tz, 'dd-MM-yyyy');
