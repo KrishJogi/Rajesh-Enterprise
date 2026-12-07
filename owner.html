@@ -213,6 +213,14 @@
           >
             Audit Log (<span id="auditCountBadge">0</span>)
           </button>
+          <button
+            id="ownerTabDirectBtn"
+            type="button"
+            onclick="switchOwnerTab('direct')"
+            class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition"
+          >
+            Direct Sequence (<span id="directSeqCountBadge">0</span>)
+          </button>
         </div>
 
         <div class="flex flex-wrap items-center gap-1.5">
@@ -317,6 +325,26 @@
           <tbody id="ownerAuditBody" class="divide-y divide-slate-100 text-xs sm:text-sm">
             <tr>
               <td colspan="8" class="py-10 text-center text-slate-400">No audit entries yet.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- DIRECT SEQUENCE LOG TABLE -->
+      <div id="ownerDirectPanel" class="hidden overflow-x-auto max-h-[520px]">
+        <table class="w-full text-left border-collapse">
+          <thead class="bg-slate-100 sticky top-0 z-10 border-b border-slate-200 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+            <tr>
+              <th class="py-2.5 px-3">Direct #</th>
+              <th class="py-2.5 px-3">Packet Label</th>
+              <th class="py-2.5 px-3">Worker</th>
+              <th class="py-2.5 px-3">Status</th>
+              <th class="py-2.5 px-3 text-right">Logged Pieces</th>
+            </tr>
+          </thead>
+          <tbody id="ownerDirectBody" class="divide-y divide-slate-100 text-xs sm:text-sm">
+            <tr>
+              <td colspan="5" class="py-10 text-center text-slate-400">No Direct packets reserved or logged yet.</td>
             </tr>
           </tbody>
         </table>
@@ -429,6 +457,7 @@
 
     let currentDayTab = getTodayDDMMYYYY();
     let entries = [];
+    let usedDirectNumbers = [];
     let selectedPacketPrefixes = new Set();
     let workerFilter = 'ALL';
     let mainFilter = 'ALL';
@@ -441,37 +470,18 @@
   var tz = ss.getSpreadsheetTimeZone() || 'Asia/Kolkata';
   var reqTab = (e && e.parameter && e.parameter.tab) ? String(e.parameter.tab) : '';
   var dayTab = reqTab || Utilities.formatDate(new Date(), tz, 'dd-MM-yyyy');
-  var auditSheet = getAuditSheet_(ss, dayTab);
-  var tabs = ss.getSheets()
-    .map(function(s) { return s.getName(); })
-    .filter(function(n) { return n.indexOf('Audit_') !== 0 && n.indexOf('DirectSeq_') !== 0; });
+  var sheet = ss.getSheetByName(dayTab);
+  var tabs = ss.getSheets().map(function(s) { return s.getName(); });
 
-  var rows = auditSheet.getDataRange().getValues();
-  var out = [];
-  for (var i = 1; i < rows.length; i++) {
-    out.push({
-      key: rows[i][0],
-      date: rows[i][1],
-      time: rows[i][2],
-      mainPkg: String(rows[i][3] || ''),
-      subPkg: String(rows[i][4] || ''),
-      deviceId: String(rows[i][5] || ''),
-      polyester: rows[i][6] === true || rows[i][6] === 'Yes',
-      inch44: rows[i][7] === true || rows[i][7] === 'Yes',
-      category: String(rows[i][8] || ''),
-      pieces: Number(rows[i][9]) || 0,
-      updatedAt: Number(rows[i][10]) || 0
-    });
-  }
-
-  var usedObj = getUsedDirectNumbers_(ss, dayTab, auditSheet);
+  var parsed = sheet ? readPivotSheetEntries_(sheet, dayTab) : { entries: [], usedDirect: {} };
+  var usedObj = getUsedDirectNumbers_(dayTab, parsed.usedDirect);
   var usedNums = Object.keys(usedObj).map(function(k) { return Number(k); }).sort(function(a, b) { return a - b; });
 
   return ContentService.createTextOutput(JSON.stringify({
     ok: true,
     tab: dayTab,
     tabs: tabs,
-    entries: out,
+    entries: parsed.entries,
     usedDirectNumbers: usedNums
   })).setMimeType(ContentService.MimeType.JSON);
 }
@@ -486,26 +496,23 @@ function doPost(e) {
     var targetTab = payload.tab || Utilities.formatDate(new Date(), tz, 'dd-MM-yyyy');
 
     if (payload.action === 'deleteTab') {
-      var delPivot = ss.getSheetByName(targetTab);
-      var delAudit = ss.getSheetByName('Audit_' + targetTab);
-      var delSeq = ss.getSheetByName('DirectSeq_' + targetTab);
-      if (delAudit) ss.deleteSheet(delAudit);
-      if (delSeq) ss.deleteSheet(delSeq);
-      if (delPivot) {
+      var delSheet = ss.getSheetByName(targetTab);
+      if (delSheet) {
         if (ss.getSheets().length > 1) {
-          ss.deleteSheet(delPivot);
+          ss.deleteSheet(delSheet);
         } else {
-          formatPivotHeaders_(delPivot);
+          formatPivotHeaders_(delSheet);
         }
       }
+      clearDirectSequenceState_(targetTab);
       return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
     }
 
     var pivotSheet = getTargetSheet_(ss, targetTab);
-    var auditSheet = getAuditSheet_(ss, targetTab);
 
     if (payload.action === 'reserveDirect') {
-      var nextNum = allocateNextDirectNumber_(ss, targetTab, auditSheet, payload.deviceId || '', payload.minCandidate || 1);
+      var parsedForRes = readPivotSheetEntries_(pivotSheet, targetTab);
+      var nextNum = allocateNextDirectNumber_(targetTab, parsedForRes.usedDirect, payload.deviceId || '', payload.minCandidate || 1);
       return ContentService.createTextOutput(JSON.stringify({
         ok: true,
         directNum: nextNum,
@@ -513,21 +520,22 @@ function doPost(e) {
       })).setMimeType(ContentService.MimeType.JSON);
     }
 
-    var existing = auditSheet.getDataRange().getValues();
-    var rowMap = {};
-    for (var r = 1; r < existing.length; r++) {
-      var k = String(existing[r][0] || '');
-      if (k) rowMap[k] = existing[r].slice();
-    }
+    var parsedCurrent = readPivotSheetEntries_(pivotSheet, targetTab);
+    var entryMap = {};
+    parsedCurrent.entries.forEach(function(item) {
+      if (item.key && (Number(item.pieces) || 0) > 0) {
+        entryMap[item.key] = item;
+      }
+    });
 
     if (payload.action === 'deletePrefixes' && Array.isArray(payload.prefixes)) {
       var prefixes = payload.prefixes;
-      Object.keys(rowMap).forEach(function(k) {
-        var row = rowMap[k];
-        var pktPrefix = String(row[3] || 'UNSET') + '||' + String(row[4] || '') + '||' + (row[6] === true || row[6] === 'Yes' ? 1 : 0) + '||' + (row[7] === true || row[7] === 'Yes' ? 1 : 0);
+      Object.keys(entryMap).forEach(function(k) {
+        var row = entryMap[k];
+        var pktPrefix = String(row.mainPkg || 'UNSET') + '||' + String(row.subPkg || '') + '||' + (row.polyester ? 1 : 0) + '||' + (row.inch44 ? 1 : 0);
         for (var p = 0; p < prefixes.length; p++) {
           if (k.indexOf(prefixes[p] + '||') === 0 || pktPrefix === prefixes[p]) {
-            delete rowMap[k];
+            delete entryMap[k];
             break;
           }
         }
@@ -541,32 +549,26 @@ function doPost(e) {
       if (!key) continue;
       var pcs = Number(item.pieces) || 0;
       if (pcs <= 0) {
-        delete rowMap[key];
+        delete entryMap[key];
       } else {
-        rowMap[key] = [
-          key,
-          item.date || targetTab,
-          item.time || '',
-          String(item.mainPkg || 'UNSET'),
-          String(item.subPkg || ''),
-          String(item.deviceId || ''),
-          item.polyester ? 'Yes' : 'No',
-          item.inch44 ? 'Yes' : 'No',
-          String(item.category || ''),
-          pcs,
-          Number(item.updatedAt) || Date.now()
-        ];
+        entryMap[key] = {
+          key: key,
+          date: item.date || targetTab,
+          time: item.time || '',
+          mainPkg: String(item.mainPkg || 'UNSET'),
+          subPkg: String(item.subPkg || ''),
+          deviceId: String(item.deviceId || ''),
+          polyester: Boolean(item.polyester),
+          inch44: Boolean(item.inch44),
+          category: String(item.category || ''),
+          pieces: pcs,
+          updatedAt: Number(item.updatedAt) || Date.now()
+        };
       }
     }
 
-    auditSheet.clearContents();
-    auditSheet.appendRow(['Key', 'Date', 'Time', 'Main_Pkg', 'Sub_Packet', 'Device_ID', 'Polyester', 'Width_44', 'Category', 'Pieces', 'Updated_At']);
-    var outRows = Object.keys(rowMap).map(function(k) { return rowMap[k]; });
-    if (outRows.length > 0) {
-      auditSheet.getRange(2, 1, outRows.length, 11).setValues(outRows);
-    }
-
-    rebuildPivotSheetFromAudit_(pivotSheet, outRows);
+    var outEntries = Object.keys(entryMap).map(function(k) { return entryMap[k]; });
+    rebuildPivotSheetFromEntries_(pivotSheet, outEntries);
     return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
   } finally {
     lock.releaseLock();
@@ -577,8 +579,10 @@ function getTargetSheet_(ss, dayTab) {
   var sheet = ss.getSheetByName(dayTab);
   if (!sheet) {
     sheet = ss.insertSheet(dayTab);
+    formatPivotHeaders_(sheet);
+  } else if (sheet.getLastRow() === 0) {
+    formatPivotHeaders_(sheet);
   }
-  formatPivotHeaders_(sheet);
   return sheet;
 }
 
@@ -589,72 +593,146 @@ function formatPivotHeaders_(sheet) {
   sheet.getRange('1:1').setFontWeight('bold').setBackground('#e2e8f0');
 }
 
-function getAuditSheet_(ss, dayTab) {
-  var name = 'Audit_' + dayTab;
-  var sheet = ss.getSheetByName(name);
-  if (!sheet) {
-    sheet = ss.insertSheet(name);
-    sheet.appendRow(['Key', 'Date', 'Time', 'Main_Pkg', 'Sub_Packet', 'Device_ID', 'Polyester', 'Width_44', 'Category', 'Pieces', 'Updated_At']);
-    sheet.setFrozenRows(1);
+function parseWorkerAndTags_(tagStr) {
+  var parts = String(tagStr || '').split('•').map(function(s) { return s.trim(); }).filter(Boolean);
+  var isPoly = false;
+  var is44 = false;
+  var workers = [];
+  for (var i = 0; i < parts.length; i++) {
+    if (parts[i] === 'Poly') isPoly = true;
+    else if (parts[i] === '44"') is44 = true;
+    else workers.push(parts[i]);
   }
-  return sheet;
+  return {
+    deviceId: workers.join(', '),
+    polyester: isPoly,
+    inch44: is44
+  };
 }
 
-function getDirectCounterSheet_(ss, dayTab) {
-  var name = 'DirectSeq_' + dayTab;
-  var sheet = ss.getSheetByName(name);
-  if (!sheet) {
-    sheet = ss.insertSheet(name);
-    sheet.appendRow(['Direct_Num', 'Sub_Packet', 'Device_ID', 'Reserved_At']);
-    sheet.setFrozenRows(1);
+function readPivotSheetEntries_(sheet, dayTab) {
+  var entries = [];
+  var usedDirect = {};
+  var values = sheet.getDataRange().getValues();
+  if (!values || values.length <= 1) {
+    return { entries: entries, usedDirect: usedDirect };
   }
-  return sheet;
-}
 
-function getUsedDirectNumbers_(ss, dayTab, auditSheet) {
-  var used = {};
-  var seqSheet = getDirectCounterSheet_(ss, dayTab);
-  var seqRows = seqSheet.getDataRange().getValues();
-  for (var s = 1; s < seqRows.length; s++) {
-    var n1 = parseInt(seqRows[s][0], 10) || 0;
-    if (n1 > 0) used[n1] = true;
-  }
-  if (auditSheet) {
-    var rows = auditSheet.getDataRange().getValues();
-    for (var i = 1; i < rows.length; i++) {
-      var m = String(rows[i][4] || '').match(/^Direct\\s+(\\d+)/i);
-      if (m) {
-        var n2 = parseInt(m[1], 10) || 0;
-        if (n2 > 0) used[n2] = true;
+  var catCols = [
+    { colIdx: 3, cat: '1 Vaar' },
+    { colIdx: 4, cat: '2 Vaar' },
+    { colIdx: 5, cat: '3 Vaar' },
+    { colIdx: 6, cat: '4 Vaar Allover' },
+    { colIdx: 7, cat: '4 Vaar Border' }
+  ];
+
+  for (var r = 1; r < values.length; r++) {
+    var mainPkg = String(values[r][0] || '').trim();
+    if (!mainPkg || mainPkg.indexOf('TOTAL') === 0) continue;
+    var subPkg = String(values[r][1] || '').trim();
+    var meta = parseWorkerAndTags_(values[r][2]);
+    var pFlag = meta.polyester ? 1 : 0;
+    var iFlag = meta.inch44 ? 1 : 0;
+
+    var dm = subPkg.match(/^Direct\\s+(\\d+)/i);
+    if (dm) {
+      var dNum = parseInt(dm[1], 10) || 0;
+      if (dNum > 0) usedDirect[dNum] = true;
+    }
+
+    for (var c = 0; c < catCols.length; c++) {
+      var pcs = Number(values[r][catCols[c].colIdx]) || 0;
+      if (pcs > 0) {
+        var prefix = (mainPkg || 'UNSET') + '||' + subPkg + '||' + pFlag + '||' + iFlag;
+        entries.push({
+          key: prefix + '||' + catCols[c].cat,
+          date: dayTab,
+          time: '',
+          mainPkg: mainPkg || 'UNSET',
+          subPkg: subPkg,
+          deviceId: meta.deviceId,
+          polyester: meta.polyester,
+          inch44: meta.inch44,
+          category: catCols[c].cat,
+          pieces: pcs,
+          updatedAt: 0
+        });
       }
     }
   }
-  return used;
+
+  return { entries: entries, usedDirect: usedDirect };
 }
 
-function allocateNextDirectNumber_(ss, dayTab, auditSheet, devId, minCandidate) {
-  var used = getUsedDirectNumbers_(ss, dayTab, auditSheet);
+function getDirectSeqKey_(dayTab) {
+  return 'VAARLOG_DIRECT_SEQ_' + String(dayTab || '');
+}
+
+function clearDirectSequenceState_(dayTab) {
+  var key = getDirectSeqKey_(dayTab);
+  try { CacheService.getScriptCache().remove(key); } catch (e) {}
+  try { PropertiesService.getScriptProperties().deleteProperty(key); } catch (e) {}
+}
+
+function readReservedDirectNumbers_(dayTab) {
+  var key = getDirectSeqKey_(dayTab);
+  var raw = '';
+  try { raw = CacheService.getScriptCache().get(key) || ''; } catch (e) {}
+  if (!raw) {
+    try { raw = PropertiesService.getScriptProperties().getProperty(key) || ''; } catch (e) {}
+  }
+  var map = {};
+  if (raw) {
+    raw.split(',').forEach(function(token) {
+      var n = parseInt(token, 10) || 0;
+      if (n > 0) map[n] = true;
+    });
+  }
+  return map;
+}
+
+function saveReservedDirectNumbers_(dayTab, usedMap) {
+  var key = getDirectSeqKey_(dayTab);
+  var list = Object.keys(usedMap).map(function(k) { return parseInt(k, 10) || 0; }).filter(function(n) { return n > 0; });
+  var serialized = list.join(',');
+  try { CacheService.getScriptCache().put(key, serialized, 21600); } catch (e) {}
+  try { PropertiesService.getScriptProperties().setProperty(key, serialized); } catch (e) {}
+}
+
+function getUsedDirectNumbers_(dayTab, sheetUsedMap) {
+  var combined = readReservedDirectNumbers_(dayTab);
+  if (sheetUsedMap) {
+    Object.keys(sheetUsedMap).forEach(function(k) {
+      var n = parseInt(k, 10) || 0;
+      if (n > 0) combined[n] = true;
+    });
+  }
+  return combined;
+}
+
+function allocateNextDirectNumber_(dayTab, sheetUsedMap, devId, minCandidate) {
+  var used = getUsedDirectNumbers_(dayTab, sheetUsedMap);
   var candidate = Math.max(1, parseInt(minCandidate, 10) || 1);
   while (used[candidate]) {
     candidate += 1;
   }
-  var seqSheet = getDirectCounterSheet_(ss, dayTab);
-  seqSheet.appendRow([candidate, 'Direct ' + candidate, devId || '', new Date().toISOString()]);
+  used[candidate] = true;
+  saveReservedDirectNumbers_(dayTab, used);
   return candidate;
 }
 
-function rebuildPivotSheetFromAudit_(pivotSheet, auditRows) {
+function rebuildPivotSheetFromEntries_(pivotSheet, entryList) {
   formatPivotHeaders_(pivotSheet);
   var pktMap = {};
-  for (var i = 0; i < auditRows.length; i++) {
-    var r = auditRows[i];
-    var mainPkg = String(r[3] || 'UNSET');
-    var subPkg = String(r[4] || '');
-    var worker = String(r[5] || '');
-    var isPoly = r[6] === true || r[6] === 'Yes';
-    var is44 = r[7] === true || r[7] === 'Yes';
-    var cat = String(r[8] || '');
-    var pcs = Number(r[9]) || 0;
+  for (var i = 0; i < entryList.length; i++) {
+    var r = entryList[i];
+    var mainPkg = String(r.mainPkg || 'UNSET');
+    var subPkg = String(r.subPkg || '');
+    var worker = String(r.deviceId || '');
+    var isPoly = Boolean(r.polyester);
+    var is44 = Boolean(r.inch44);
+    var cat = String(r.category || '');
+    var pcs = Number(r.pieces) || 0;
     if (pcs <= 0) continue;
 
     var key = mainPkg + '||' + subPkg + '||' + (isPoly ? 1 : 0) + '||' + (is44 ? 1 : 0);
@@ -669,7 +747,12 @@ function rebuildPivotSheetFromAudit_(pivotSheet, auditRows) {
       };
     }
     var g = pktMap[key];
-    if (worker) g.workers[worker] = true;
+    if (worker) {
+      worker.split(',').forEach(function(wPart) {
+        var cleanW = wPart.trim();
+        if (cleanW) g.workers[cleanW] = true;
+      });
+    }
     if (cat === '1 Vaar') g.c1 += pcs;
     else if (cat === '2 Vaar') g.c2 += pcs;
     else if (cat === '3 Vaar') g.c3 += pcs;
@@ -939,6 +1022,65 @@ function rebuildPivotSheetFromAudit_(pivotSheet, auditRows) {
             </tr>`;
         }).join('');
       }
+
+      // Direct Sequence separate tab view (uses underlying Direct N numbers & audit entries)
+      const directMap = new Map();
+      (Array.isArray(usedDirectNumbers) ? usedDirectNumbers : []).forEach(n => {
+        const num = Number(n) || 0;
+        if (num > 0) {
+          directMap.set(num, {
+            num,
+            label: `Direct ${num}`,
+            workers: new Set(),
+            pieces: 0,
+            reservedOnly: true
+          });
+        }
+      });
+
+      allValid.forEach(r => {
+        const m = String(r.subPkg || '').match(/^Direct\s+(\d+)/i);
+        if (!m) return;
+        const num = parseInt(m[1], 10) || 0;
+        if (num <= 0) return;
+        if (!directMap.has(num)) {
+          directMap.set(num, {
+            num,
+            label: `Direct ${num}`,
+            workers: new Set(),
+            pieces: 0,
+            reservedOnly: false
+          });
+        }
+        const item = directMap.get(num);
+        if (r.deviceId) item.workers.add(String(r.deviceId));
+        item.pieces += Number(r.pieces) || 0;
+        item.reservedOnly = false;
+      });
+
+      const directRows = Array.from(directMap.values()).sort((a, b) => a.num - b.num);
+      document.getElementById('directSeqCountBadge').textContent = directRows.length;
+      const dBody = document.getElementById('ownerDirectBody');
+      if (dBody) {
+        if (directRows.length === 0) {
+          dBody.innerHTML = '<tr><td colspan="5" class="py-10 text-center text-slate-400">No Direct packets reserved or logged yet.</td></tr>';
+        } else {
+          dBody.innerHTML = directRows.map(d => {
+            const wText = Array.from(d.workers).join(', ') || '—';
+            const statusBadge = d.pieces > 0
+              ? '<span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold">Logged</span>'
+              : '<span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-bold">Reserved</span>';
+            return `
+              <tr class="hover:bg-slate-50">
+                <td class="py-2 px-3 mono font-bold text-slate-700">#${d.num}</td>
+                <td class="py-2 px-3 mono font-bold text-sky-700">${escapeHtml(d.label)}</td>
+                <td class="py-2 px-3 font-bold text-indigo-700">${escapeHtml(wText)}</td>
+                <td class="py-2 px-3">${statusBadge}</td>
+                <td class="py-2 px-3 text-right mono font-extrabold">${d.pieces}</td>
+              </tr>`;
+          }).join('');
+        }
+      }
     }
 
     async function pullFromSheet(showToastFlag = false) {
@@ -952,6 +1094,7 @@ function rebuildPivotSheetFromAudit_(pivotSheet, auditRows) {
         const data = await res.json();
         if (data && data.ok) {
           entries = Array.isArray(data.entries) ? data.entries : [];
+          usedDirectNumbers = Array.isArray(data.usedDirectNumbers) ? data.usedDirectNumbers : [];
           if (Array.isArray(data.tabs) && data.tabs.length > 0) {
             const sel = document.getElementById('dayTabSelect');
             const today = getTodayDDMMYYYY();
@@ -989,19 +1132,25 @@ function rebuildPivotSheetFromAudit_(pivotSheet, auditRows) {
       activeOwnerTab = tab;
       const pPanel = document.getElementById('ownerPivotPanel');
       const aPanel = document.getElementById('ownerAuditPanel');
+      const dPanel = document.getElementById('ownerDirectPanel');
       const pBtn = document.getElementById('ownerTabPivotBtn');
       const aBtn = document.getElementById('ownerTabAuditBtn');
-      if (tab === 'pivot') {
-        pPanel.classList.remove('hidden');
-        aPanel.classList.add('hidden');
-        pBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-2xs transition';
-        aBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
-      } else {
-        pPanel.classList.add('hidden');
-        aPanel.classList.remove('hidden');
-        aBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-2xs transition';
-        pBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
-      }
+      const dBtn = document.getElementById('ownerTabDirectBtn');
+
+      pPanel.classList.toggle('hidden', tab !== 'pivot');
+      aPanel.classList.toggle('hidden', tab !== 'audit');
+      dPanel.classList.toggle('hidden', tab !== 'direct');
+
+      pBtn.className = tab === 'pivot'
+        ? 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-2xs transition'
+        : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+      aBtn.className = tab === 'audit'
+        ? 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-2xs transition'
+        : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+      dBtn.className = tab === 'direct'
+        ? 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-2xs transition'
+        : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+    }
     }
 
     function togglePacketSelection(prefix, checked) {
