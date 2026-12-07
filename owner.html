@@ -932,7 +932,7 @@ function doPost(e) {
           return `
             <tr class="${isChecked ? 'bg-rose-50/60' : 'hover:bg-slate-50'} transition-colors">
               <td class="py-2.5 px-3 text-center">
-                <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="togglePacketSelection('${escapeAttr(pktPrefix)}', this.checked)" class="rounded border-slate-300 text-rose-600 focus:ring-rose-500" />
+                <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="togglePacketSelection('${escapeAttr(pktPrefix)}', this.checked)" class="w-4 h-4 cursor-pointer rounded border-slate-300 text-rose-600 focus:ring-rose-500" />
               </td>
               <td class="py-2.5 px-3 mono font-bold text-amber-700">${g.mainPkg}</td>
               <td class="py-2.5 px-3 mono font-bold ${g.subPkg.startsWith('Direct') ? 'text-slate-600' : 'text-sky-700'}">${g.subPkg}</td>
@@ -1065,6 +1065,10 @@ function doPost(e) {
     // =========================================================================
     // SUPERVISOR MULTI-SELECT & DAY SHEET DELETION
     // =========================================================================
+    function getRowPacketPrefix(r) {
+      return `${String(r.mainPkg || '')}||${String(r.subPkg || '')}||${r.polyester ? 1 : 0}||${r.inch44 ? 1 : 0}||`;
+    }
+
     function togglePacketSelection(prefix, checked) {
       if (checked) ownerState.selectedPacketPrefixes.add(prefix);
       else ownerState.selectedPacketPrefixes.delete(prefix);
@@ -1131,15 +1135,23 @@ function doPost(e) {
             body: JSON.stringify({ action: 'deleteTab', tab })
           });
           showToast(`Deleted "${tab}" sheet tab in Google Sheets!`, 'success');
-          setTimeout(pullFromSheet, 1200);
+          setTimeout(pullFromSheet, 1500);
         } catch (err) {
           showToast('Failed to delete sheet tab', 'error');
         }
       } else {
         const prefixes = Array.from(ownerState.selectedPacketPrefixes);
+        const matchedKeys = ownerState.entries
+          .filter(r => {
+            const p = getRowPacketPrefix(r);
+            return prefixes.some(pref => p === pref || String(r.key || '').startsWith(pref));
+          })
+          .map(r => r.key)
+          .filter(Boolean);
+
         ownerState.entries = ownerState.entries.filter(r => {
-          const rowKey = `${r.mainPkg}||${r.subPkg}||${r.polyester ? 1 : 0}||${r.inch44 ? 1 : 0}||${r.category}`;
-          return !prefixes.some(p => rowKey.startsWith(p));
+          const p = getRowPacketPrefix(r);
+          return !prefixes.some(pref => p === pref || String(r.key || '').startsWith(pref));
         });
         ownerState.selectedPacketPrefixes.clear();
         renderDashboard();
@@ -1148,9 +1160,15 @@ function doPost(e) {
             method: 'POST',
             mode: 'no-cors',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: 'deletePrefixes', tab, prefixes })
+            body: JSON.stringify({
+              action: 'deletePrefixes',
+              tab,
+              prefixes,
+              deleteKeys: matchedKeys
+            })
           });
           showToast(`Deleted ${prefixes.length} packet(s) from Google Sheet!`, 'success');
+          setTimeout(pullFromSheet, 1500);
         } catch (err) {
           showToast('Failed to delete selected rows', 'error');
         }
