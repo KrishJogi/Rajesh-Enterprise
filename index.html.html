@@ -1,0 +1,1479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="VaarLog" />
+  <title>VaarLog — Textile Voice & Sheet Counter</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    @keyframes flashGreen {
+      0% { background-color: rgba(16, 185, 129, 0.32); }
+      100% { background-color: transparent; }
+    }
+    @keyframes flashRed {
+      0% { background-color: rgba(239, 68, 68, 0.35); }
+      100% { background-color: transparent; }
+    }
+    .animate-flash-green {
+      animation: flashGreen 0.55s ease-out;
+    }
+    .animate-flash-red {
+      animation: flashRed 0.6s ease-out;
+    }
+    @keyframes pulseMic {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); }
+      50% { transform: scale(1.03); box-shadow: 0 0 0 12px rgba(239, 68, 68, 0); }
+    }
+    .mic-active {
+      animation: pulseMic 1.6s infinite;
+    }
+    /* Hide scrollbars cleanly where needed */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- Screen Flash Overlay for Peripheral Visual Confirmation -->
+  <div id="screenFlash" class="fixed inset-0 pointer-events-none z-50 transition-colors"></div>
+
+  <!-- Toast Notification Banner -->
+  <div id="toastBanner" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 hidden max-w-md w-[92%] px-4 py-3 rounded-xl shadow-xl text-sm font-semibold flex items-center justify-between gap-3 transition-all">
+    <span id="toastText"></span>
+    <button onclick="hideToast()" class="text-xs opacity-80 hover:opacity-100 px-2 py-1 rounded bg-black/10">OK</button>
+  </div>
+
+  <!-- Top App Header -->
+  <header class="bg-slate-900 text-white px-4 py-3 shadow-md sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-emerald-500 text-slate-950 font-extrabold flex items-center justify-center text-lg shadow-inner">
+          V
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-extrabold text-base sm:text-lg tracking-tight leading-none">VaarLog</h1>
+            <span class="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Floor Prototype</span>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-0.5">Hands-Free Voice & Tap Sheet Logger</p>
+        </div>
+      </div>
+
+      <!-- Audio Mode & Language Controls -->
+      <div class="flex items-center gap-2">
+        <select id="langSelect" aria-label="Voice Recognition Language" class="bg-slate-800 text-slate-200 text-xs font-semibold px-2.5 py-2 rounded-lg border border-slate-700 focus:outline-none focus:border-emerald-400">
+          <option value="gu-IN" selected>Voice: ગુજરાતી (gu-IN)</option>
+          <option value="hi-IN">Voice: हिन्दी (hi-IN)</option>
+          <option value="en-IN">Voice: Eng + Guj/Hin (en-IN)</option>
+        </select>
+
+        <button id="audioModeBtn" onclick="toggleAudioMode()" class="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-xs font-semibold px-3 py-2 rounded-lg border border-slate-700 transition" title="Switch between Tiered Fast Audio and Silent Flash">
+          <span id="audioModeIcon">🔊</span>
+          <span id="audioModeLabel" class="hidden sm:inline">Speed Audio</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sticky Active Package & Modifier Context Bar -->
+  <section class="bg-slate-800 text-white border-b border-slate-700 px-4 py-3 shadow-sm">
+    <div class="max-w-6xl mx-auto grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+      
+      <!-- Main Package Unique Number Card -->
+      <div class="bg-slate-900/90 border border-slate-700 rounded-xl p-2.5 flex items-center justify-between">
+        <div class="min-w-0">
+          <div class="text-[10px] uppercase tracking-wider font-bold text-amber-400">Main Package #</div>
+          <div id="activeMainDisplay" class="mono text-lg sm:text-xl font-extrabold text-white truncate">4521</div>
+        </div>
+        <button onclick="openPackageModal('main')" class="ml-2 px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-bold shrink-0">
+          Set #
+        </button>
+      </div>
+
+      <!-- Smaller Sub-Packet Unique Number Card -->
+      <div class="bg-slate-900/90 border border-slate-700 rounded-xl p-2.5 flex items-center justify-between">
+        <div class="min-w-0">
+          <div class="text-[10px] uppercase tracking-wider font-bold text-sky-400">Smaller Packet #</div>
+          <div id="activeSubDisplay" class="mono text-lg sm:text-xl font-extrabold text-white truncate">Direct</div>
+        </div>
+        <div class="flex items-center gap-1 ml-1 shrink-0">
+          <button onclick="openPackageModal('sub')" class="px-2.5 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 text-xs font-bold">
+            Set #
+          </button>
+          <button id="clearSubBtn" onclick="setDirectMode()" title="Back to Direct (No Sub-Packet)" class="hidden px-2 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-300 text-xs font-bold">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- Additive Modifier 1: Polyester -->
+      <button id="polyToggleBtn" onclick="toggleModifier('polyester')" class="rounded-xl p-2.5 border transition flex items-center justify-between text-left bg-slate-900/70 border-slate-700 text-slate-300 hover:border-slate-500">
+        <div>
+          <div class="text-[10px] uppercase tracking-wider font-bold opacity-75">Fabric Flag</div>
+          <div class="text-sm sm:text-base font-extrabold">Polyester</div>
+        </div>
+        <span id="polyBadge" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-slate-800 text-slate-400">OFF</span>
+      </button>
+
+      <!-- Additive Modifier 2: 44-Inch -->
+      <button id="inchToggleBtn" onclick="toggleModifier('inch44')" class="rounded-xl p-2.5 border transition flex items-center justify-between text-left bg-slate-900/70 border-slate-700 text-slate-300 hover:border-slate-500">
+        <div>
+          <div class="text-[10px] uppercase tracking-wider font-bold opacity-75">Width Flag</div>
+          <div class="text-sm sm:text-base font-extrabold">44-Inch</div>
+        </div>
+        <span id="inchBadge" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-slate-800 text-slate-400">OFF</span>
+      </button>
+
+    </div>
+  </section>
+
+  <!-- Main Workspace -->
+  <main class="max-w-6xl w-full mx-auto px-4 py-4 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+    <!-- LEFT COLUMN: Voice Engine + Quick-Tap Fallback Controls (5 cols on desktop) -->
+    <div class="lg:col-span-5 flex flex-col gap-4">
+
+      <!-- Voice Control & Command Simulator Card -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">1. Hands-Free Voice Input</span>
+          <button onclick="undoLastBatch()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-extrabold transition active:scale-95">
+            <span>↩</span> Undo ("Pachad")
+          </button>
+        </div>
+
+        <!-- Big Mic Trigger Button -->
+        <button id="micBtn" onclick="toggleMic()" class="w-full py-4 px-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold flex items-center justify-center gap-3 shadow-md transition active:scale-[0.99]">
+          <span id="micIcon" class="w-9 h-9 rounded-full bg-emerald-500 text-slate-950 flex items-center justify-center text-lg font-extrabold">🎤</span>
+          <div class="text-left">
+            <div id="micBtnTitle" class="text-sm sm:text-base font-extrabold">Tap to Start Continuous Voice</div>
+            <div id="micBtnSub" class="text-[11px] text-slate-400">Listens continuously • 0.1s beep per count</div>
+          </div>
+        </button>
+
+        <!-- Live Transcript & Last Parsed Result Box -->
+        <div class="mt-3 bg-slate-50 rounded-xl p-3 border border-slate-200">
+          <div class="flex items-center justify-between text-[11px] text-slate-500 font-semibold mb-1">
+            <span>HEARD / PARSED FEEDBACK</span>
+            <span id="micStatusPill" class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 text-[10px] font-bold">MIC IDLE</span>
+          </div>
+          <div id="liveTranscript" class="mono text-xs sm:text-sm font-bold text-slate-800 min-h-[1.5rem] break-words">
+            Ready — say e.g. "4 vaar 25" or "Packet 8842 poly 44"
+          </div>
+          <div id="parsedActionLog" class="text-xs text-emerald-700 font-semibold mt-1 min-h-[1.1rem]"></div>
+        </div>
+
+        <!-- Voice Command Simulator / Text Tester -->
+        <div class="mt-3 pt-3 border-t border-slate-100">
+          <label for="simInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+            Test Voice Grammar (Type or Tap Sample Phrase)
+          </label>
+          <form onsubmit="handleSimulatedSubmit(event)" class="flex gap-2">
+            <input id="simInput" type="text" placeholder='e.g. "4 vaar 20, 2 vaar 15, border 10"' class="flex-1 text-sm px-3 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-emerald-500 bg-white" />
+            <button type="submit" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold uppercase tracking-wider shrink-0 transition">
+              Run
+            </button>
+          </form>
+
+          <!-- One-Tap Realistic Floor Command Chips -->
+          <div class="mt-2.5 flex flex-wrap gap-1.5">
+            <button type="button" onclick="simulatePhrase('એકવાર વીસ...')" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-800 border border-purple-200">
+              "એકવાર વીસ..."
+            </button>
+            <button type="button" onclick="simulatePhrase('ચારવાર ૨૫, બેવાર ૧૫, બોર્ડર ૧૦')" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200">
+              "ચારવાર ૨૫, બેવાર ૧૫, બોર્ડર ૧૦"
+            </button>
+            <button type="button" onclick="simulatePhrase('પેકેટ 904 પોલિએસ્ટર ચુંમાળીસ')" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200">
+              "પેકેટ 904 પોલિએસ્ટર ચુંમાળીસ"
+            </button>
+            <button type="button" onclick="simulatePhrase('મેઈન 4522')" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200">
+              "મેઈન 4522"
+            </button>
+            <button type="button" onclick="simulatePhrase('પાછળ')" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200">
+              "પાછળ" (Undo)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick-Tap Manual Counter Fallback Card -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+        <div class="flex items-center justify-between mb-2.5">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">2. Quick-Tap Fallback (Zero Typing)</span>
+          <span class="text-[11px] font-semibold text-slate-400">Select qty → tap category</span>
+        </div>
+
+        <!-- Bundle Quantity Selector -->
+        <div class="grid grid-cols-5 gap-1.5 mb-3">
+          <button type="button" onclick="selectTapQty(1)" data-qty="1" class="qty-pill py-2 rounded-xl text-xs font-extrabold border border-slate-300 bg-slate-50 text-slate-700">+1</button>
+          <button type="button" onclick="selectTapQty(5)" data-qty="5" class="qty-pill py-2 rounded-xl text-xs font-extrabold border border-slate-300 bg-slate-50 text-slate-700">+5</button>
+          <button type="button" onclick="selectTapQty(10)" data-qty="10" class="qty-pill py-2 rounded-xl text-xs font-extrabold border-2 border-emerald-600 bg-emerald-50 text-emerald-800">+10</button>
+          <button type="button" onclick="selectTapQty(20)" data-qty="20" class="qty-pill py-2 rounded-xl text-xs font-extrabold border border-slate-300 bg-slate-50 text-slate-700">+20</button>
+          <input id="customQtyInput" type="number" min="1" max="9999" placeholder="Qty" oninput="handleCustomQty(this.value)" class="py-2 px-2 rounded-xl text-xs font-bold text-center border border-slate-300 focus:outline-none focus:border-emerald-500" />
+        </div>
+
+        <!-- 5 Cloth Categories Tactile Grid -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          <button type="button" onclick="tapLogCategory('1 Vaar')" class="p-3 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-95 text-white text-left transition shadow-sm">
+            <div class="text-[10px] text-slate-400 font-bold uppercase">Cat 1</div>
+            <div class="text-sm font-extrabold">1 Vaar</div>
+          </button>
+
+          <button type="button" onclick="tapLogCategory('2 Vaar')" class="p-3 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-95 text-white text-left transition shadow-sm">
+            <div class="text-[10px] text-slate-400 font-bold uppercase">Cat 2</div>
+            <div class="text-sm font-extrabold">2 Vaar</div>
+          </button>
+
+          <button type="button" onclick="tapLogCategory('3 Vaar')" class="p-3 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-95 text-white text-left transition shadow-sm">
+            <div class="text-[10px] text-slate-400 font-bold uppercase">Cat 3</div>
+            <div class="text-sm font-extrabold">3 Vaar</div>
+          </button>
+
+          <button type="button" onclick="tapLogCategory('4 Vaar Allover')" class="col-span-2 sm:col-span-2 p-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-left transition shadow-sm">
+            <div class="text-[10px] text-emerald-100 font-bold uppercase">Most Common ("4 Vaar")</div>
+            <div class="text-sm font-extrabold">4 Vaar Allover</div>
+          </button>
+
+          <button type="button" onclick="tapLogCategory('4 Vaar Border')" class="col-span-2 sm:col-span-1 p-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white text-left transition shadow-sm">
+            <div class="text-[10px] text-indigo-200 font-bold uppercase">"Border"</div>
+            <div class="text-sm font-extrabold">4 Vaar Border</div>
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT COLUMN: Live Google-Sheet Ready Table & Pivot Summary (7 cols on desktop) -->
+    <div class="lg:col-span-7 flex flex-col gap-4">
+
+      <!-- KPI Summary Strip -->
+      <div class="grid grid-cols-3 gap-2.5">
+        <div class="bg-white rounded-2xl p-3 border border-slate-200 shadow-sm">
+          <div class="text-[11px] font-bold text-slate-400 uppercase">Total Pieces</div>
+          <div id="kpiTotalPieces" class="mono text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">0</div>
+        </div>
+        <div class="bg-white rounded-2xl p-3 border border-slate-200 shadow-sm">
+          <div class="text-[11px] font-bold text-slate-400 uppercase">Main Packages</div>
+          <div id="kpiMainCount" class="mono text-xl sm:text-2xl font-extrabold text-amber-600 mt-0.5">0</div>
+        </div>
+        <div class="bg-white rounded-2xl p-3 border border-slate-200 shadow-sm">
+          <div class="text-[11px] font-bold text-slate-400 uppercase">Logged Rows</div>
+          <div id="kpiRowCount" class="mono text-xl sm:text-2xl font-extrabold text-emerald-600 mt-0.5">0</div>
+        </div>
+      </div>
+
+      <!-- Sheet Tabs & Export Toolbar -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 flex-1 flex flex-col overflow-hidden">
+        <div class="px-4 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-slate-50">
+          <!-- Tab Switcher -->
+          <div class="flex items-center gap-1.5 bg-slate-200/80 p-1 rounded-xl">
+            <button id="tabRawBtn" onclick="switchSheetTab('raw')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm transition">
+              Raw Sheet Log
+            </button>
+            <button id="tabSummaryBtn" onclick="switchSheetTab('summary')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition">
+              Package Summary (Pivot)
+            </button>
+          </div>
+
+          <!-- Sheet Export Actions -->
+          <div class="flex items-center gap-1.5">
+            <button onclick="copyForGoogleSheets()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm" title="Copy 1-row-per-packet summary to paste directly into Google Sheets">
+              📋 Copy Summary
+            </button>
+            <button onclick="downloadCSV()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition shadow-sm" title="Download 1-row-per-packet CSV">
+              ⬇ Packet CSV
+            </button>
+            <button onclick="clearAllLogs()" class="px-2.5 py-1.5 rounded-xl bg-slate-200 hover:bg-rose-100 hover:text-rose-700 text-slate-600 text-xs font-bold transition" title="Clear all entries">
+              Clear
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB 1: RAW SHEET LOG -->
+        <div id="rawSheetView" class="overflow-x-auto flex-1 max-h-[520px] overflow-y-auto">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-slate-100 sticky top-0 z-10 border-b border-slate-200 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+              <tr>
+                <th class="py-2.5 px-3">Time</th>
+                <th class="py-2.5 px-3">Main #</th>
+                <th class="py-2.5 px-3">Packet #</th>
+                <th class="py-2.5 px-3">Poly</th>
+                <th class="py-2.5 px-3">44"</th>
+                <th class="py-2.5 px-3">Category</th>
+                <th class="py-2.5 px-3 text-right">Pieces</th>
+                <th class="py-2.5 px-2 text-center">Batch</th>
+                <th class="py-2.5 px-2 text-center">Del</th>
+              </tr>
+            </thead>
+            <tbody id="rawTableBody" class="divide-y divide-slate-100 text-xs sm:text-sm">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+          <div id="emptyRawState" class="hidden py-12 text-center text-slate-400 text-sm">
+            No cloth counts logged yet. Speak or tap a category to begin.
+          </div>
+        </div>
+
+        <!-- TAB 2: PACKAGE SUMMARY (PIVOT VIEW) -->
+        <div id="summarySheetView" class="hidden overflow-x-auto flex-1 max-h-[520px] overflow-y-auto">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-slate-100 sticky top-0 z-10 border-b border-slate-200 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+              <tr>
+                <th class="py-2.5 px-3">Main #</th>
+                <th class="py-2.5 px-3">Packet # / Tags</th>
+                <th class="py-2.5 px-2 text-right">1V</th>
+                <th class="py-2.5 px-2 text-right">2V</th>
+                <th class="py-2.5 px-2 text-right">3V</th>
+                <th class="py-2.5 px-2 text-right text-emerald-700">4V All</th>
+                <th class="py-2.5 px-2 text-right text-indigo-700">4V Brd</th>
+                <th class="py-2.5 px-3 text-right">Total</th>
+              </tr>
+            </thead>
+            <tbody id="summaryTableBody" class="divide-y divide-slate-100 text-xs sm:text-sm">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+          <div id="emptySummaryState" class="hidden py-12 text-center text-slate-400 text-sm">
+            Log pieces to view automatic Main Package & Sub-Packet totals.
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal for Setting Unique Printed Package Numbers -->
+  <div id="packageModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-5 border border-slate-200">
+      <h2 id="modalTitle" class="text-base font-extrabold text-slate-900">Set Main Package Number</h2>
+      <p id="modalDesc" class="text-xs text-slate-500 mt-1">Enter the unique printed number on the outer main package.</p>
+
+      <form onsubmit="savePackageModal(event)" class="mt-4">
+        <input id="modalNumberInput" type="text" required placeholder="e.g. 4521" class="mono w-full text-lg font-bold px-3.5 py-3 rounded-xl border-2 border-slate-300 focus:outline-none focus:border-emerald-500" />
+
+        <!-- Optional Attribute Checkboxes when opening a Smaller Packet -->
+        <div id="modalSubFlags" class="hidden mt-3 grid grid-cols-2 gap-2">
+          <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer text-xs font-bold">
+            <input id="modalPolyCheck" type="checkbox" class="w-4 h-4 accent-emerald-600" />
+            <span>Polyester</span>
+          </label>
+          <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer text-xs font-bold">
+            <input id="modalInchCheck" type="checkbox" class="w-4 h-4 accent-emerald-600" />
+            <span>44-Inch</span>
+          </label>
+        </div>
+
+        <div class="mt-4 flex items-center justify-end gap-2">
+          <button type="button" onclick="closePackageModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">
+            Cancel
+          </button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">
+            Confirm
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Hidden textarea fallback for reliable clipboard copying inside iframes -->
+  <textarea id="clipboardHelper" class="sr-only" aria-hidden="true"></textarea>
+
+  <script>
+    // =========================================================================
+    // 1. GLOBAL APPLICATION STATE & LOCALSTORAGE PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY = 'vaarlog_floor_state_v1';
+
+    const state = {
+      mainPkg: '4521',
+      subPkg: 'Direct',
+      polyester: false,
+      inch44: false,
+      tapQty: 10,
+      audioMode: 'speed', // 'speed' (0.1s micro-beeps + context speech) | 'silent' (flash only)
+      isListening: false,
+      activeTab: 'raw',
+      batchCounter: 0,
+      logs: []
+    };
+
+    function saveStateToStorage() {
+      try {
+        const payload = {
+          mainPkg: state.mainPkg,
+          subPkg: state.subPkg,
+          polyester: state.polyester,
+          inch44: state.inch44,
+          audioMode: state.audioMode,
+          batchCounter: state.batchCounter,
+          logs: state.logs
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch (e) {}
+    }
+
+    function loadStateFromStorage() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          state.mainPkg = parsed.mainPkg || '4521';
+          state.subPkg = parsed.subPkg || 'Direct';
+          state.polyester = Boolean(parsed.polyester);
+          state.inch44 = Boolean(parsed.inch44);
+          state.audioMode = parsed.audioMode || 'speed';
+          state.batchCounter = parsed.batchCounter || 0;
+          state.logs = Array.isArray(parsed.logs) ? parsed.logs : [];
+          return true;
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    function seedSampleData() {
+      state.mainPkg = '4521';
+      state.subPkg = 'Direct';
+      state.polyester = false;
+      state.inch44 = false;
+      state.batchCounter = 0;
+      state.logs = [];
+    }
+
+    // =========================================================================
+    // 2. TIERED LOW-LATENCY AUDIO & VISUAL FEEDBACK ENGINE
+    // =========================================================================
+    let audioCtx = null;
+
+    function ensureAudioCtx() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+
+    function playTone(freq, durationSec, delaySec = 0, type = 'sine', gainVal = 0.22) {
+      if (state.audioMode === 'silent') return;
+      ensureAudioCtx();
+      if (!audioCtx) return;
+
+      try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delaySec);
+
+        gain.gain.setValueAtTime(gainVal, audioCtx.currentTime + delaySec);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delaySec + durationSec);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start(audioCtx.currentTime + delaySec);
+        osc.stop(audioCtx.currentTime + delaySec + durationSec);
+      } catch (e) {}
+    }
+
+    function speakShort(text) {
+      if (state.audioMode === 'silent' || !('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.rate = 1.25;
+        utter.pitch = 1.05;
+        utter.volume = 0.9;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {}
+    }
+
+    function triggerScreenFlash(type) {
+      const el = document.getElementById('screenFlash');
+      if (!el) return;
+      el.classList.remove('animate-flash-green', 'animate-flash-red');
+      void el.offsetWidth; // trigger reflow
+      el.classList.add(type === 'error' ? 'animate-flash-red' : 'animate-flash-green');
+    }
+
+    // 0.1s rapid micro-beeps (1 beep per category logged in a burst)
+    function cueCountSuccess(count = 1) {
+      triggerScreenFlash('success');
+      const beeps = Math.min(count, 5);
+      for (let i = 0; i < beeps; i++) {
+        playTone(960 + i * 80, 0.085, i * 0.11, 'sine', 0.25);
+      }
+    }
+
+    // Short spoken confirmation only on package/modifier changes
+    function cueContextSwitch(label) {
+      triggerScreenFlash('success');
+      playTone(660, 0.1, 0, 'triangle', 0.2);
+      speakShort(label);
+    }
+
+    // Double low tone + exact removed count on Undo
+    function cueUndo(summaryText) {
+      triggerScreenFlash('error');
+      playTone(340, 0.12, 0, 'sawtooth', 0.18);
+      playTone(260, 0.16, 0.14, 'sawtooth', 0.18);
+      speakShort(summaryText);
+    }
+
+    // Low error buzz when noise garbles a count
+    function cueError(msg = 'Repeat') {
+      triggerScreenFlash('error');
+      playTone(190, 0.25, 0, 'sawtooth', 0.22);
+      speakShort(msg);
+    }
+
+    function toggleAudioMode() {
+      state.audioMode = state.audioMode === 'speed' ? 'silent' : 'speed';
+      const icon = document.getElementById('audioModeIcon');
+      const label = document.getElementById('audioModeLabel');
+      if (state.audioMode === 'speed') {
+        icon.textContent = '🔊';
+        label.textContent = 'Speed Audio';
+        ensureAudioCtx();
+        playTone(880, 0.08);
+      } else {
+        icon.textContent = '🔇';
+        label.textContent = 'Silent Flash';
+      }
+      saveStateToStorage();
+    }
+
+    // =========================================================================
+    // 3. GUJARATI / HINDI / ENGLISH PHONETIC & NUMBER PARSER (1 TO 100+)
+    // =========================================================================
+    const INDIC_NUMBER_WORDS = {
+      // 0 - 10
+      'zero': 0, 'shunya': 0, 'શૂન્ય': 0, 'शून्य': 0,
+      'ek': 1, 'one': 1, 'એક': 1, 'एक': 1,
+      'be': 2, 'do': 2, 'two': 2, 'બે': 2, 'दो': 2,
+      'tran': 3, 'teen': 3, 'three': 3, 'ત્રણ': 3, 'तीन': 3,
+      'char': 4, 'four': 4, 'ચાર': 4, 'चार': 4,
+      'panch': 5, 'paanch': 5, 'five': 5, 'પાંચ': 5, 'पांच': 5, 'पाँच': 5,
+      'chha': 6, 'chhe': 6, 'six': 6, 'છ': 6, 'छह': 6, 'छ': 6,
+      'saat': 7, 'sat': 7, 'seven': 7, 'સાત': 7, 'सात': 7,
+      'aath': 8, 'ath': 8, 'eight': 8, 'આઠ': 8, 'आठ': 8,
+      'nav': 9, 'nau': 9, 'nine': 9, 'નવ': 9, 'नौ': 9,
+      'das': 10, 'ten': 10, 'દસ': 10, 'दस': 10,
+      // 11 - 20
+      'agiyar': 11, 'gyarah': 11, 'eleven': 11, 'અગિયાર': 11, 'ग्यारह': 11,
+      'bar': 12, 'baar': 12, 'barah': 12, 'twelve': 12, 'બાર': 12, 'बारह': 12,
+      'ter': 13, 'terah': 13, 'thirteen': 13, 'તેર': 13, 'तेरह': 13,
+      'chaud': 14, 'chaudah': 14, 'fourteen': 14, 'ચૌદ': 14, 'चौदह': 14,
+      'pandar': 15, 'pandrah': 15, 'fifteen': 15, 'પંદર': 15, 'पंद्रह': 15,
+      'sol': 16, 'solah': 16, 'sixteen': 16, 'સોળ': 16, 'सोलह': 16,
+      'sattar': 17, 'satrah': 17, 'seventeen': 17, 'સત્તર': 17, 'सत्रह': 17,
+      'adhar': 18, 'atharah': 18, 'eighteen': 18, 'અઢાર': 18, 'अठारह': 18,
+      'ognis': 19, 'unnis': 19, 'nineteen': 19, 'ઓગણીસ': 19, 'उन्नीस': 19,
+      'vis': 20, 'bees': 20, 'twenty': 20, 'વીસ': 20, 'बीस': 20,
+      // 21 - 30
+      'ekvis': 21, 'ikkis': 21, 'એકવીસ': 21, 'इक्कीस': 21,
+      'bavis': 22, 'bais': 22, 'બાવીસ': 22, 'बाईस': 22,
+      'trevis': 23, 'teis': 23, 'ત્રેવીસ': 23, 'तेईस': 23,
+      'chovis': 24, 'chaubis': 24, 'ચોવીસ': 24, 'चौबीस': 24,
+      'pachis': 25, 'pachchis': 25, 'પચ્ચીસ': 25, 'पच्चीस': 25,
+      'chhavvis': 26, 'chhabbis': 26, 'છવ્વીસ': 26, 'छब्बीस': 26,
+      'sattavis': 27, 'sattais': 27, 'સત્તાવીસ': 27, 'सत्ताईस': 27,
+      'atthavis': 28, 'atthais': 28, 'અઠ્ઠાવીસ': 28, 'अट्ठाईस': 28,
+      'ogantris': 29, 'untis': 29, 'ઓગણત્રીસ': 29, 'उनतीस': 29,
+      'tris': 30, 'tees': 30, 'thirty': 30, 'ત્રીસ': 30, 'तीस': 30,
+      // 31 - 40
+      'ektris': 31, 'ikattis': 31, 'એકત્રીસ': 31, 'इकतीस': 31,
+      'batris': 32, 'battis': 32, 'બત્રીસ': 32, 'बत्तीस': 32,
+      'tetris': 33, 'taintis': 33, 'તેત્રીસ': 33, 'तैंतीस': 33,
+      'chotris': 34, 'chauntis': 34, 'ચોત્રીસ': 34, 'चौंतीस': 34,
+      'panchtris': 35, 'paintis': 35, 'પાંત્રીસ': 35, 'पैंतीस': 35,
+      'chhatris': 36, 'chhattis': 36, 'છત્રીસ': 36, 'छत्तीस': 36,
+      'sadtris': 37, 'saintis': 37, 'સડત્રીસ': 37, 'सैंतीस': 37,
+      'adatris': 38, 'adtis': 38, 'અડત્રીસ': 38, 'अड़तीस': 38,
+      'oganchalis': 39, 'untalis': 39, 'ઓગણચાલીસ': 39, 'उनतालीस': 39,
+      'chalis': 40, 'challis': 40, 'forty': 40, 'ચાલીસ': 40, 'चालीस': 40,
+      // 41 - 50
+      'ektalis': 41, 'iktalis': 41, 'એકતાળીસ': 41, 'इकतालीस': 41,
+      'betalis': 42, 'bayalis': 42, 'બેતાળીસ': 42, 'बयालीस': 42,
+      'tetalis': 43, 'taintalis': 43, 'તેતાળીસ': 43, 'तैंतालीस': 43,
+      'chummalis': 44, 'chomalis': 44, 'chawalis': 44, 'chauwalis': 44, 'ચુંમાળીસ': 44, 'ચોમાલીસ': 44, 'चौवालीस': 44, 'चवालीस': 44,
+      'pistalis': 45, 'paintalis': 45, 'પિસ્તાળીસ': 45, 'पैंतालीस': 45,
+      'chhetalis': 46, 'chhiyalis': 46, 'છેતાળીસ': 46, 'छियालीस': 46,
+      'sudtalis': 47, 'saintalis': 47, 'સુડતાળીસ': 47, 'सैंतालीस': 47,
+      'adtalis': 48, 'adtalis': 48, 'અડતાળીસ': 48, 'अड़तालीस': 48,
+      'oganpachas': 49, 'unchas': 49, 'ઓગણપચાસ': 49, 'उनचास': 49,
+      'pachaas': 50, 'pachas': 50, 'fifty': 50, 'પચાસ': 50, 'पचास': 50,
+      // 51 - 60
+      'ekavan': 51, 'ikyavan': 51, 'એકાવન': 51, 'इक्यावन': 51,
+      'bavan': 52, 'bawan': 52, 'બાવન': 52, 'बावन': 52,
+      'trepan': 53, 'tirpan': 53, 'ત્રેપન': 53, 'तिरपन': 53,
+      'chopan': 54, 'chauwan': 54, 'ચોપન': 54, 'चौवन': 54,
+      'panchavan': 55, 'pachpan': 55, 'પંચાવન': 55, 'पचपन': 55,
+      'chhappan': 56, 'છપ્પન': 56, 'छप्पन': 56,
+      'sattavan': 57, 'sattawan': 57, 'સત્તાવન': 57, 'सत्तावन': 57,
+      'atthavan': 58, 'atthawan': 58, 'અઠ્ઠાવન': 58, 'अट्ठावन': 58,
+      'ogansaith': 59, 'unsath': 59, 'ઓગણસાઠ': 59, 'उनसठ': 59,
+      'saith': 60, 'saath': 60, 'sixty': 60, 'સાઠ': 60, 'साठ': 60,
+      // 61 - 70
+      'eksath': 61, 'iksath': 61, 'એકસઠ': 61, 'इकसठ': 61,
+      'basath': 62, 'બાસઠ': 62, 'बासठ': 62,
+      'tresath': 63, 'tirsath': 63, 'ત્રેસઠ': 63, 'तिरसठ': 63,
+      'chosath': 64, 'chaunsath': 64, 'ચોસઠ': 64, 'चौंसठ': 64,
+      'pansath': 65, 'painsath': 65, 'પાંસઠ': 65, 'पैंसठ': 65,
+      'chhasath': 66, 'chhiyasath': 66, 'છાસઠ': 66, 'छियासठ': 66,
+      'sadsath': 67, 'sarsath': 67, 'સડસઠ': 67, 'सड़सठ': 67,
+      'adsath': 68, 'arsath': 68, 'અડસઠ': 68, 'अड़सठ': 68,
+      'aganyositter': 69, 'unhattar': 69, 'ઓગણસિત્તેર': 69, 'उनहत्तर': 69,
+      'sitter': 70, 'sattar': 70, 'seventy': 70, 'સિત્તેર': 70, 'सत्तर': 70,
+      // 71 - 80
+      'ekoter': 71, 'ikhattar': 71, 'એકોતેર': 71, 'इकहत्तर': 71,
+      'boter': 72, 'bahattar': 72, 'બોતેર': 72, 'बहत्तर': 72,
+      'toter': 73, 'tihattar': 73, 'તોતેર': 73, 'तिहत्तर': 73,
+      'chumoter': 74, 'chauhattar': 74, 'ચુંમોતેર': 74, 'चौहत्तर': 74,
+      'panchoter': 75, 'pachhattar': 75, 'પંચોતેર': 75, 'पचहत्तर': 75,
+      'chhoter': 76, 'chhihattar': 76, 'છોતેર': 76, 'छिहत्तर': 76,
+      'sityoter': 77, 'sathattar': 77, 'સિત્યોતેર': 77, 'सतहत्तर': 77,
+      'ithyoter': 78, 'athhattar': 78, 'ઇઠ્યોતેર': 78, 'अठहत्तर': 78,
+      'oganyasi': 79, 'unasi': 79, 'ઓગણ્યાસી': 79, 'उनासी': 79,
+      'ensi': 80, 'assi': 80, 'eighty': 80, 'એંસી': 80, 'अस्सी': 80,
+      // 81 - 90
+      'ekyasi': 81, 'ikyasi': 81, 'એક્યાસી': 81, 'इक्यासी': 81,
+      'byasi': 82, 'bayasi': 82, 'બ્યાસી': 82, 'बयासी': 82,
+      'tyasi': 83, 'tirasi': 83, 'ત્યાસી': 83, 'तिरासी': 83,
+      'choryasi': 84, 'chaurasi': 84, 'ચોર્યાસી': 84, 'चौरासी': 84,
+      'panchyasi': 85, 'pachasi': 85, 'પંચ્યાસી': 85, 'पचासी': 85,
+      'chhyasi': 86, 'chhiyasi': 86, 'છ્યાસી': 86, 'छियासी': 86,
+      'sityasi': 87, 'sattasi': 87, 'સિત્યાસી': 87, 'सत्तासी': 87,
+      'ithyasi': 88, 'athasi': 88, 'ઇઠ્યાસી': 88, 'अठासी': 88,
+      'nevyasi': 89, 'nawasi': 89, 'નેવ્યાસી': 89, 'नवासी': 89,
+      'nevu': 90, 'nabbe': 90, 'ninety': 90, 'નેવું': 90, 'नब्बे': 90,
+      // 91 - 100
+      'ekanu': 91, 'ikyanabe': 91, 'એકાણું': 91, 'इक्यानबे': 91,
+      'banu': 92, 'banabe': 92, 'બાણું': 92, 'बानबे': 92,
+      'tranu': 93, 'tiranabe': 93, 'ત્રાણું': 93, 'तिरानबे': 93,
+      'choranu': 94, 'chauranabe': 94, 'ચોરાણું': 94, 'चौरानबे': 94,
+      'panchanu': 95, 'pachanabe': 95, 'પંચાણું': 95, 'पचानबे': 95,
+      'chhannu': 96, 'chhiyanabe': 96, 'છન્નું': 96, 'छियानबे': 96,
+      'sattanu': 97, 'sattanabe': 97, 'સત્તાણું': 97, 'सत्तानबे': 97,
+      'atthanu': 98, 'atthanabe': 98, 'અઠ્ઠાણું': 98, 'अट्ठानबे': 98,
+      'navvanu': 99, 'ninyanabe': 99, 'નવ્વાણું': 99, 'निन्यानबे': 99,
+      'so': 100, 'sau': 100, 'hundred': 100, 'સો': 100, 'सौ': 100
+    };
+
+    // Pre-sort dictionary keys longest-first so compound words (e.g., "એકવીસ" before "વીસ") match cleanly
+    const SORTED_INDIC_NUMBER_ENTRIES = Object.entries(INDIC_NUMBER_WORDS)
+      .sort((a, b) => b[0].length - a[0].length);
+
+    function escapeRegExp(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    // Convert Gujarati (૦-૯) & Devanagari (०-९) numerals + joined/spaced spoken words into standard ASCII tokens
+    function normalizeText(raw) {
+      let s = raw.toLowerCase().trim();
+
+      // Strip ellipses, trailing quotes, and punctuation noise
+      s = s.replace(/[.…"'“”‘’!?]+/g, ' ');
+
+      // Convert Gujarati & Hindi Unicode digits to 0-9
+      const gujDigits = '૦૧૨૩૪૫૬૭૮૯';
+      const hinDigits = '०१२३४५६७८९';
+      s = s.replace(/[૦-૯]/g, d => gujDigits.indexOf(d));
+      s = s.replace(/[०-९]/g, d => hinDigits.indexOf(d));
+
+      // Normalize joined/spaced Gujarati, Hindi, and English Vaar & Border phrases FIRST
+      // (Supports unspaced compound forms like "એકવારવીસ", "ચારવારબોર્ડર", "ekvaar", "4var")
+      s = s.replace(/(?:ચાર\s*(?:વાર|વોર)|चार\s*(?:वार|वोर)|char\s*(?:vaar|war|var)|4\s*(?:vaar|war|var))\s*(?:બોર્ડર|बॉर्डर|border|boder)/g, ' 4 vaar border ');
+      s = s.replace(/(?:બોર્ડર|बॉर्डर|boder|border)/g, ' border ');
+
+      s = s.replace(/(?:એક\s*(?:વાર|વોર)|एक\s*(?:वार|वोर)|ek\s*(?:vaar|war|var)|1\s*(?:vaar|war|var))/g, ' 1 vaar ');
+      s = s.replace(/(?:બે\s*(?:વાર|વોર)|દો\s*(?:વાર|વોર)|दो\s*(?:वार|वोर)|be\s*(?:vaar|war|var)|do\s*(?:vaar|war|var)|2\s*(?:vaar|war|var))/g, ' 2 vaar ');
+      s = s.replace(/(?:ત્રણ\s*(?:વાર|વોર)|તીન\s*(?:વાર|વોર)|तीन\s*(?:वार|वोर)|tran\s*(?:vaar|war|var)|teen\s*(?:vaar|war|var)|3\s*(?:vaar|war|var))/g, ' 3 vaar ');
+      s = s.replace(/(?:ચાર\s*(?:વાર|વોર)|चार\s*(?:वार|वोर)|char\s*(?:vaar|war|var)|4\s*(?:vaar|war|var))/g, ' 4 vaar ');
+
+      // Fallback general Vaar word normalization
+      s = s.replace(/વાર|વોર|वार|वोर|\bwar\b|\bvar\b/g, ' vaar ');
+
+      // Normalize Main, Packet, Modifiers & Undo in Gujarati, Hindi, and English
+      s = s.replace(/મેઈન|મેન|मेन|\bmen\b|\bmain\b/g, ' main ');
+      s = s.replace(/પેકેટ|પડીકું|પાર્સલ|पैकेट|पार्सल|\bparcel\b|\bpkt\b|\bpacket\b/g, ' packet ');
+      s = s.replace(/પોલિએસ્ટર|પોલીએસ્ટર|પોલી|पॉलिएस्टर|पॉली|\bpolyster\b|\bpoly\b|\bpolyester\b/g, ' polyester ');
+      s = s.replace(/ઇંચ|इंच|\binches\b|\binch\b/g, ' inch ');
+      s = s.replace(/પાછળ|પાછું|કેન્સલ|पीछे|वापस|कैंसल|\bundo\b|\bback\b|\bcancel\b/g, ' pachad ');
+
+      // Boundary-free replacement for Indic script number words (handles joined "એકવારવીસ" -> "1 vaar વીસ" -> "1 vaar 20")
+      for (const [word, num] of SORTED_INDIC_NUMBER_ENTRIES) {
+        if (/[^\x00-\x7F]/.test(word)) {
+          // Non-ASCII (Gujarati / Devanagari): match even if attached directly to adjacent characters
+          const re = new RegExp(escapeRegExp(word), 'g');
+          s = s.replace(re, ` ${num} `);
+        }
+      }
+
+      // Separate any digits stuck to letters (e.g., "vaar20" -> "vaar 20", "packet904" -> "packet 904")
+      s = s.replace(/([a-z])(\d)/g, '$1 $2').replace(/(\d)([a-z])/g, '$1 $2');
+
+      // Tokenize & replace ASCII/Romanized spoken number words with digits
+      const tokens = s.replace(/[,;|]+/g, ' ').split(/\s+/).filter(Boolean);
+      const normalizedTokens = tokens.map(tok => {
+        if (INDIC_NUMBER_WORDS[tok] !== undefined) {
+          return String(INDIC_NUMBER_WORDS[tok]);
+        }
+        return tok;
+      });
+
+      return normalizedTokens.join(' ');
+    }
+
+    /**
+     * Master Command Processor
+     * Handles:
+     * 1) Undo ("pachad" / "પાછળ")
+     * 2) Main Package switches ("main 4521" / "મેઈન 4522")
+     * 3) Smaller Packet switches + additive flags ("packet 904 poly 44" / "પેકેટ 904 પોલિએસ્ટર ચુંમાળીસ")
+     * 4) Standalone flag toggles mid-packet ("polyester", "44 inch")
+     * 5) Single & Multi-Category count bursts ("4 vaar 20, 2 vaar 15, 4 vaar border 10" / "એકવાર વીસ...")
+     */
+    function processVoiceOrTextCommand(rawInput) {
+      const normalized = normalizeText(rawInput);
+      document.getElementById('liveTranscript').textContent = `"${rawInput}" → [${normalized}]`;
+
+      if (!normalized) return;
+
+      // 1. Check Undo Command
+      if (/\bpachad\b/.test(normalized)) {
+        undoLastBatch();
+        return;
+      }
+
+      let contextChanged = false;
+      let contextMessages = [];
+
+      // 2. Check Main Package ID ("main 4521" or "main number 4521")
+      const mainMatch = normalized.match(/\bmain\s*(?:no|number|#)?\s*([a-z0-9-]+)\b/);
+      if (mainMatch) {
+        state.mainPkg = mainMatch[1].toUpperCase();
+        state.subPkg = 'Direct';
+        state.polyester = false;
+        state.inch44 = false;
+        contextChanged = true;
+        contextMessages.push(`Main ${state.mainPkg}`);
+      }
+
+      // 3. Check Smaller Packet ID ("packet 8842")
+      const packetMatch = normalized.match(/\bpacket\s*(?:no|number|#)?\s*([a-z0-9-]+)\b/);
+      if (packetMatch) {
+        state.subPkg = packetMatch[1].toUpperCase();
+        // Reset flags on new packet unless spoken in the same command
+        state.polyester = false;
+        state.inch44 = false;
+        contextChanged = true;
+        contextMessages.push(`Packet ${state.subPkg}`);
+      } else if (/\bdirect\b/.test(normalized)) {
+        state.subPkg = 'Direct';
+        state.polyester = false;
+        state.inch44 = false;
+        contextChanged = true;
+        contextMessages.push('Direct loose');
+      }
+
+      // 4. Check Additive Modifiers (Polyester & 44-Inch can coexist)
+      if (/\bpolyester\b/.test(normalized)) {
+        if (!state.polyester) {
+          state.polyester = true;
+          contextChanged = true;
+        }
+        if (!contextMessages.includes('Polyester')) contextMessages.push('Polyester');
+      }
+      // Note: Avoid treating "44" as a modifier if it immediately follows "vaar" (e.g. "4 vaar 44" = 44 pieces)
+      const strippedVaarCounts = normalized.replace(/\b(?:4\s*vaar\s*border|border|1\s*vaar|2\s*vaar|3\s*vaar|4\s*vaar(?:\s*allover)?)\s*\d+/g, '');
+      if (/\b44(?:\s*inch)?\b/.test(strippedVaarCounts)) {
+        if (!state.inch44) {
+          state.inch44 = true;
+          contextChanged = true;
+        }
+        if (!contextMessages.includes('44-inch')) contextMessages.push('44-inch');
+      }
+
+      // 5. Parse Single or Multi-Category Count Pairs
+      // Important: Match "4 vaar border" / "border" BEFORE "4 vaar" so it never splits prematurely.
+      const categoryRegex = /\b(?:(4\s*vaar\s*border|border)|(1\s*vaar)|(2\s*vaar)|(3\s*vaar)|(4\s*vaar(?:\s*allover)?))\b\s*(\d+)?/g;
+      let match;
+      const parsedEntries = [];
+      let incompleteCategory = null;
+
+      while ((match = categoryRegex.exec(normalized)) !== null) {
+        let catName = '';
+        if (match[1]) catName = '4 Vaar Border';
+        else if (match[2]) catName = '1 Vaar';
+        else if (match[3]) catName = '2 Vaar';
+        else if (match[4]) catName = '3 Vaar';
+        else if (match[5]) catName = '4 Vaar Allover';
+
+        const qty = match[6] ? parseInt(match[6], 10) : null;
+        if (qty && qty > 0) {
+          parsedEntries.push({ category: catName, pieces: qty });
+        } else {
+          incompleteCategory = catName;
+        }
+      }
+
+      updateContextUI();
+
+      // Commit parsed count entries as a single atomic batch (for group Undo)
+      if (parsedEntries.length > 0) {
+        const batchId = ++state.batchCounter;
+        const timeStr = new Date().toTimeString().slice(0, 8);
+
+        parsedEntries.forEach(item => {
+          state.logs.push({
+            id: Date.now() + Math.random(),
+            batchId,
+            time: timeStr,
+            mainPkg: state.mainPkg,
+            subPkg: state.subPkg,
+            polyester: state.polyester,
+            inch44: state.inch44,
+            category: item.category,
+            pieces: item.pieces
+          });
+        });
+
+        renderTables();
+
+        const summaryStr = parsedEntries.map(e => `${e.category}: ${e.pieces}`).join(' | ');
+        document.getElementById('parsedActionLog').textContent = `✓ Logged ${summaryStr}`;
+
+        if (incompleteCategory) {
+          cueError(`${incompleteCategory} repeat`);
+          showToast(`Logged ${parsedEntries.length} item(s), but missing count for ${incompleteCategory}`, 'error');
+        } else {
+          cueCountSuccess(parsedEntries.length);
+        }
+        return;
+      }
+
+      // If only context changed (e.g., "Main 4522" or "Packet 904 poly 44")
+      if (contextChanged) {
+        const msg = contextMessages.join(', ');
+        document.getElementById('parsedActionLog').textContent = `✓ Active Context: ${msg}`;
+        cueContextSwitch(msg);
+        return;
+      }
+
+      // If a category was spoken without a valid number
+      if (incompleteCategory) {
+        document.getElementById('parsedActionLog').textContent = `⚠ Missing count for ${incompleteCategory}`;
+        cueError(`${incompleteCategory} repeat`);
+        return;
+      }
+
+      // Unrecognized utterance
+      document.getElementById('parsedActionLog').textContent = `⚠ Unrecognized command — try "4 vaar 25" or "Packet 12 poly"`;
+      cueError('Repeat');
+    }
+
+    // =========================================================================
+    // 4. MANUAL TAP & MODAL ACTIONS
+    // =========================================================================
+    function selectTapQty(qty) {
+      state.tapQty = qty;
+      document.getElementById('customQtyInput').value = '';
+      document.querySelectorAll('.qty-pill').forEach(btn => {
+        const isMatch = parseInt(btn.dataset.qty, 10) === qty;
+        btn.className = isMatch
+          ? 'qty-pill py-2 rounded-xl text-xs font-extrabold border-2 border-emerald-600 bg-emerald-50 text-emerald-800'
+          : 'qty-pill py-2 rounded-xl text-xs font-extrabold border border-slate-300 bg-slate-50 text-slate-700';
+      });
+    }
+
+    function handleCustomQty(val) {
+      const n = parseInt(val, 10);
+      if (n > 0) {
+        state.tapQty = n;
+        document.querySelectorAll('.qty-pill').forEach(btn => {
+          btn.className = 'qty-pill py-2 rounded-xl text-xs font-extrabold border border-slate-300 bg-slate-50 text-slate-700';
+        });
+      }
+    }
+
+    function tapLogCategory(categoryName) {
+      const qty = state.tapQty || 1;
+      const batchId = ++state.batchCounter;
+      const timeStr = new Date().toTimeString().slice(0, 8);
+
+      state.logs.push({
+        id: Date.now() + Math.random(),
+        batchId,
+        time: timeStr,
+        mainPkg: state.mainPkg,
+        subPkg: state.subPkg,
+        polyester: state.polyester,
+        inch44: state.inch44,
+        category: categoryName,
+        pieces: qty
+      });
+
+      document.getElementById('parsedActionLog').textContent = `✓ Tapped ${categoryName}: +${qty} pcs`;
+      cueCountSuccess(1);
+      renderTables();
+    }
+
+    function toggleModifier(flag) {
+      if (flag === 'polyester') state.polyester = !state.polyester;
+      if (flag === 'inch44') state.inch44 = !state.inch44;
+      updateContextUI();
+
+      const activeFlags = [
+        state.polyester ? 'Polyester' : null,
+        state.inch44 ? '44-inch' : null
+      ].filter(Boolean);
+
+      cueContextSwitch(activeFlags.length ? activeFlags.join(' ') : 'Regular');
+    }
+
+    function setDirectMode() {
+      state.subPkg = 'Direct';
+      state.polyester = false;
+      state.inch44 = false;
+      updateContextUI();
+      cueContextSwitch('Direct loose');
+    }
+
+    // Batch-aware Undo ("Pachad")
+    function undoLastBatch() {
+      if (state.logs.length === 0) {
+        cueError('Nothing to undo');
+        showToast('No entries to undo', 'error');
+        return;
+      }
+      const lastBatchId = state.logs[state.logs.length - 1].batchId;
+      const removed = state.logs.filter(r => r.batchId === lastBatchId);
+      state.logs = state.logs.filter(r => r.batchId !== lastBatchId);
+
+      renderTables();
+      const summary = removed.length === 1
+        ? `Removed ${removed[0].category} ${removed[0].pieces}`
+        : `Removed ${removed.length} entries`;
+
+      document.getElementById('parsedActionLog').textContent = `↩ ${summary}`;
+      cueUndo(summary);
+      showToast(summary, 'error');
+    }
+
+    function deleteSingleRow(id) {
+      state.logs = state.logs.filter(r => r.id !== id);
+      renderTables();
+      showToast('Row deleted', 'info');
+    }
+
+    // Modal for setting unique printed numbers on Main or Smaller Packet
+    let modalTarget = 'main';
+    function openPackageModal(target) {
+      modalTarget = target;
+      const modal = document.getElementById('packageModal');
+      const title = document.getElementById('modalTitle');
+      const desc = document.getElementById('modalDesc');
+      const input = document.getElementById('modalNumberInput');
+      const subFlags = document.getElementById('modalSubFlags');
+
+      if (target === 'main') {
+        title.textContent = 'Set Main Package Printed #';
+        desc.textContent = 'Resets Smaller Packet to Direct and clears Polyester / 44-Inch flags.';
+        input.value = '';
+        input.placeholder = 'e.g. 4522';
+        subFlags.classList.add('hidden');
+      } else {
+        title.textContent = 'Set Smaller Packet Printed #';
+        desc.textContent = 'Enter unique printed packet number and select attributes if applicable.';
+        input.value = '';
+        input.placeholder = 'e.g. 8855';
+        document.getElementById('modalPolyCheck').checked = false;
+        document.getElementById('modalInchCheck').checked = false;
+        subFlags.classList.remove('hidden');
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => input.focus(), 50);
+    }
+
+    function closePackageModal() {
+      const modal = document.getElementById('packageModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function savePackageModal(e) {
+      e.preventDefault();
+      const val = document.getElementById('modalNumberInput').value.trim().toUpperCase();
+      if (!val) return;
+
+      if (modalTarget === 'main') {
+        state.mainPkg = val;
+        state.subPkg = 'Direct';
+        state.polyester = false;
+        state.inch44 = false;
+        cueContextSwitch(`Main ${val}`);
+      } else {
+        state.subPkg = val;
+        state.polyester = document.getElementById('modalPolyCheck').checked;
+        state.inch44 = document.getElementById('modalInchCheck').checked;
+        const tags = [`Packet ${val}`];
+        if (state.polyester) tags.push('Polyester');
+        if (state.inch44) tags.push('44-inch');
+        cueContextSwitch(tags.join(', '));
+      }
+
+      updateContextUI();
+      closePackageModal();
+    }
+
+    // =========================================================================
+    // 5. WEB SPEECH API CONTINUOUS LISTENING
+    // =========================================================================
+    let recognition = null;
+
+    function toggleMic() {
+      if (state.isListening) {
+        stopMic();
+      } else {
+        startMic();
+      }
+    }
+
+    function startMic() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        showToast('Live Speech API not supported in this browser — use the Command Simulator below.', 'error');
+        return;
+      }
+
+      ensureAudioCtx();
+      recognition = new SpeechRecognition();
+      recognition.lang = document.getElementById('langSelect').value;
+      recognition.continuous = true;
+      recognition.interimResults = true;
+
+      recognition.onstart = () => {
+        state.isListening = true;
+        updateMicUI(true);
+      };
+
+      recognition.onresult = (event) => {
+        let interim = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const transcript = event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            processVoiceOrTextCommand(transcript);
+          } else {
+            interim += transcript;
+          }
+        }
+        if (interim) {
+          document.getElementById('liveTranscript').textContent = `Listening: "${interim}..."`;
+        }
+      };
+
+      recognition.onerror = (event) => {
+        if (event.error === 'not-allowed') {
+          showToast('Microphone permission denied. Use the Command Simulator below to test.', 'error');
+          stopMic();
+        }
+      };
+
+      recognition.onend = () => {
+        // Auto-restart if worker hasn't manually stopped listening
+        if (state.isListening) {
+          try {
+            recognition.start();
+          } catch (e) {
+            stopMic();
+          }
+        }
+      };
+
+      try {
+        recognition.start();
+      } catch (e) {
+        showToast('Could not start microphone. Try the Command Simulator below.', 'error');
+      }
+    }
+
+    function stopMic() {
+      state.isListening = false;
+      if (recognition) {
+        try { recognition.stop(); } catch (e) {}
+      }
+      updateMicUI(false);
+    }
+
+    function updateMicUI(active) {
+      const btn = document.getElementById('micBtn');
+      const icon = document.getElementById('micIcon');
+      const title = document.getElementById('micBtnTitle');
+      const pill = document.getElementById('micStatusPill');
+
+      if (active) {
+        btn.classList.remove('bg-slate-900', 'hover:bg-slate-800');
+        btn.classList.add('bg-rose-600', 'hover:bg-rose-700', 'mic-active');
+        icon.className = 'w-9 h-9 rounded-full bg-white text-rose-600 flex items-center justify-center text-lg font-extrabold';
+        icon.textContent = '⏹';
+        title.textContent = 'Listening Live — Tap to Stop';
+        pill.textContent = 'LIVE MIC ON';
+        pill.className = 'px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-extrabold';
+      } else {
+        btn.classList.add('bg-slate-900', 'hover:bg-slate-800');
+        btn.classList.remove('bg-rose-600', 'hover:bg-rose-700', 'mic-active');
+        icon.className = 'w-9 h-9 rounded-full bg-emerald-500 text-slate-950 flex items-center justify-center text-lg font-extrabold';
+        icon.textContent = '🎤';
+        title.textContent = 'Tap to Start Continuous Voice';
+        pill.textContent = 'MIC IDLE';
+        pill.className = 'px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 text-[10px] font-bold';
+      }
+    }
+
+    function handleSimulatedSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('simInput');
+      if (!input.value.trim()) return;
+      processVoiceOrTextCommand(input.value);
+      input.value = '';
+    }
+
+    function simulatePhrase(phrase) {
+      processVoiceOrTextCommand(phrase);
+    }
+
+    // =========================================================================
+    // 6. UI RENDERING & GOOGLE SHEETS / CSV EXPORT
+    // =========================================================================
+    function updateContextUI() {
+      document.getElementById('activeMainDisplay').textContent = state.mainPkg;
+      document.getElementById('activeSubDisplay').textContent = state.subPkg;
+      saveStateToStorage();
+
+      const clearSubBtn = document.getElementById('clearSubBtn');
+      if (state.subPkg !== 'Direct') {
+        clearSubBtn.classList.remove('hidden');
+      } else {
+        clearSubBtn.classList.add('hidden');
+      }
+
+      // Polyester Toggle Styling
+      const polyBtn = document.getElementById('polyToggleBtn');
+      const polyBadge = document.getElementById('polyBadge');
+      if (state.polyester) {
+        polyBtn.className = 'rounded-xl p-2.5 border-2 transition flex items-center justify-between text-left bg-purple-950/80 border-purple-400 text-white shadow-sm';
+        polyBadge.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-purple-500 text-white';
+        polyBadge.textContent = 'YES';
+      } else {
+        polyBtn.className = 'rounded-xl p-2.5 border transition flex items-center justify-between text-left bg-slate-900/70 border-slate-700 text-slate-300 hover:border-slate-500';
+        polyBadge.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-slate-800 text-slate-400';
+        polyBadge.textContent = 'OFF';
+      }
+
+      // 44-Inch Toggle Styling
+      const inchBtn = document.getElementById('inchToggleBtn');
+      const inchBadge = document.getElementById('inchBadge');
+      if (state.inch44) {
+        inchBtn.className = 'rounded-xl p-2.5 border-2 transition flex items-center justify-between text-left bg-teal-950/80 border-teal-400 text-white shadow-sm';
+        inchBadge.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-teal-500 text-slate-950';
+        inchBadge.textContent = 'YES';
+      } else {
+        inchBtn.className = 'rounded-xl p-2.5 border transition flex items-center justify-between text-left bg-slate-900/70 border-slate-700 text-slate-300 hover:border-slate-500';
+        inchBadge.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-slate-800 text-slate-400';
+        inchBadge.textContent = 'OFF';
+      }
+    }
+
+    function switchSheetTab(tab) {
+      state.activeTab = tab;
+      const rawView = document.getElementById('rawSheetView');
+      const sumView = document.getElementById('summarySheetView');
+      const rawBtn = document.getElementById('tabRawBtn');
+      const sumBtn = document.getElementById('tabSummaryBtn');
+
+      if (tab === 'raw') {
+        rawView.classList.remove('hidden');
+        sumView.classList.add('hidden');
+        rawBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm transition';
+        sumBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition';
+      } else {
+        rawView.classList.add('hidden');
+        sumView.classList.remove('hidden');
+        sumBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm transition';
+        rawBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition';
+      }
+    }
+
+    function renderTables() {
+      saveStateToStorage();
+      // KPIs
+      const totalPieces = state.logs.reduce((sum, r) => sum + r.pieces, 0);
+      const uniqueMains = new Set(state.logs.map(r => r.mainPkg)).size;
+
+      document.getElementById('kpiTotalPieces').textContent = totalPieces.toLocaleString();
+      document.getElementById('kpiMainCount').textContent = uniqueMains;
+      document.getElementById('kpiRowCount').textContent = state.logs.length;
+
+      // 1. Render Raw Sheet Log (Newest first for immediate floor verification)
+      const rawBody = document.getElementById('rawTableBody');
+      const emptyRaw = document.getElementById('emptyRawState');
+
+      if (state.logs.length === 0) {
+        rawBody.innerHTML = '';
+        emptyRaw.classList.remove('hidden');
+      } else {
+        emptyRaw.classList.add('hidden');
+        const newestBatchId = state.logs[state.logs.length - 1].batchId;
+        const reversed = [...state.logs].reverse();
+
+        rawBody.innerHTML = reversed.map(row => {
+          const isLatest = row.batchId === newestBatchId;
+          const catBadge = row.category === '4 Vaar Allover'
+            ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+            : row.category === '4 Vaar Border'
+              ? 'bg-indigo-50 text-indigo-800 border-indigo-200'
+              : 'bg-slate-100 text-slate-800 border-slate-200';
+
+          return `
+            <tr class="${isLatest ? 'bg-emerald-50/40' : 'hover:bg-slate-50'} transition">
+              <td class="py-2 px-3 mono text-[11px] text-slate-500">${row.time}</td>
+              <td class="py-2 px-3 mono font-bold text-amber-700">${row.mainPkg}</td>
+              <td class="py-2 px-3 mono font-semibold ${row.subPkg === 'Direct' ? 'text-slate-400' : 'text-sky-700'}">${row.subPkg}</td>
+              <td class="py-2 px-3">
+                ${row.polyester ? '<span class="px-1.5 py-0.5 rounded bg-purple-100 text-purple-800 text-[10px] font-extrabold">YES</span>' : '<span class="text-slate-300 text-xs">—</span>'}
+              </td>
+              <td class="py-2 px-3">
+                ${row.inch44 ? '<span class="px-1.5 py-0.5 rounded bg-teal-100 text-teal-800 text-[10px] font-extrabold">YES</span>' : '<span class="text-slate-300 text-xs">—</span>'}
+              </td>
+              <td class="py-2 px-3">
+                <span class="px-2 py-0.5 rounded-md border text-[11px] font-bold ${catBadge}">${row.category}</span>
+              </td>
+              <td class="py-2 px-3 mono text-right font-extrabold text-slate-900">${row.pieces}</td>
+              <td class="py-2 px-2 mono text-center text-[11px] text-slate-400">#${row.batchId}</td>
+              <td class="py-2 px-2 text-center">
+                <button onclick="deleteSingleRow(${row.id})" class="text-slate-400 hover:text-rose-600 px-1.5 py-0.5 rounded" title="Delete row">✕</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // 2. Render Package Summary (Pivot grouped by Main # -> Sub-Packet # + Attributes)
+      const sumBody = document.getElementById('summaryTableBody');
+      const emptySum = document.getElementById('emptySummaryState');
+
+      if (state.logs.length === 0) {
+        sumBody.innerHTML = '';
+        emptySum.classList.remove('hidden');
+      } else {
+        emptySum.classList.add('hidden');
+        const groupedRows = getGroupedSubParcelRows();
+
+        sumBody.innerHTML = groupedRows.map(g => {
+          const tagBadges = [
+            g.polyester ? '<span class="px-1.5 py-0.5 rounded bg-purple-100 text-purple-800 text-[10px] font-bold">Poly</span>' : '',
+            g.inch44 ? '<span class="px-1.5 py-0.5 rounded bg-teal-100 text-teal-800 text-[10px] font-bold">44"</span>' : ''
+          ].filter(Boolean).join(' ');
+
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="py-2.5 px-3 mono font-extrabold text-amber-700">${g.mainPkg}</td>
+              <td class="py-2.5 px-3">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="mono font-bold ${g.subPkg === 'Direct' ? 'text-slate-500' : 'text-sky-700'}">${g.subPkg}</span>
+                  ${tagBadges}
+                </div>
+              </td>
+              <td class="py-2.5 px-2 mono text-right text-slate-700">${g.c1 || '—'}</td>
+              <td class="py-2.5 px-2 mono text-right text-slate-700">${g.c2 || '—'}</td>
+              <td class="py-2.5 px-2 mono text-right text-slate-700">${g.c3 || '—'}</td>
+              <td class="py-2.5 px-2 mono text-right font-bold text-emerald-700">${g.c4All || '—'}</td>
+              <td class="py-2.5 px-2 mono text-right font-bold text-indigo-700">${g.c4Brd || '—'}</td>
+              <td class="py-2.5 px-3 mono text-right font-extrabold text-slate-900 bg-slate-50">${g.total}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+    }
+
+    // Helper: Aggregates all raw counts into 1 horizontal row per Sub-Parcel (Main # + Packet # + Polyester/44" flags)
+    function getGroupedSubParcelRows() {
+      const groups = {};
+      state.logs.forEach(r => {
+        const key = `${r.mainPkg}||${r.subPkg}||${r.polyester ? 1 : 0}||${r.inch44 ? 1 : 0}`;
+        if (!groups[key]) {
+          groups[key] = {
+            mainPkg: r.mainPkg,
+            subPkg: r.subPkg,
+            polyester: r.polyester,
+            inch44: r.inch44,
+            c1: 0,
+            c2: 0,
+            c3: 0,
+            c4All: 0,
+            c4Brd: 0,
+            total: 0
+          };
+        }
+        const g = groups[key];
+        if (r.category === '1 Vaar') g.c1 += r.pieces;
+        else if (r.category === '2 Vaar') g.c2 += r.pieces;
+        else if (r.category === '3 Vaar') g.c3 += r.pieces;
+        else if (r.category === '4 Vaar Allover') g.c4All += r.pieces;
+        else if (r.category === '4 Vaar Border') g.c4Brd += r.pieces;
+        g.total += r.pieces;
+      });
+      return Object.values(groups);
+    }
+
+    function clearAllLogs() {
+      state.logs = [];
+      state.batchCounter = 0;
+      saveStateToStorage();
+      renderTables();
+      showToast('All logged rows cleared', 'info');
+    }
+
+    // Export CSV File: 1 Row per Sub-Parcel with all 5 category counts across columns
+    function downloadCSV() {
+      if (state.logs.length === 0) {
+        showToast('No data to export yet', 'error');
+        return;
+      }
+      const groupedRows = getGroupedSubParcelRows();
+      const headers = [
+        'Main_Pkg_No',
+        'Sub_Packet_No',
+        'Polyester',
+        'Width_44_Inch',
+        '1_Vaar',
+        '2_Vaar',
+        '3_Vaar',
+        '4_Vaar_Allover',
+        '4_Vaar_Border',
+        'Total_Pieces'
+      ];
+      const rows = groupedRows.map(g => [
+        `"${g.mainPkg}"`,
+        `"${g.subPkg}"`,
+        g.polyester ? 'Yes' : 'No',
+        g.inch44 ? 'Yes' : 'No',
+        g.c1,
+        g.c2,
+        g.c3,
+        g.c4All,
+        g.c4Brd,
+        g.total
+      ].join(','));
+
+      const csvContent = [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `VaarLog_SubParcels_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast(`Exported ${groupedRows.length} sub-parcel row(s) to CSV!`, 'success');
+    }
+
+    // Copy TSV rows (1 row per Sub-Parcel) ready to paste directly into Google Sheets (Ctrl+V)
+    function copyForGoogleSheets() {
+      if (state.logs.length === 0) {
+        showToast('No data to copy yet', 'error');
+        return;
+      }
+      const groupedRows = getGroupedSubParcelRows();
+      const headers = [
+        'Main Pkg #',
+        'Sub-Packet #',
+        'Polyester',
+        '44-Inch',
+        '1 Vaar',
+        '2 Vaar',
+        '3 Vaar',
+        '4 Vaar Allover',
+        '4 Vaar Border',
+        'Total Pieces'
+      ];
+      const rows = groupedRows.map(g => [
+        g.mainPkg,
+        g.subPkg,
+        g.polyester ? 'Yes' : 'No',
+        g.inch44 ? 'Yes' : 'No',
+        g.c1,
+        g.c2,
+        g.c3,
+        g.c4All,
+        g.c4Brd,
+        g.total
+      ].join('\t'));
+
+      const tsv = [headers.join('\t'), ...rows].join('\n');
+      const helper = document.getElementById('clipboardHelper');
+      helper.value = tsv;
+      helper.select();
+      try {
+        document.execCommand('copy');
+        showToast(`Copied ${groupedRows.length} sub-parcel row(s) — paste directly into Google Sheets!`, 'success');
+      } catch (e) {
+        showToast('Could not copy automatically — use Packet CSV download instead.', 'error');
+      }
+    }
+
+    // Toast Helper
+    let toastTimer = null;
+    function showToast(msg, type = 'info') {
+      const banner = document.getElementById('toastBanner');
+      const text = document.getElementById('toastText');
+      text.textContent = msg;
+
+      banner.className = 'fixed bottom-4 left-1/2 -translate-x-1/2 z-50 max-w-md w-[92%] px-4 py-3 rounded-xl shadow-xl text-xs sm:text-sm font-semibold flex items-center justify-between gap-3 transition-all ' +
+        (type === 'error' ? 'bg-rose-600 text-white' : type === 'success' ? 'bg-emerald-600 text-white' : 'bg-slate-900 text-white');
+
+      banner.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(hideToast, 3200);
+    }
+
+    function hideToast() {
+      document.getElementById('toastBanner').classList.add('hidden');
+    }
+
+    // Initialize on load
+    window.addEventListener('DOMContentLoaded', () => {
+      const hasSaved = loadStateFromStorage();
+      if (!hasSaved) {
+        seedSampleData();
+      }
+      const icon = document.getElementById('audioModeIcon');
+      const label = document.getElementById('audioModeLabel');
+      if (state.audioMode === 'silent') {
+        icon.textContent = '🔇';
+        label.textContent = 'Silent Flash';
+      }
+      updateContextUI();
+      renderTables();
+    });
+  </script>
+</body>
+</html>
