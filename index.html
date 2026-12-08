@@ -496,21 +496,25 @@
             <p class="text-[11px] text-slate-300 truncate">Auto-saves pronunciation rules on this device</p>
           </div>
         </div>
-        <button type="button" onclick="closeTrainerModal()" class="min-h-[44px] px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-extrabold border border-slate-600 shrink-0 transition">
+        <button type="button" onclick="closeTrainerModal()" class="min-h-[40px] px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-extrabold border border-slate-600 shrink-0 transition">
           ✕ Close
         </button>
       </div>
 
-      <!-- Mode Switcher Tabs: Smart Training vs. Quick Custom Fix -->
+      <!-- Mode Switcher Tabs: 1. Categories & Cmds | 2. 1-100 Numbers | 3. Custom Fix -->
       <div class="px-4 pt-3 pb-2 bg-slate-50 border-b border-slate-200 shrink-0">
-        <div class="grid grid-cols-2 gap-1.5 bg-slate-200 p-1 rounded-xl">
-          <button type="button" id="trainerTabSmartBtn" onclick="switchTrainerTab('smart')" class="min-h-[40px] py-2 px-3 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm flex items-center justify-center gap-1.5 transition">
-            <span>🎯</span>
-            <span>Smart Training</span>
+        <div class="grid grid-cols-3 gap-1.5 bg-slate-200 p-1 rounded-xl">
+          <button type="button" id="trainerTabCoreBtn" onclick="switchTrainerTab('core')" class="min-h-[42px] py-2 px-2 rounded-lg text-[11px] sm:text-xs font-extrabold bg-white text-slate-900 shadow-sm flex items-center justify-center gap-1 transition">
+            <span>1️⃣</span>
+            <span>Categories</span>
           </button>
-          <button type="button" id="trainerTabCustomBtn" onclick="switchTrainerTab('custom')" class="min-h-[40px] py-2 px-3 rounded-lg text-xs font-extrabold text-slate-700 hover:text-slate-900 flex items-center justify-center gap-1.5 transition">
+          <button type="button" id="trainerTabNumbersBtn" onclick="switchTrainerTab('numbers')" class="min-h-[42px] py-2 px-2 rounded-lg text-[11px] sm:text-xs font-extrabold text-slate-700 hover:text-slate-900 flex items-center justify-center gap-1 transition">
+            <span>🔢</span>
+            <span>1–100 Cards</span>
+          </button>
+          <button type="button" id="trainerTabCustomBtn" onclick="switchTrainerTab('custom')" class="min-h-[42px] py-2 px-2 rounded-lg text-[11px] sm:text-xs font-extrabold text-slate-700 hover:text-slate-900 flex items-center justify-center gap-1 transition">
             <span>⚡</span>
-            <span>Custom Phrase Fix</span>
+            <span>Custom Fix</span>
           </button>
         </div>
       </div>
@@ -518,25 +522,14 @@
       <!-- Scrollable Body -->
       <div class="p-4 overflow-y-auto space-y-3.5">
 
-        <!-- VIEW A: SMART GUIDED TRAINING (4 STRUCTURED TRACKS) -->
-        <div id="trainerSmartPane" class="space-y-3">
-          <!-- 4 Track Pills -->
-          <div>
-            <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-600 mb-1.5">Select Calibration Track</div>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-              <button type="button" id="trackPill_core" onclick="jumpCalibSection('core')" class="track-pill min-h-[44px] px-2.5 py-2 rounded-xl bg-amber-500 text-slate-950 text-[11px] font-extrabold text-center shadow-sm transition">1. Floor Cmds</button>
-              <button type="button" id="trackPill_x9" onclick="jumpCalibSection('x9')" class="track-pill min-h-[44px] px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold text-center transition">2. x9 (19–99)</button>
-              <button type="button" id="trackPill_x2" onclick="jumpCalibSection('x2')" class="track-pill min-h-[44px] px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold text-center transition">3. x2 (12–92)</button>
-              <button type="button" id="trackPill_count" onclick="jumpCalibSection('count')" class="track-pill min-h-[44px] px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold text-center transition">4. Count 1–100</button>
-            </div>
-          </div>
-
-          <!-- Active Prompt Spotlight Card -->
+        <!-- VIEW 1: CATEGORIES & FLOOR COMMANDS TRAINING -->
+        <div id="trainerCorePane" class="space-y-3">
           <div class="p-3.5 rounded-2xl bg-gradient-to-br from-amber-50 to-orange-50/60 border border-amber-300 space-y-2.5">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-1.5">
-                <span id="calibStepLabel" class="text-[11px] font-extrabold uppercase tracking-wider text-amber-900">Prompt 1 of 19</span>
-                <span id="calibCategoryTag" class="px-2 py-0.5 rounded-md bg-amber-200 text-amber-950 text-[10px] font-extrabold uppercase">CORE</span>
+                <span id="calibStepLabel" class="text-[11px] font-extrabold uppercase tracking-wider text-amber-900">Step 1 of 10</span>
+                <span id="calibCategoryTag" class="px-2 py-0.5 rounded-md bg-amber-200 text-amber-950 text-[10px] font-extrabold uppercase">CATEGORY</span>
+                <span id="calibRepBadge" class="mono px-2 py-0.5 rounded-md bg-emerald-600 text-white text-[10px] font-extrabold">Pass 1 / 5</span>
               </div>
               <div class="flex items-center gap-1.5">
                 <button type="button" onclick="prevCalibPrompt()" title="Previous prompt" class="min-w-[40px] min-h-[40px] rounded-xl bg-white hover:bg-amber-100 border border-amber-300 text-xs font-extrabold text-slate-800 flex items-center justify-center transition">◀</button>
@@ -544,35 +537,74 @@
               </div>
             </div>
 
+            <!-- 5-Pass Progress Pills -->
+            <div id="calibRepDots" class="grid grid-cols-5 gap-1.5" aria-label="5 pronunciation passes">
+              <div class="h-2 rounded-full bg-amber-400"></div>
+              <div class="h-2 rounded-full bg-amber-200"></div>
+              <div class="h-2 rounded-full bg-amber-200"></div>
+              <div class="h-2 rounded-full bg-amber-200"></div>
+              <div class="h-2 rounded-full bg-amber-200"></div>
+            </div>
+
             <div>
-              <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-600">Read This Phrase Aloud</div>
-              <div id="calibTargetPrompt" class="text-base sm:text-lg font-extrabold text-slate-900 mt-0.5 leading-snug">Main 3950</div>
-              <div id="calibTargetHint" class="text-xs text-slate-700 mt-1">Say: "મેઈન ઓગણચાલીસ પચાસ" or "Main 39 50"</div>
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-600">Worker Accent Calibration — Speak 5 Times</div>
+              <div id="calibTargetPrompt" class="text-base sm:text-lg font-extrabold text-slate-900 mt-0.5 leading-snug">1 Vaar</div>
+              <div id="calibTargetHint" class="text-xs text-slate-700 mt-1">Say: "૧ વાર" or "Ek vaar"</div>
             </div>
 
             <button type="button" id="calibToggleBtn" onclick="toggleCalibrationMic()" class="w-full min-h-[48px] py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 shadow-sm transition active:scale-[0.99]">
               <span id="calibBtnIcon">🎙️</span>
-              <span id="calibBtnText">Start Guided Training</span>
+              <span id="calibBtnText">Start Category &amp; Command Training</span>
             </button>
-          </div>
-
-          <!-- Fast 1-to-100 Green Flashcard Grid -->
-          <div id="countFlashcardPanel" class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-700">1–100 Flashcards</span>
-                <span id="countFlashcardProgress" class="mono text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-900">0 / 100</span>
-              </div>
-              <button type="button" onclick="resetCountFlashcards()" class="min-h-[36px] px-2.5 py-1 rounded-lg bg-white hover:bg-rose-50 hover:text-rose-800 border border-slate-300 text-[11px] font-extrabold text-slate-700 transition">
-                Reset 1–100
-              </button>
-            </div>
-            <p class="text-[11px] text-slate-600">Speak 1–100 in any order or pause — matched numbers turn <strong class="text-emerald-800">green</strong> instantly. Tap any tile to toggle manually.</p>
-            <div id="countFlashcardGrid" class="grid grid-cols-10 gap-1 max-h-48 overflow-y-auto pr-0.5"></div>
           </div>
         </div>
 
-        <!-- VIEW B: QUICK CUSTOM PHRASE FIX (SEPARATE TAB) -->
+        <!-- VIEW 2: 1-TO-100 NUMBER FLASHCARDS WITH TAP-TO-TEACH -->
+        <div id="trainerNumbersPane" class="hidden space-y-3">
+          <div id="countFlashcardPanel" class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-800">1–100 Flashcards</span>
+                <span id="countFlashcardProgress" class="mono text-xs font-extrabold px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-900">0 / 100</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" id="numbersSweepBtn" onclick="toggleNumberSweepMic()" class="min-h-[38px] px-3 py-1 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-[11px] font-extrabold flex items-center gap-1 transition">
+                  <span id="numbersSweepIcon">🎙️</span>
+                  <span id="numbersSweepText">Sweep Count</span>
+                </button>
+                <button type="button" onclick="resetCountFlashcards()" class="min-h-[38px] px-2.5 py-1 rounded-xl bg-white hover:bg-rose-50 hover:text-rose-800 border border-slate-300 text-[11px] font-extrabold text-slate-700 transition">
+                  Reset
+                </button>
+              </div>
+            </div>
+
+            <p class="text-[11px] text-slate-700">
+              Speak numbers aloud to turn tiles <strong class="text-emerald-800">green</strong>, or <strong>tap any stubborn number</strong> below to teach your exact pronunciation for it.
+            </p>
+
+            <!-- Active Tap-to-Teach Single Number Spotlight -->
+            <div id="singleNumberTeachBox" class="hidden p-3 rounded-xl bg-amber-50 border-2 border-amber-400 flex items-center justify-between gap-2.5">
+              <div class="min-w-0">
+                <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-900">Tap-to-Teach Number</div>
+                <div class="text-sm sm:text-base font-extrabold text-slate-900 mt-0.5">
+                  Speak <span id="singleNumberTargetBadge" class="mono px-2 py-0.5 rounded-lg bg-amber-500 text-slate-950 font-extrabold">39</span> now...
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="markSelectedNumberGreen()" class="min-h-[40px] px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold">
+                  ✓ Mark OK
+                </button>
+                <button type="button" onclick="cancelSingleNumberTeach()" class="min-h-[40px] px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-[11px] font-extrabold">
+                  ✕
+                </button>
+              </div>
+            </div>
+
+            <div id="countFlashcardGrid" class="grid grid-cols-10 gap-1 max-h-56 overflow-y-auto pr-0.5"></div>
+          </div>
+        </div>
+
+        <!-- VIEW 3: QUICK CUSTOM PHRASE FIX (SEPARATE TAB) -->
         <div id="trainerCustomPane" class="hidden space-y-3">
           <div class="p-3.5 rounded-2xl bg-sky-50/70 border border-sky-200 space-y-3">
             <div>
@@ -1638,357 +1670,69 @@
     }
 
     const CALIBRATION_PROMPTS = [
-      { section: 'core', label: 'Main 3950', expected: 'main 3950', hint: 'Say: "મેઈન ઓગણચાલીસ પચાસ" or "Main 39 50"' },
-      { section: 'core', label: 'Packet 40, 2 Vaar 50', expected: 'packet 40 2 vaar 50', hint: 'Boundary test — say: "પેકેટ ચાલીસ, બે વાર પચાસ"' },
-      { section: 'core', label: 'Packet 2525', expected: 'packet 2525', hint: 'Double-pair ID — say: "પેકેટ 2 5 2 5" or "25 25"' },
-      { section: 'core', label: '4 Vaar 25, 2 Vaar 15, Border 10', expected: '4 vaar 25 2 vaar 15 border 10', hint: 'Multi-category chain in one breath' },
-      { section: 'core', label: '1 Vaar 17 & 3 Vaar 70', expected: '1 vaar 17 3 vaar 70', hint: 'Sattar (17) vs Sitter (70) collision check' },
-      { section: 'core', label: 'Polyester 44', expected: 'polyester 44', hint: 'Say: "પોલિએસ્ટર ચુંમાળીસ" or "Poly 44"' },
-      { section: 'core', label: 'Direct', expected: 'direct', hint: 'New unnumbered packet — say: "ડાયરેક્ટ"' },
-      { section: 'core', label: 'Pachad (Undo)', expected: 'pachad', hint: 'Undo command — say: "પાછળ" or "Undo"' },
-
-      { section: 'x9', label: '1 Vaar 19 & 29', expected: '1 vaar 19 29', hint: 'Ognis (19) & Ogantris (29)' },
-      { section: 'x9', label: '2 Vaar 39 & 49', expected: '2 vaar 39 49', hint: 'Oganchalis (39) & Oganpachas (49)' },
-      { section: 'x9', label: '3 Vaar 59 & 69', expected: '3 vaar 59 69', hint: 'Ogansaith (59) & Aganyositter (69)' },
-      { section: 'x9', label: '4 Vaar 79, 89 & 99', expected: '4 vaar 79 89 99', hint: 'Oganyasi (79), Nevyasi (89), Navvanu (99)' },
-
-      { section: 'x2', label: '1 Vaar 12, 22, 32', expected: '1 vaar 12 22 32', hint: 'Baar (12), Bavis (22), Batris (32)' },
-      { section: 'x2', label: '2 Vaar 42, 52, 62', expected: '2 vaar 42 52 62', hint: 'Betalis (42), Bavan (52), Basath (62)' },
-      { section: 'x2', label: '4 Vaar 72, 82, 92', expected: '4 vaar 72 82 92', hint: 'Boter (72), Byasi (82), Banu (92)' },
-
-      { section: 'count', label: 'Count 1 to 25', expectedRange: [1, 25], hint: 'Read aloud: 1, 2, 3 ... up to 25' },
-      { section: 'count', label: 'Count 26 to 50', expectedRange: [26, 50], hint: 'Read aloud: 26, 27, 28 ... up to 50' },
-      { section: 'count', label: 'Count 51 to 75', expectedRange: [51, 75], hint: 'Read aloud: 51, 52, 53 ... up to 75' },
-      { section: 'count', label: 'Count 76 to 100', expectedRange: [76, 100], hint: 'Read aloud: 76, 77, 78 ... up to 100' }
+      // All 5 Cloth Categories first so workers calibrate their basic category accent
+      { tag: 'CATEGORY', label: '1 Vaar', expected: '1 vaar', hint: 'Say: "૧ વાર" or "Ek vaar"' },
+      { tag: 'CATEGORY', label: '2 Vaar', expected: '2 vaar', hint: 'Say: "૨ વાર" or "Be vaar" / "Do vaar"' },
+      { tag: 'CATEGORY', label: '3 Vaar', expected: '3 vaar', hint: 'Say: "૩ વાર" or "Tran vaar" / "Teen vaar"' },
+      { tag: 'CATEGORY', label: '4 Vaar (Allover)', expected: '4 vaar', hint: 'Say: "૪ વાર" or "Char vaar"' },
+      { tag: 'CATEGORY', label: '4 Vaar Border', expected: '4 vaar border', hint: 'Say: "૪ વાર બોર્ડર" or "Border"' },
+      // Essential Floor Context & Control Commands
+      { tag: 'COMMAND', label: 'Main 4521', expected: 'main 4521', hint: 'Outer package ID — say: "મેઈન 45 21"' },
+      { tag: 'COMMAND', label: 'Packet 904', expected: 'packet 904', hint: 'Smaller sub-packet ID — say: "પેકેટ 904"' },
+      { tag: 'COMMAND', label: 'Polyester 44', expected: 'polyester 44', hint: 'Modifiers — say: "પોલિએસ્ટર ચુંમાળીસ" or "Poly 44"' },
+      { tag: 'COMMAND', label: 'Direct', expected: 'direct', hint: 'Unnumbered loose packet — say: "ડાયરેક્ટ"' },
+      { tag: 'COMMAND', label: 'Pachad (Undo)', expected: 'pachad', hint: 'Undo last count — say: "પાછળ" or "Undo"' }
     ];
 
+    const TARGET_REPS_PER_PROMPT = 5;
     let isCalibrating = false;
     let calibEntries = [];
     let calibPromptIndex = 0;
-    let calibAccumulatedRangeNums = new Set();
+    let calibRepCount = 0;
     let countGreenSet = new Set();
     let countFlashcardsBuilt = false;
-    let activeTrainerTab = 'smart';
+    let activeTrainerTab = 'core'; // 'core' | 'numbers' | 'custom'
     let activeCustomTarget = null;
-
-    function switchTrainerTab(tab) {
-      activeTrainerTab = tab;
-      const smartBtn = document.getElementById('trainerTabSmartBtn');
-      const customBtn = document.getElementById('trainerTabCustomBtn');
-      const smartPane = document.getElementById('trainerSmartPane');
-      const customPane = document.getElementById('trainerCustomPane');
-
-      if (tab === 'smart') {
-        smartBtn.className = 'min-h-[40px] py-2 px-3 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm flex items-center justify-center gap-1.5 transition';
-        customBtn.className = 'min-h-[40px] py-2 px-3 rounded-lg text-xs font-extrabold text-slate-700 hover:text-slate-900 flex items-center justify-center gap-1.5 transition';
-        smartPane.classList.remove('hidden');
-        customPane.classList.add('hidden');
-        activeCustomTarget = null;
-        const customBox = document.getElementById('customActiveTargetBox');
-        if (customBox) customBox.classList.add('hidden');
-      } else {
-        customBtn.className = 'min-h-[40px] py-2 px-3 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm flex items-center justify-center gap-1.5 transition';
-        smartBtn.className = 'min-h-[40px] py-2 px-3 rounded-lg text-xs font-extrabold text-slate-700 hover:text-slate-900 flex items-center justify-center gap-1.5 transition';
-        customPane.classList.remove('hidden');
-        smartPane.classList.add('hidden');
-        setTimeout(() => {
-          const inp = document.getElementById('customCalibTargetInput');
-          if (inp) inp.focus();
-        }, 40);
-      }
-    }
-
-    function openTrainerModal() {
-      const modal = document.getElementById('trainerModal');
-      if (!modal) return;
-      switchTrainerTab('smart');
-      updateCalibPromptUI();
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function stopAllTrainingMic() {
-      isCalibrating = false;
-      activeCustomTarget = null;
-      const btn = document.getElementById('calibToggleBtn');
-      const icon = document.getElementById('calibBtnIcon');
-      const txt = document.getElementById('calibBtnText');
-      if (btn) {
-        btn.classList.add('bg-amber-500', 'hover:bg-amber-600', 'text-slate-950');
-        btn.classList.remove('bg-rose-600', 'hover:bg-rose-700', 'text-white', 'mic-active');
-      }
-      if (icon) icon.textContent = '🎙️';
-      if (txt) txt.textContent = 'Start Guided Training';
-
-      const customBox = document.getElementById('customActiveTargetBox');
-      if (customBox) customBox.classList.add('hidden');
-      const customTeachBtn = document.getElementById('customTeachBtn');
-      const customTeachIcon = document.getElementById('customTeachIcon');
-      const customTeachText = document.getElementById('customTeachText');
-      if (customTeachBtn) {
-        customTeachBtn.classList.add('bg-slate-900', 'hover:bg-slate-800');
-        customTeachBtn.classList.remove('bg-rose-600', 'hover:bg-rose-700', 'mic-active');
-      }
-      if (customTeachIcon) customTeachIcon.textContent = '🎤';
-      if (customTeachText) customTeachText.textContent = 'Teach This Target via Voice';
-
-      if (state.isListening) stopMic();
-    }
-
-    function closeTrainerModal() {
-      stopAllTrainingMic();
-      const modal = document.getElementById('trainerModal');
-      if (!modal) return;
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function clearCustomBuilderInput() {
-      const inp = document.getElementById('customCalibTargetInput');
-      if (inp) {
-        inp.value = '';
-        inp.focus();
-      }
-    }
-
-    function appendCustomToken(token) {
-      const input = document.getElementById('customCalibTargetInput');
-      if (!input) return;
-      const cur = input.value.trim();
-      input.value = cur ? `${cur} ${token} ` : `${token} `;
-      input.focus();
-    }
-
-    function addCustomCalibPrompt(e) {
-      e.preventDefault();
-      const input = document.getElementById('customCalibTargetInput');
-      const rawTarget = (input.value || '').trim();
-      if (!rawTarget) return;
-
-      const expectedNorm = normalizeText(rawTarget);
-      if (!expectedNorm) {
-        showToast('Build a valid target like "Main 3950" or "2 Vaar 39"', 'error');
-        return;
-      }
-
-      activeCustomTarget = { label: rawTarget, expected: expectedNorm };
-      const customBox = document.getElementById('customActiveTargetBox');
-      const customLbl = document.getElementById('customActiveTargetLabel');
-      if (customLbl) customLbl.textContent = `${rawTarget}  [${expectedNorm}]`;
-      if (customBox) customBox.classList.remove('hidden');
-
-      const customTeachBtn = document.getElementById('customTeachBtn');
-      const customTeachIcon = document.getElementById('customTeachIcon');
-      const customTeachText = document.getElementById('customTeachText');
-      if (customTeachBtn) {
-        customTeachBtn.classList.remove('bg-slate-900', 'hover:bg-slate-800');
-        customTeachBtn.classList.add('bg-rose-600', 'hover:bg-rose-700', 'mic-active');
-      }
-      if (customTeachIcon) customTeachIcon.textContent = '⏹';
-      if (customTeachText) customTeachText.textContent = 'Listening — Speak Target Now...';
-
-      isCalibrating = true;
-      if (!state.isListening) startMic();
-      showToast(`Speak "${rawTarget}" aloud once!`, 'info');
-    }
-
-    function jumpCalibSection(sec) {
-      const idx = CALIBRATION_PROMPTS.findIndex(p => p.section === sec);
-      if (idx !== -1) {
-        calibPromptIndex = idx;
-        calibAccumulatedRangeNums.clear();
-        updateCalibPromptUI();
-      }
-    }
-
-    function updateCalibPromptUI() {
-      const prompt = CALIBRATION_PROMPTS[calibPromptIndex] || CALIBRATION_PROMPTS[0];
-      const total = CALIBRATION_PROMPTS.length;
-
-      const sections = ['core', 'x9', 'x2', 'count'];
-      sections.forEach(sec => {
-        const pill = document.getElementById(`trackPill_${sec}`);
-        if (!pill) return;
-        const isActive = prompt.section === sec;
-        pill.className = isActive
-          ? 'track-pill min-h-[44px] px-2.5 py-2 rounded-xl bg-amber-500 text-slate-950 text-[11px] font-extrabold text-center shadow-sm transition'
-          : 'track-pill min-h-[44px] px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold text-center transition';
-      });
-
-      const stepLabel = document.getElementById('calibStepLabel');
-      const catTag = document.getElementById('calibCategoryTag');
-      const targetPrompt = document.getElementById('calibTargetPrompt');
-      const targetHint = document.getElementById('calibTargetHint');
-      const flashPanel = document.getElementById('countFlashcardPanel');
-
-      if (stepLabel) stepLabel.textContent = `Prompt ${calibPromptIndex + 1} of ${total}`;
-      if (catTag) catTag.textContent = (prompt.section || 'core').toUpperCase();
-      if (targetPrompt) targetPrompt.textContent = prompt.label;
-      if (targetHint) targetHint.textContent = prompt.hint || '';
-
-      if (flashPanel) {
-        if (prompt.section === 'count') {
-          flashPanel.classList.remove('hidden');
-          ensureCountFlashcardsBuilt();
-        } else {
-          flashPanel.classList.add('hidden');
-        }
-      }
-
-      const ruleCount = Object.keys(learnedAliases || {}).length;
-      const badge = document.getElementById('learnedCountDrawerBadge');
-      if (badge) badge.textContent = String(ruleCount);
-
-      const drawer = document.getElementById('learnedRulesDrawer');
-      if (drawer && !drawer.classList.contains('hidden')) {
-        renderLearnedRulesList();
-      }
-    }
-
-    function ensureCountFlashcardsBuilt() {
-      const grid = document.getElementById('countFlashcardGrid');
-      if (!grid || countFlashcardsBuilt) return;
-      const frag = document.createDocumentFragment();
-      for (let n = 1; n <= 100; n++) {
-        const tile = document.createElement('button');
-        tile.type = 'button';
-        tile.id = `countTile_${n}`;
-        tile.textContent = String(n);
-        tile.className = 'mono py-1 rounded-md text-[10px] sm:text-[11px] font-extrabold bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 transition-colors duration-100';
-        tile.onclick = () => toggleFlashcardNumber(n);
-        frag.appendChild(tile);
-      }
-      grid.appendChild(frag);
-      countFlashcardsBuilt = true;
-      syncCountFlashcardProgress();
-    }
-
-    function setFlashcardGreen(num, isGreen = true) {
-      if (num < 1 || num > 100) return;
-      ensureCountFlashcardsBuilt();
-      if (isGreen) {
-        countGreenSet.add(num);
-      } else {
-        countGreenSet.delete(num);
-      }
-      const tile = document.getElementById(`countTile_${num}`);
-      if (tile) {
-        tile.className = isGreen
-          ? 'mono py-1 rounded-md text-[10px] sm:text-[11px] font-extrabold bg-emerald-500 text-white border border-emerald-600 shadow-sm transition-colors duration-100'
-          : 'mono py-1 rounded-md text-[10px] sm:text-[11px] font-extrabold bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 transition-colors duration-100';
-      }
-      syncCountFlashcardProgress();
-    }
-
-    function toggleFlashcardNumber(num) {
-      setFlashcardGreen(num, !countGreenSet.has(num));
-    }
-
-    function resetCountFlashcards() {
-      countGreenSet.clear();
-      for (let n = 1; n <= 100; n++) {
-        const tile = document.getElementById(`countTile_${n}`);
-        if (tile) {
-          tile.className = 'mono py-1 rounded-md text-[10px] sm:text-[11px] font-extrabold bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 transition-colors duration-100';
-        }
-      }
-      syncCountFlashcardProgress();
-    }
-
-    function syncCountFlashcardProgress() {
-      const badge = document.getElementById('countFlashcardProgress');
-      if (badge) badge.textContent = `${countGreenSet.size} / 100`;
-    }
-
-    function toggleLearnedRulesDrawer() {
-      const drawer = document.getElementById('learnedRulesDrawer');
-      if (!drawer) return;
-      drawer.classList.toggle('hidden');
-      renderLearnedRulesList();
-    }
-
-    function renderLearnedRulesList() {
-      const listEl = document.getElementById('learnedRulesList');
-      if (!listEl) return;
-      const entries = Object.entries(learnedAliases);
-      if (entries.length === 0) {
-        listEl.innerHTML = '<span class="text-slate-600 text-[11px]">No custom rules learned yet. Run Smart Training above!</span>';
-        return;
-      }
-      listEl.innerHTML = entries.map(([k, v]) => `
-        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white border border-emerald-300 text-[11px] font-semibold text-slate-800">
-          <span>"${k}" → <strong class="text-emerald-800">${v}</strong></span>
-          <button type="button" onclick="deleteSingleLearnedAlias(${JSON.stringify(k)})" class="text-rose-600 hover:text-rose-800 font-extrabold ml-0.5">✕</button>
-        </span>
-      `).join('');
-    }
-
-    function deleteSingleLearnedAlias(key) {
-      delete learnedAliases[key];
-      try { localStorage.setItem(LEARNED_ALIASES_KEY, JSON.stringify(learnedAliases)); } catch (e) {}
-      updateCalibPromptUI();
-    }
-
-    function nextCalibPrompt() {
-      calibPromptIndex = (calibPromptIndex + 1) % CALIBRATION_PROMPTS.length;
-      calibAccumulatedRangeNums.clear();
-      updateCalibPromptUI();
-    }
-
+    let selectedTeachNumber = null; // 1..100 when user taps a specific number tile to teach
+// ... existing code ... -->
     function prevCalibPrompt() {
       calibPromptIndex = (calibPromptIndex - 1 + CALIBRATION_PROMPTS.length) % CALIBRATION_PROMPTS.length;
-      calibAccumulatedRangeNums.clear();
+      calibRepCount = 0;
       updateCalibPromptUI();
     }
 
     function saveLearnedAlias(rawHeard, expectedNorm) {
       const cleanRaw = rawHeard.toLowerCase().replace(/[.…"'“”‘’!?:/\\-]+/g, ' ').replace(/\s+/g, ' ').trim();
       if (!cleanRaw || cleanRaw.length < 2) return [];
-
-      const heardTokens = cleanRaw.split(' ');
-      const expectedTokens = expectedNorm.split(' ');
-      const learnedPairs = [];
-
-      if (heardTokens.length === expectedTokens.length && heardTokens.length > 1) {
-        for (let i = 0; i < heardTokens.length; i++) {
-          const hTok = heardTokens[i];
-          const eTok = expectedTokens[i];
-          if (normalizeText(hTok) !== eTok && hTok.length >= 2) {
-            learnedAliases[hTok] = eTok;
-            learnedPairs.push(`"${hTok}"→${eTok}`);
-          }
+// ... existing code ... -->
+        if (norm === targetStr) {
+          statusNote = ` ✓ ${targetNum} VERIFIED`;
+          setFlashcardGreen(targetNum, true);
+          cueCountSuccess(1);
+          showToast(`Number ${targetNum} recognized cleanly!`, 'success');
+        } else {
+          const learnedList = saveLearnedAlias(cleaned, targetStr);
+          statusNote = learnedList.length
+            ? ` ★ LEARNED ${targetNum} (${learnedList.join(', ')})`
+            : ` ★ SAVED ${targetNum}`;
+          setFlashcardGreen(targetNum, true);
+          cueContextSwitch('Saved');
+          showToast(`Saved your pronunciation for ${targetNum}!`, 'success');
         }
-      }
-
-      if (learnedPairs.length === 0) {
-        learnedAliases[cleanRaw] = expectedNorm;
-        learnedPairs.push(`"${cleanRaw}"→[${expectedNorm}]`);
-      }
-
-      try {
-        localStorage.setItem(LEARNED_ALIASES_KEY, JSON.stringify(learnedAliases));
-      } catch (e) {}
-      updateCalibPromptUI();
-      return learnedPairs;
-    }
-
-    function clearLearnedAliases() {
-      learnedAliases = {};
-      calibEntries = [];
-      try { localStorage.removeItem(LEARNED_ALIASES_KEY); } catch (e) {}
-      const box = document.getElementById('calibTranscriptBox');
-      if (box) box.value = '';
-      updateCalibPromptUI();
-      showToast('Cleared custom learned rules & log', 'info');
-    }
-
-    function appendCalibrationLine(rawText) {
-      const cleaned = (rawText || '').trim();
-      if (!cleaned) return;
-      const norm = normalizeText(cleaned);
-      let statusNote = '';
-
-      if (activeTrainerTab === 'custom' && activeCustomTarget) {
+        stopAllTrainingMic();
+      } else if (activeTrainerTab === 'numbers') {
+        // Branch 2: Sweep mode across 1..100 flashcards
+        const heardNums = (norm.match(/\d+/g) || []).map(n => parseInt(n, 10)).filter(n => n >= 1 && n <= 100);
+        if (heardNums.length > 0) {
+          heardNums.forEach(n => setFlashcardGreen(n, true));
+          statusNote = ` ✓ MATCHED (${heardNums.join(', ')})`;
+          cueCountSuccess(1);
+        } else {
+          statusNote = ' ⚠ Tap a tile below to bind this pronunciation';
+          cueError('Tap tile');
+        }
+      } else if (activeTrainerTab === 'custom' && activeCustomTarget) {
+        // Branch 3: Quick Custom Phrase Fix Tab
         if (norm === activeCustomTarget.expected) {
           statusNote = ' ✓ ALREADY MATCHED';
           cueCountSuccess(1);
@@ -2001,1025 +1745,8 @@
         }
         stopAllTrainingMic();
       } else {
+        // Branch 4: Categories & Floor Commands Training (5 passes per item)
         const currentPrompt = CALIBRATION_PROMPTS[calibPromptIndex];
 
         if (currentPrompt && currentPrompt.expected) {
-          if (norm === currentPrompt.expected) {
-            statusNote = ' ✓ MATCHED';
-            cueCountSuccess(1);
-            nextCalibPrompt();
-          } else {
-            const learnedList = saveLearnedAlias(cleaned, currentPrompt.expected);
-            statusNote = learnedList.length ? ` ★ LEARNED (${learnedList.join(', ')})` : ' ⚠ MISMATCH';
-            cueContextSwitch('Learned');
-            nextCalibPrompt();
-          }
-        } else if (currentPrompt && currentPrompt.expectedRange) {
-          const [startN, endN] = currentPrompt.expectedRange;
-          const totalInBlock = endN - startN + 1;
-          const heardNums = (norm.match(/\d+/g) || []).map(n => parseInt(n, 10));
-          heardNums.forEach(n => {
-            if (n >= startN && n <= endN) {
-              calibAccumulatedRangeNums.add(n);
-              setFlashcardGreen(n, true);
-            }
-          });
-
-          const normTokens = norm.split(' ');
-          const autoLearnedOutliers = [];
-          for (let idx = 0; idx < normTokens.length; idx++) {
-            const prevNum = parseInt(normTokens[idx], 10);
-            if (isNaN(prevNum) || prevNum < startN || prevNum >= endN - 1) continue;
-            for (let look = idx + 1; look <= Math.min(normTokens.length - 1, idx + 4); look++) {
-              const nextNum = parseInt(normTokens[look], 10);
-              if (!isNaN(nextNum)) {
-                if (nextNum === prevNum + 2 && look > idx + 1) {
-                  const missingTarget = prevNum + 1;
-                  const outlierRaw = normTokens.slice(idx + 1, look).join(' ').trim();
-                  if (outlierRaw && outlierRaw !== String(missingTarget)) {
-                    saveLearnedAlias(outlierRaw, String(missingTarget));
-                    calibAccumulatedRangeNums.add(missingTarget);
-                    setFlashcardGreen(missingTarget, true);
-                    autoLearnedOutliers.push(`"${outlierRaw}"→${missingTarget}`);
-                  }
-                }
-                break;
-              }
-            }
-          }
-
-          const missed = [];
-          for (let n = startN; n <= endN; n++) {
-            if (!calibAccumulatedRangeNums.has(n)) missed.push(n);
-          }
-
-          if (missed.length === 1 && autoLearnedOutliers.length === 0 && heardNums.filter(n => n >= startN && n <= endN).length === 0) {
-            const singleMissing = missed[0];
-            saveLearnedAlias(cleaned, String(singleMissing));
-            calibAccumulatedRangeNums.add(singleMissing);
-            setFlashcardGreen(singleMissing, true);
-            autoLearnedOutliers.push(`"${cleaned}"→${singleMissing}`);
-            missed.length = 0;
-          }
-
-          const learnedTag = autoLearnedOutliers.length ? ` ★ AUTO-LEARNED (${autoLearnedOutliers.join(', ')})` : '';
-
-          if (missed.length === 0) {
-            statusNote = ` ✓ PASSED ALL ${startN}–${endN}!${learnedTag}`;
-            cueCountSuccess(2);
-            nextCalibPrompt();
-          } else {
-            statusNote = ` (${calibAccumulatedRangeNums.size}/${totalInBlock} caught • Missing: ${missed.join(', ')})${learnedTag}`;
-            cueCountSuccess(1);
-          }
-        }
-      }
-
-      calibEntries.push(`${calibEntries.length + 1}. "${cleaned}" -> [${norm}]${statusNote}`);
-      const box = document.getElementById('calibTranscriptBox');
-      if (box) {
-        box.value = calibEntries.join('\n');
-        box.scrollTop = box.scrollHeight;
-      }
-      document.getElementById('liveTranscript').textContent = `[TRAINER] "${cleaned}" → [${norm}]${statusNote}`;
-    }
-
-    function toggleCalibrationMic() {
-      const btn = document.getElementById('calibToggleBtn');
-      const icon = document.getElementById('calibBtnIcon');
-      const txt = document.getElementById('calibBtnText');
-
-      if (!isCalibrating) {
-        isCalibrating = true;
-        updateCalibPromptUI();
-        btn.classList.remove('bg-amber-500', 'hover:bg-amber-600', 'text-slate-950');
-        btn.classList.add('bg-rose-600', 'hover:bg-rose-700', 'text-white', 'mic-active');
-        icon.textContent = '⏹';
-        txt.textContent = 'Stop Guided Training';
-        if (!state.isListening) startMic();
-        showToast(`Read aloud: "${CALIBRATION_PROMPTS[calibPromptIndex].label}"`, 'info');
-      } else {
-        stopAllTrainingMic();
-        showToast(`Training stopped (${Object.keys(learnedAliases).length} custom rules active)`, 'success');
-      }
-    }
-
-    function copyCalibrationTranscript() {
-      const box = document.getElementById('calibTranscriptBox');
-      if (!box || !box.value.trim()) {
-        showToast('No training transcript recorded yet', 'error');
-        return;
-      }
-      const header = `Lang: ${document.getElementById('langSelect').value}\nLearned Aliases: ${JSON.stringify(learnedAliases)}\n`;
-      const helper = document.getElementById('clipboardHelper');
-      helper.value = header + box.value;
-      helper.select();
-      try {
-        document.execCommand('copy');
-        showToast('Training log & learned rules copied!', 'success');
-      } catch (e) {
-        box.select();
-        showToast('Select and copy text from the box above.', 'info');
-      }
-    }
-
-    function commitTranscriptSafely(rawText, alternatives = []) {
-      const cleaned = (rawText || '').trim();
-      if (!cleaned) return;
-      const now = Date.now();
-      if (cleaned === lastCommittedText && now - lastCommittedAt < 2000) return;
-      lastCommittedText = cleaned;
-      lastCommittedAt = now;
-      if (isCalibrating) {
-        appendCalibrationLine(cleaned);
-        return;
-      }
-
-      const primaryOk = processVoiceOrTextCommand(cleaned);
-      if (!primaryOk && Array.isArray(alternatives) && alternatives.length > 1) {
-        for (let i = 1; i < alternatives.length; i++) {
-          const alt = (alternatives[i] || '').trim();
-          if (alt && alt !== cleaned) {
-            const altNorm = normalizeText(alt);
-            const looksValid =
-              /\bpachad\b/.test(altNorm) ||
-              /\b(?:main|packet)\s*\d+\b/.test(altNorm) ||
-              /\bdirect\b/.test(altNorm) ||
-              /\b(?:polyester|44)\b/.test(altNorm) ||
-              /\b(?:4\s*vaar\s*border|border|1\s*vaar|2\s*vaar|3\s*vaar|4\s*vaar(?:\s*allover)?)\b\s*\d+/.test(altNorm);
-            if (looksValid) {
-              processVoiceOrTextCommand(alt);
-              return;
-            }
-          }
-        }
-      }
-    }
-
-    function toggleMic() {
-      if (state.isListening) {
-        stopMic();
-      } else {
-        startMic();
-      }
-    }
-
-    let micRestartTimer = null;
-
-    function startMic() {
-      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRecognition) {
-        showToast('Live Speech API not supported in this browser — use the Command Simulator below.', 'error');
-        return;
-      }
-
-      clearTimeout(micRestartTimer);
-      ensureAudioCtx();
-      if (recognition) {
-        try { recognition.onend = null; recognition.stop(); } catch (e) {}
-      }
-
-      recognition = new SpeechRecognition();
-      recognition.lang = document.getElementById('langSelect').value;
-      recognition.continuous = true;
-      recognition.interimResults = true;
-      recognition.maxAlternatives = 3;
-
-      recognition.onstart = () => {
-        state.isListening = true;
-        updateMicUI(true);
-      };
-
-      recognition.onresult = (event) => {
-        if (state.isSpeaking) return;
-
-        let interim = '';
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-          const resultObj = event.results[i];
-          const transcript = resultObj[0].transcript;
-          if (resultObj.isFinal) {
-            clearTimeout(interimCommitTimer);
-            const alts = [];
-            for (let a = 0; a < resultObj.length; a++) {
-              alts.push(resultObj[a].transcript);
-            }
-            commitTranscriptSafely(transcript, alts);
-          } else {
-            interim += transcript;
-          }
-        }
-        if (interim) {
-          document.getElementById('liveTranscript').textContent = `Listening: "${interim}..."`;
-          clearTimeout(interimCommitTimer);
-          if (!isCalibrating) {
-            const candidate = interim.trim();
-            const normPreview = normalizeText(candidate);
-            const looksComplete = /\b(?:main|packet)\s*\d+\b/.test(normPreview) || /\b(?:1\s*vaar|2\s*vaar|3\s*vaar|4\s*vaar|border)\s*\d+\b/.test(normPreview) || /\bpachad\b/.test(normPreview);
-            if (looksComplete) {
-              interimCommitTimer = setTimeout(() => {
-                if (!state.isSpeaking && state.isListening && !isCalibrating) {
-                  commitTranscriptSafely(candidate);
-                }
-              }, 650);
-            }
-          }
-        }
-      };
-
-      recognition.onerror = (event) => {
-        const err = event && event.error ? event.error : 'unknown';
-        if (err === 'no-speech' || err === 'aborted') {
-          return;
-        }
-        if (err === 'not-allowed' || err === 'service-not-allowed') {
-          state.isListening = false;
-          updateMicUI(false);
-          showToast('Microphone permission denied — allow mic access in browser settings.', 'error');
-          return;
-        }
-        document.getElementById('liveTranscript').textContent = `Mic warning (${err}) — retrying...`;
-      };
-
-      recognition.onend = () => {
-        if (state.isListening) {
-          micRestartTimer = setTimeout(() => {
-            if (state.isListening) {
-              startMic();
-            }
-          }, 250);
-        } else {
-          updateMicUI(false);
-        }
-      };
-
-      try {
-        state.isListening = true;
-        recognition.start();
-      } catch (e) {
-        state.isListening = false;
-        updateMicUI(false);
-        showToast('Could not start microphone. Try the Command Simulator below.', 'error');
-      }
-    }
-
-    function stopMic() {
-      state.isListening = false;
-      clearTimeout(interimCommitTimer);
-      clearTimeout(micRestartTimer);
-      if (recognition) {
-        try { recognition.stop(); } catch (e) {}
-      }
-      updateMicUI(false);
-    }
-
-    function handleLanguageChange() {
-      const sel = document.getElementById('langSelect');
-      state.voiceLang = sel.value;
-      saveStateToStorage();
-      const label = sel.options[sel.selectedIndex].text;
-      showToast(`Switched to ${label}`, 'info');
-      if (state.isListening) {
-        stopMic();
-        setTimeout(() => startMic(), 150);
-      }
-    }
-
-    function updateMicUI(active) {
-      const btn = document.getElementById('micBtn');
-      const icon = document.getElementById('micIcon');
-      const title = document.getElementById('micBtnTitle');
-      const pill = document.getElementById('micStatusPill');
-      const dockBtn = document.getElementById('dockMicBtn');
-      const dockIcon = document.getElementById('dockMicIcon');
-      const dockLabel = document.getElementById('dockMicLabel');
-
-      if (active) {
-        btn.classList.remove('bg-slate-900', 'hover:bg-slate-800');
-        btn.classList.add('bg-rose-600', 'hover:bg-rose-700', 'mic-active');
-        icon.className = 'w-9 h-9 rounded-full bg-white text-rose-600 flex items-center justify-center text-lg font-extrabold shrink-0';
-        icon.textContent = '⏹';
-        title.textContent = 'Listening Live — Tap to Stop';
-        pill.textContent = 'LIVE MIC ON';
-        pill.className = 'px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px] font-extrabold';
-
-        if (dockBtn) {
-          dockBtn.className = 'col-span-2 min-h-[50px] px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-sm transition active:scale-[0.98] mic-active';
-          dockIcon.textContent = '⏹';
-          dockLabel.textContent = 'Stop Voice';
-        }
-      } else {
-        btn.classList.add('bg-slate-900', 'hover:bg-slate-800');
-        btn.classList.remove('bg-rose-600', 'hover:bg-rose-700', 'mic-active');
-        icon.className = 'w-9 h-9 rounded-full bg-emerald-400 text-slate-950 flex items-center justify-center text-lg font-extrabold shrink-0';
-        icon.textContent = '🎤';
-        title.textContent = 'Tap to Start Continuous Voice';
-        pill.textContent = 'MIC IDLE';
-        pill.className = 'px-2 py-0.5 rounded-full bg-slate-200 text-slate-800 text-[10px] font-extrabold';
-
-        if (dockBtn) {
-          dockBtn.className = 'col-span-2 min-h-[50px] px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm flex items-center justify-center gap-2 shadow-sm transition active:scale-[0.98]';
-          dockIcon.textContent = '🎤';
-          dockLabel.textContent = 'Start Voice';
-        }
-      }
-    }
-
-    function handleSimulatedSubmit(e) {
-      e.preventDefault();
-      const input = document.getElementById('simInput');
-      if (!input.value.trim()) return;
-      processVoiceOrTextCommand(input.value);
-      input.value = '';
-    }
-
-    // =========================================================================
-    // 6. UI RENDERING & GOOGLE SHEETS / CSV EXPORT
-    // =========================================================================
-    function updateContextUI() {
-      document.getElementById('activeMainDisplay').textContent = state.mainPkg;
-      document.getElementById('activeSubDisplay').textContent = state.subPkg;
-      saveStateToStorage();
-
-      const polyBtn = document.getElementById('polyToggleBtn');
-      const polyBadge = document.getElementById('polyBadge');
-      if (state.polyester) {
-        polyBtn.className = 'min-h-[50px] rounded-xl px-3 py-2.5 border-2 transition flex items-center justify-between text-left bg-purple-950/90 border-purple-400 text-white shadow-sm active:scale-[0.98]';
-        polyBadge.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-purple-500 text-white';
-        polyBadge.textContent = 'YES';
-      } else {
-        polyBtn.className = 'min-h-[50px] rounded-xl px-3 py-2.5 border-2 transition flex items-center justify-between text-left bg-slate-950/80 border-slate-700 text-slate-200 hover:border-slate-500 active:scale-[0.98]';
-        polyBadge.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-slate-800 text-slate-300';
-        polyBadge.textContent = 'OFF';
-      }
-
-      const inchBtn = document.getElementById('inchToggleBtn');
-      const inchBadge = document.getElementById('inchBadge');
-      if (state.inch44) {
-        inchBtn.className = 'min-h-[50px] rounded-xl px-3 py-2.5 border-2 transition flex items-center justify-between text-left bg-teal-950/90 border-teal-400 text-white shadow-sm active:scale-[0.98]';
-        inchBadge.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-teal-400 text-slate-950';
-        inchBadge.textContent = 'YES';
-      } else {
-        inchBtn.className = 'min-h-[50px] rounded-xl px-3 py-2.5 border-2 transition flex items-center justify-between text-left bg-slate-950/80 border-slate-700 text-slate-200 hover:border-slate-500 active:scale-[0.98]';
-        inchBadge.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-slate-800 text-slate-300';
-        inchBadge.textContent = 'OFF';
-      }
-
-      renderTables();
-    }
-
-    function switchSheetTab(tab) {
-      state.activeTab = tab;
-      const rawView = document.getElementById('rawSheetView');
-      const sumView = document.getElementById('summarySheetView');
-      const rawBtn = document.getElementById('tabRawBtn');
-      const sumBtn = document.getElementById('tabSummaryBtn');
-
-      if (tab === 'raw') {
-        rawView.classList.remove('hidden');
-        sumView.classList.add('hidden');
-        rawBtn.className = 'min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm transition';
-        sumBtn.className = 'min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-700 hover:text-slate-900 transition';
-      } else {
-        rawView.classList.add('hidden');
-        sumView.classList.remove('hidden');
-        sumBtn.className = 'min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm transition';
-        rawBtn.className = 'min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-700 hover:text-slate-900 transition';
-      }
-    }
-
-    function renderTables() {
-      saveStateToStorage();
-
-      // Update Dedicated Active Packet Breakdown Box
-      const spotlight = document.getElementById('lastEntrySpotlight');
-      const statusBadge = document.getElementById('lastEntryStatusBadge');
-      const packetHeader = document.getElementById('lastEntryPacketHeader');
-      const spotlightSummary = document.getElementById('lastEntrySummary');
-
-      const activeFlags = [
-        state.polyester ? 'POLY' : null,
-        state.inch44 ? '44"' : null
-      ].filter(Boolean).join(' • ');
-      const headerLabel = `M#${state.mainPkg} • P#${state.subPkg}${activeFlags ? ' [' + activeFlags + ']' : ''}`;
-      packetHeader.textContent = headerLabel;
-
-      const activePacketRows = state.logs.filter(r =>
-        r.mainPkg === state.mainPkg &&
-        r.subPkg === state.subPkg &&
-        r.polyester === state.polyester &&
-        r.inch44 === state.inch44
-      );
-
-      const catTotals = { '1 Vaar': 0, '2 Vaar': 0, '3 Vaar': 0, '4 Vaar Allover': 0, '4 Vaar Border': 0 };
-      activePacketRows.forEach(r => {
-        catTotals[r.category] = (catTotals[r.category] || 0) + r.pieces;
-      });
-
-      const badgeMap = {
-        tapCount_1V: catTotals['1 Vaar'],
-        tapCount_2V: catTotals['2 Vaar'],
-        tapCount_3V: catTotals['3 Vaar'],
-        tapCount_4VAll: catTotals['4 Vaar Allover'],
-        tapCount_4VBrd: catTotals['4 Vaar Border']
-      };
-      Object.entries(badgeMap).forEach(([id, val]) => {
-        const el = document.getElementById(id);
-        if (el) el.textContent = val;
-      });
-
-      if (activePacketRows.length === 0) {
-        statusBadge.textContent = 'ACTIVE PACKET';
-        statusBadge.className = 'px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200 text-xs font-extrabold uppercase tracking-wider shrink-0';
-        spotlight.className = 'bg-slate-950/95 border-2 border-slate-700 rounded-xl p-3 flex items-center justify-between gap-2.5 transition-all';
-        spotlightSummary.textContent = 'Empty packet — speak or tap a category to add pieces';
-      } else {
-        let packetTotal = 0;
-        Object.values(catTotals).forEach(qty => { packetTotal += qty; });
-
-        const shortLabels = {
-          '1 Vaar': '1V',
-          '2 Vaar': '2V',
-          '3 Vaar': '3V',
-          '4 Vaar Allover': '4V All',
-          '4 Vaar Border': '4V Brd'
-        };
-        const breakdown = Object.entries(catTotals)
-          .filter(([, qty]) => qty > 0)
-          .map(([cat, qty]) => `${shortLabels[cat]}: ${qty}`)
-          .join(' | ');
-
-        const lastRow = activePacketRows[activePacketRows.length - 1];
-        statusBadge.textContent = `TOTAL: ${packetTotal} PCS`;
-        statusBadge.className = 'px-2.5 py-1 rounded-lg bg-emerald-400 text-slate-950 text-xs font-extrabold uppercase tracking-wider shrink-0';
-        spotlight.className = 'bg-emerald-950/90 border-2 border-emerald-500/60 rounded-xl p-3 flex items-center justify-between gap-2.5 transition-all';
-        spotlightSummary.innerHTML = `${breakdown} <span class="text-emerald-300 text-xs font-bold block sm:inline">(Last: ${lastRow.pieces} ${shortLabels[lastRow.category]})</span>`;
-      }
-
-      // Render Raw Sheet Log
-      const rawBody = document.getElementById('rawTableBody');
-      const emptyRaw = document.getElementById('emptyRawState');
-
-      if (state.logs.length === 0) {
-        rawBody.innerHTML = '';
-        emptyRaw.classList.remove('hidden');
-      } else {
-        emptyRaw.classList.add('hidden');
-        const latestBatchId = state.logs[state.logs.length - 1].batchId;
-        rawBody.innerHTML = [...state.logs].reverse().map(row => {
-          const isLatest = row.batchId === latestBatchId;
-          const catColor =
-            row.category === '4 Vaar Allover' ? 'text-emerald-800 font-bold' :
-            row.category === '4 Vaar Border' ? 'text-indigo-800 font-bold' :
-            'text-slate-900 font-semibold';
-
-          return `
-            <tr class="${isLatest ? 'bg-emerald-50/70' : 'hover:bg-slate-50'} transition-colors">
-              <td class="py-2.5 px-3 mono text-[11px] text-slate-600">${row.time}</td>
-              <td class="py-2.5 px-3 mono font-bold text-amber-800">${row.mainPkg}</td>
-              <td class="py-2.5 px-3 mono font-bold ${row.subPkg.startsWith('Direct') ? 'text-slate-600' : 'text-sky-800'}">${row.subPkg}</td>
-              <td class="py-2.5 px-3">
-                ${row.polyester
-                  ? '<span class="px-1.5 py-0.5 rounded bg-purple-100 text-purple-900 text-[10px] font-extrabold">Yes</span>'
-                  : '<span class="text-slate-400 text-xs">—</span>'}
-              </td>
-              <td class="py-2.5 px-3">
-                ${row.inch44
-                  ? '<span class="px-1.5 py-0.5 rounded bg-teal-100 text-teal-900 text-[10px] font-extrabold">Yes</span>'
-                  : '<span class="text-slate-400 text-xs">—</span>'}
-              </td>
-              <td class="py-2.5 px-3 ${catColor}">${row.category}</td>
-              <td class="py-2.5 px-3 mono text-right font-extrabold text-slate-900">${row.pieces}</td>
-              <td class="py-2.5 px-2 text-center">
-                <span class="mono text-[10px] px-1.5 py-0.5 rounded ${isLatest ? 'bg-emerald-200 text-emerald-950 font-bold' : 'bg-slate-100 text-slate-600'}">#${row.batchId}</span>
-              </td>
-              <td class="py-2.5 px-2 text-center">
-                <button type="button" onclick="deleteSingleRow(${row.id})" class="min-w-[36px] min-h-[36px] text-slate-500 hover:text-rose-700 font-bold px-1.5 py-0.5 rounded" title="Delete row">✕</button>
-              </td>
-            </tr>
-          `;
-        }).join('');
-      }
-
-      // Render Package Summary (Pivot View)
-      cachedGroupedRows = getGroupedSubParcelRows();
-      const groupedRows = cachedGroupedRows;
-      const sumBody = document.getElementById('summaryTableBody');
-      const emptySum = document.getElementById('emptySummaryState');
-
-      if (groupedRows.length === 0) {
-        sumBody.innerHTML = '';
-        emptySum.classList.remove('hidden');
-      } else {
-        emptySum.classList.add('hidden');
-        const grand = { c1: 0, c2: 0, c3: 0, c4All: 0, c4Brd: 0, total: 0 };
-        const bodyHtml = groupedRows.map((g, idx) => {
-          grand.c1 += g.c1;
-          grand.c2 += g.c2;
-          grand.c3 += g.c3;
-          grand.c4All += g.c4All;
-          grand.c4Brd += g.c4Brd;
-          grand.total += g.total;
-
-          const tagBadges = [
-            g.polyester ? '<span class="px-1.5 py-0.5 rounded bg-purple-100 text-purple-900 text-[10px] font-bold">Poly</span>' : '',
-            g.inch44 ? '<span class="px-1.5 py-0.5 rounded bg-teal-100 text-teal-900 text-[10px] font-bold">44"</span>' : ''
-          ].filter(Boolean).join(' ');
-
-          return `
-            <tr class="hover:bg-slate-50 transition-colors">
-              <td onclick="openPivotMetaEdit(${idx})" title="Click to edit packet details" class="py-3 px-3 mono font-extrabold text-amber-800 cursor-pointer hover:bg-amber-50/70 rounded-l">${g.mainPkg}</td>
-              <td onclick="openPivotMetaEdit(${idx})" title="Click to edit packet number or Poly/44&quot; tags" class="py-3 px-3 cursor-pointer hover:bg-sky-50/70">
-                <div class="flex flex-wrap items-center gap-1.5">
-                  <span class="mono font-bold ${g.subPkg.startsWith('Direct') ? 'text-slate-700' : 'text-sky-800'}">${g.subPkg}</span>
-                  ${tagBadges}
-                </div>
-              </td>
-              <td onclick="openPivotCellEdit(${idx}, '1 Vaar', ${g.c1})" title="Click to edit 1 Vaar" class="py-3 px-2 mono text-right text-slate-800 cursor-pointer hover:bg-emerald-50 hover:underline">${g.c1 || '—'}</td>
-              <td onclick="openPivotCellEdit(${idx}, '2 Vaar', ${g.c2})" title="Click to edit 2 Vaar" class="py-3 px-2 mono text-right text-slate-800 cursor-pointer hover:bg-emerald-50 hover:underline">${g.c2 || '—'}</td>
-              <td onclick="openPivotCellEdit(${idx}, '3 Vaar', ${g.c3})" title="Click to edit 3 Vaar" class="py-3 px-2 mono text-right text-slate-800 cursor-pointer hover:bg-emerald-50 hover:underline">${g.c3 || '—'}</td>
-              <td onclick="openPivotCellEdit(${idx}, '4 Vaar Allover', ${g.c4All})" title="Click to edit 4 Vaar Allover" class="py-3 px-2 mono text-right font-bold text-emerald-800 cursor-pointer hover:bg-emerald-50 hover:underline">${g.c4All || '—'}</td>
-              <td onclick="openPivotCellEdit(${idx}, '4 Vaar Border', ${g.c4Brd})" title="Click to edit 4 Vaar Border" class="py-3 px-2 mono text-right font-bold text-indigo-800 cursor-pointer hover:bg-indigo-50 hover:underline">${g.c4Brd || '—'}</td>
-              <td class="py-3 px-3 mono text-right font-extrabold text-slate-900 bg-slate-50">${g.total}</td>
-            </tr>
-          `;
-        }).join('');
-
-        const totalRowHtml = `
-          <tr class="bg-slate-900 text-white font-extrabold border-t-2 border-slate-700">
-            <td class="py-3 px-3 mono text-xs text-amber-300">TOTAL</td>
-            <td class="py-3 px-3 text-xs text-slate-200">${groupedRows.length} packet(s)</td>
-            <td class="py-3 px-2 mono text-right text-sky-300">${grand.c1 || '—'}</td>
-            <td class="py-3 px-2 mono text-right text-amber-300">${grand.c2 || '—'}</td>
-            <td class="py-3 px-2 mono text-right text-violet-300">${grand.c3 || '—'}</td>
-            <td class="py-3 px-2 mono text-right text-emerald-300">${grand.c4All || '—'}</td>
-            <td class="py-3 px-2 mono text-right text-indigo-300">${grand.c4Brd || '—'}</td>
-            <td class="py-3 px-3 mono text-right text-white bg-slate-800">${grand.total}</td>
-          </tr>
-        `;
-
-        sumBody.innerHTML = bodyHtml + totalRowHtml;
-      }
-    }
-
-    // =========================================================================
-    // CLICK-TO-EDIT HANDLERS FOR PACKAGE SUMMARY (PIVOT) TABLE
-    // =========================================================================
-    let pivotEditContext = null;
-    let pivotVoiceRec = null;
-
-    function stopPivotVoiceInput() {
-      if (pivotVoiceRec) {
-        try { pivotVoiceRec.stop(); } catch (e) {}
-        pivotVoiceRec = null;
-      }
-      const btn = document.getElementById('pivotVoiceQtyBtn');
-      const lbl = document.getElementById('pivotVoiceQtyLabel');
-      if (btn) {
-        btn.classList.remove('bg-rose-600', 'hover:bg-rose-700', 'mic-active');
-        btn.classList.add('bg-slate-900', 'hover:bg-slate-800');
-      }
-      if (lbl) lbl.textContent = 'Speak';
-    }
-
-    function startPivotVoiceInput(fieldTarget) {
-      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRecognition) {
-        showToast('Speech recognition not supported in this browser.', 'error');
-        return;
-      }
-
-      const wasMainListening = state.isListening;
-      if (wasMainListening) stopMic();
-      stopPivotVoiceInput();
-      ensureAudioCtx();
-
-      const rec = new SpeechRecognition();
-      pivotVoiceRec = rec;
-      rec.lang = document.getElementById('langSelect').value || state.voiceLang || 'gu-IN';
-      rec.continuous = false;
-      rec.interimResults = false;
-
-      if (fieldTarget === 'qty') {
-        const btn = document.getElementById('pivotVoiceQtyBtn');
-        const lbl = document.getElementById('pivotVoiceQtyLabel');
-        btn.classList.remove('bg-slate-900', 'hover:bg-slate-800');
-        btn.classList.add('bg-rose-600', 'hover:bg-rose-700', 'mic-active');
-        lbl.textContent = 'Listening...';
-      }
-
-      rec.onresult = (event) => {
-        const raw = event.results[0][0].transcript;
-        const norm = normalizeText(fieldTarget === 'qty' ? raw : `packet ${raw}`);
-        const numMatch = norm.match(/\b(\d+)\b/);
-
-        if (fieldTarget === 'qty') {
-          if (numMatch) {
-            const val = parseInt(numMatch[1], 10);
-            document.getElementById('pivotQtyInput').value = val;
-            cueCountSuccess(1);
-            savePivotEditModal(new Event('submit'));
-          } else {
-            cueError('Repeat');
-            showToast(`Heard "${raw}" — say a number`, 'error');
-          }
-        } else if (fieldTarget === 'main') {
-          if (numMatch) {
-            document.getElementById('pivotMainInput').value = String(parseInt(numMatch[1], 10));
-            cueContextSwitch(`Main ${numMatch[1]}`);
-          } else {
-            cueError('Repeat');
-          }
-        } else if (fieldTarget === 'sub') {
-          if (/\bdirect\b/.test(norm)) {
-            const g = pivotEditContext ? pivotEditContext.group : null;
-            document.getElementById('pivotSubInput').value = getNextDirectLabel(g ? g.mainPkg : state.mainPkg);
-            cueContextSwitch('Direct');
-          } else if (numMatch) {
-            document.getElementById('pivotSubInput').value = String(parseInt(numMatch[1], 10));
-            cueContextSwitch(`Packet ${numMatch[1]}`);
-          } else {
-            cueError('Repeat');
-          }
-        }
-      };
-
-      rec.onerror = () => {
-        stopPivotVoiceInput();
-        if (wasMainListening) setTimeout(() => startMic(), 200);
-      };
-
-      rec.onend = () => {
-        stopPivotVoiceInput();
-        if (wasMainListening) setTimeout(() => startMic(), 200);
-      };
-
-      try {
-        rec.start();
-      } catch (e) {
-        stopPivotVoiceInput();
-      }
-    }
-
-    function openPivotCellEdit(groupIndex, category, currentQty) {
-      const targetGroup = cachedGroupedRows[groupIndex] || getGroupedSubParcelRows()[groupIndex];
-      if (!targetGroup) return;
-
-      pivotEditContext = { mode: 'qty', group: targetGroup, category };
-      document.getElementById('pivotEditTitle').textContent = `Edit ${category}`;
-      document.getElementById('pivotEditDesc').textContent = `Main #${targetGroup.mainPkg} • Packet #${targetGroup.subPkg} (type or tap 🎤 Speak)`;
-      document.getElementById('pivotQtyFieldWrap').classList.remove('hidden');
-      document.getElementById('pivotMetaFieldWrap').classList.add('hidden');
-      document.getElementById('pivotDeleteRowBtn').classList.add('hidden');
-
-      const input = document.getElementById('pivotQtyInput');
-      input.value = currentQty > 0 ? currentQty : '';
-      input.placeholder = '0';
-
-      const modal = document.getElementById('pivotEditModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-      setTimeout(() => startPivotVoiceInput('qty'), 80);
-    }
-
-    function openPivotMetaEdit(groupIndex) {
-      const targetGroup = cachedGroupedRows[groupIndex] || getGroupedSubParcelRows()[groupIndex];
-      if (!targetGroup) return;
-
-      pivotEditContext = { mode: 'meta', group: targetGroup };
-      document.getElementById('pivotEditTitle').textContent = 'Edit Packet Details';
-      document.getElementById('pivotEditDesc').textContent = 'Update Main #, Packet #, or Polyester / 44-Inch flags for this row.';
-      document.getElementById('pivotQtyFieldWrap').classList.add('hidden');
-      document.getElementById('pivotMetaFieldWrap').classList.remove('hidden');
-      document.getElementById('pivotDeleteRowBtn').classList.remove('hidden');
-
-      document.getElementById('pivotMainInput').value = targetGroup.mainPkg;
-      document.getElementById('pivotSubInput').value = targetGroup.subPkg;
-      document.getElementById('pivotPolyCheck').checked = targetGroup.polyester;
-      document.getElementById('pivotInchCheck').checked = targetGroup.inch44;
-
-      const modal = document.getElementById('pivotEditModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-      setTimeout(() => document.getElementById('pivotSubInput').focus(), 40);
-    }
-
-    function closePivotEditModal() {
-      stopPivotVoiceInput();
-      const modal = document.getElementById('pivotEditModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-      pivotEditContext = null;
-    }
-
-    function savePivotEditModal(e) {
-      e.preventDefault();
-      if (!pivotEditContext) return;
-      const g = pivotEditContext.group;
-
-      if (pivotEditContext.mode === 'qty') {
-        const rawVal = document.getElementById('pivotQtyInput').value.trim();
-        const newQty = rawVal === '' ? 0 : Math.max(0, parseInt(rawVal, 10) || 0);
-        const cat = pivotEditContext.category;
-
-        state.logs = state.logs.filter(r => !(
-          r.mainPkg === g.mainPkg &&
-          r.subPkg === g.subPkg &&
-          r.polyester === g.polyester &&
-          r.inch44 === g.inch44 &&
-          r.category === cat
-        ));
-
-        if (newQty > 0) {
-          state.logs.push({
-            id: Date.now() + Math.random(),
-            batchId: ++state.batchCounter,
-            time: new Date().toTimeString().slice(0, 8),
-            mainPkg: g.mainPkg,
-            subPkg: g.subPkg,
-            polyester: g.polyester,
-            inch44: g.inch44,
-            category: cat,
-            pieces: newQty
-          });
-        }
-
-        renderTables();
-        showToast(newQty > 0 ? `Updated ${cat} to ${newQty}` : `Cleared ${cat}`, 'success');
-      } else if (pivotEditContext.mode === 'meta') {
-        const newMain = document.getElementById('pivotMainInput').value.trim() || g.mainPkg;
-        const newSub = document.getElementById('pivotSubInput').value.trim() || g.subPkg;
-        const newPoly = document.getElementById('pivotPolyCheck').checked;
-        const newInch = document.getElementById('pivotInchCheck').checked;
-
-        state.logs.forEach(r => {
-          if (
-            r.mainPkg === g.mainPkg &&
-            r.subPkg === g.subPkg &&
-            r.polyester === g.polyester &&
-            r.inch44 === g.inch44
-          ) {
-            r.mainPkg = newMain;
-            r.subPkg = newSub;
-            r.polyester = newPoly;
-            r.inch44 = newInch;
-          }
-        });
-
-        if (
-          state.mainPkg === g.mainPkg &&
-          state.subPkg === g.subPkg &&
-          state.polyester === g.polyester &&
-          state.inch44 === g.inch44
-        ) {
-          state.mainPkg = newMain;
-          state.subPkg = newSub;
-          state.polyester = newPoly;
-          state.inch44 = newInch;
-          updateContextUI();
-        } else {
-          renderTables();
-        }
-        showToast(`Updated Packet #${newSub}`, 'success');
-      }
-
-      closePivotEditModal();
-    }
-
-    function deletePivotPacketRow() {
-      if (!pivotEditContext) return;
-      const g = pivotEditContext.group;
-      state.logs = state.logs.filter(r => !(
-        r.mainPkg === g.mainPkg &&
-        r.subPkg === g.subPkg &&
-        r.polyester === g.polyester &&
-        r.inch44 === g.inch44
-      ));
-      renderTables();
-      closePivotEditModal();
-      showToast(`Deleted Packet #${g.subPkg}`, 'info');
-    }
-
-    function clearAllLogs() {
-      if (state.logs.length === 0) return;
-      state.logs = [];
-      state.batchCounter = 0;
-      renderTables();
-      showToast('All entries cleared', 'info');
-    }
-
-    function getGroupedSubParcelRows() {
-      const map = new Map();
-      state.logs.forEach(r => {
-        const key = `${r.mainPkg}||${r.subPkg}||${r.polyester ? 1 : 0}||${r.inch44 ? 1 : 0}`;
-        if (!map.has(key)) {
-          map.set(key, {
-            mainPkg: r.mainPkg,
-            subPkg: r.subPkg,
-            polyester: r.polyester,
-            inch44: r.inch44,
-            c1: 0,
-            c2: 0,
-            c3: 0,
-            c4All: 0,
-            c4Brd: 0,
-            total: 0
-          });
-        }
-        const g = map.get(key);
-        if (r.category === '1 Vaar') g.c1 += r.pieces;
-        else if (r.category === '2 Vaar') g.c2 += r.pieces;
-        else if (r.category === '3 Vaar') g.c3 += r.pieces;
-        else if (r.category === '4 Vaar Allover') g.c4All += r.pieces;
-        else if (r.category === '4 Vaar Border') g.c4Brd += r.pieces;
-        g.total += r.pieces;
-      });
-      return Array.from(map.values());
-    }
-
-    function downloadCSV() {
-      if (state.logs.length === 0) {
-        showToast('No data to export yet', 'error');
-        return;
-      }
-      const groupedRows = getGroupedSubParcelRows();
-      const headers = [
-        'Main_Pkg_No',
-        'Sub_Packet_No',
-        'Polyester',
-        'Width_44_Inch',
-        '1_Vaar',
-        '2_Vaar',
-        '3_Vaar',
-        '4_Vaar_Allover',
-        '4_Vaar_Border',
-        'Total_Pieces'
-      ];
-
-      const totals = { c1: 0, c2: 0, c3: 0, c4All: 0, c4Brd: 0, total: 0 };
-      const rows = groupedRows.map(g => {
-        totals.c1 += g.c1;
-        totals.c2 += g.c2;
-        totals.c3 += g.c3;
-        totals.c4All += g.c4All;
-        totals.c4Brd += g.c4Brd;
-        totals.total += g.total;
-        return [
-          `"${g.mainPkg}"`,
-          `"${g.subPkg}"`,
-          g.polyester ? 'Yes' : 'No',
-          g.inch44 ? 'Yes' : 'No',
-          g.c1,
-          g.c2,
-          g.c3,
-          g.c4All,
-          g.c4Brd,
-          g.total
-        ].join(',');
-      });
-
-      const totalRow = [
-        '"TOTAL"',
-        '""',
-        '""',
-        '""',
-        totals.c1,
-        totals.c2,
-        totals.c3,
-        totals.c4All,
-        totals.c4Brd,
-        totals.total
-      ].join(',');
-
-      const csvContent = [headers.join(','), ...rows, totalRow].join('\n');
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `VaarLog_SubParcels_${new Date().toISOString().slice(0, 10)}.csv`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-      showToast(`Exported ${groupedRows.length} sub-parcel row(s) + Category Totals to CSV!`, 'success');
-    }
-
-    function copyForGoogleSheets() {
-      if (state.logs.length === 0) {
-        showToast('No data to copy yet', 'error');
-        return;
-      }
-      const groupedRows = getGroupedSubParcelRows();
-      const headers = [
-        'Main Pkg #',
-        'Sub-Packet #',
-        'Polyester',
-        '44-Inch',
-        '1 Vaar',
-        '2 Vaar',
-        '3 Vaar',
-        '4 Vaar Allover',
-        '4 Vaar Border',
-        'Total Pieces'
-      ];
-
-      const totals = { c1: 0, c2: 0, c3: 0, c4All: 0, c4Brd: 0, total: 0 };
-      const rows = groupedRows.map(g => {
-        totals.c1 += g.c1;
-        totals.c2 += g.c2;
-        totals.c3 += g.c3;
-        totals.c4All += g.c4All;
-        totals.c4Brd += g.c4Brd;
-        totals.total += g.total;
-        return [
-          g.mainPkg,
-          g.subPkg,
-          g.polyester ? 'Yes' : 'No',
-          g.inch44 ? 'Yes' : 'No',
-          g.c1,
-          g.c2,
-          g.c3,
-          g.c4All,
-          g.c4Brd,
-          g.total
-        ].join('\t');
-      });
-
-      const totalRow = [
-        'TOTAL',
-        '',
-        '',
-        '',
-        totals.c1,
-        totals.c2,
-        totals.c3,
-        totals.c4All,
-        totals.c4Brd,
-        totals.total
-      ].join('\t');
-
-      const tsv = [headers.join('\t'), ...rows, totalRow].join('\n');
-      const helper = document.getElementById('clipboardHelper');
-      helper.value = tsv;
-      helper.select();
-      try {
-        document.execCommand('copy');
-        showToast(`Copied ${groupedRows.length} row(s) + Category Totals — paste into Google Sheets!`, 'success');
-      } catch (e) {
-        showToast('Could not copy automatically — use Packet CSV download instead.', 'error');
-      }
-    }
-
-    // Toast Helper
-    let toastTimer = null;
-    function showToast(msg, type = 'info') {
-      const banner = document.getElementById('toastBanner');
-      const text = document.getElementById('toastText');
-      text.textContent = msg;
-
-      banner.classList.remove('bg-rose-600', 'bg-emerald-600', 'bg-slate-900', 'text-white', 'hidden');
-      banner.classList.add(
-        type === 'error' ? 'bg-rose-600' : type === 'success' ? 'bg-emerald-600' : 'bg-slate-900',
-        'text-white'
-      );
-
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(hideToast, 3200);
-    }
-
-    function hideToast() {
-      document.getElementById('toastBanner').classList.add('hidden');
-    }
-
-    // Close any open modal cleanly with the Escape key
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        closePackageModal();
-        closePivotEditModal();
-        closeTrainerModal();
-      }
-    });
-
-    // Initialize on load
-    window.addEventListener('DOMContentLoaded', () => {
-      const hasSaved = loadStateFromStorage();
-      if (!hasSaved) {
-        seedSampleData();
-      }
-      const langSelect = document.getElementById('langSelect');
-      if (langSelect && state.voiceLang) {
-        langSelect.value = state.voiceLang;
-      }
-      const icon = document.getElementById('audioModeIcon');
-      const label = document.getElementById('audioModeLabel');
-      if (state.audioMode === 'silent') {
-        icon.textContent = '🔇';
-        label.textContent = 'Silent Flash';
-      }
-      updateCalibPromptUI();
-      ensureCountFlashcardsBuilt();
-      updateContextUI();
-      renderTables();
-    });
-  </script>
-</body>
-</html>
+// ... existing code ... -->
