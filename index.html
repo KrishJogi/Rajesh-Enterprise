@@ -1307,6 +1307,7 @@
         state.subPkg = getNextDirectLabel(state.mainPkg);
         state.polyester = false;
         state.inch44 = false;
+        state.tapCategory = CATEGORY_SEQUENCE[0]; // Reset pointer to 1 Vaar ('1V') on new Main #
         contextChanged = true;
         contextMessages.push(`Main ${state.mainPkg}`);
       }
@@ -1316,6 +1317,7 @@
         state.subPkg = String(parseInt(packetMatch[1], 10));
         state.polyester = false;
         state.inch44 = false;
+        state.tapCategory = CATEGORY_SEQUENCE[0]; // Reset pointer to 1 Vaar ('1V') on new Packet #
         contextChanged = true;
         contextMessages.push(`Packet ${state.subPkg}`);
       } else if (/\bdirect\b/.test(normalized)) {
@@ -1323,6 +1325,7 @@
         state.subPkg = currentIsEmptyDirect ? state.subPkg : getNextDirectLabel(state.mainPkg);
         state.polyester = false;
         state.inch44 = false;
+        state.tapCategory = CATEGORY_SEQUENCE[0]; // Reset pointer to 1 Vaar ('1V') on Direct packet
         contextChanged = true;
         contextMessages.push(state.subPkg);
       }
@@ -1364,6 +1367,18 @@
         }
       }
 
+      // If the user speaks a standalone quantity without naming a category, fill the currently selected category
+      if (parsedEntries.length === 0 && !incompleteCategory && !contextChanged) {
+        const standaloneNumMatch = normalized.match(/\b(\d+)\b/);
+        if (standaloneNumMatch) {
+          const spokenQty = parseInt(standaloneNumMatch[1], 10);
+          if (spokenQty > 0) {
+            const activeCat = CATEGORY_SEQUENCE.includes(state.tapCategory) ? state.tapCategory : CATEGORY_SEQUENCE[0];
+            parsedEntries.push({ category: activeCat, pieces: spokenQty });
+          }
+        }
+      }
+
       updateContextUI();
 
       if (parsedEntries.length > 0) {
@@ -1392,10 +1407,16 @@
           });
         });
 
+        // Advance active category pointer to the next category after the last voice-filled entry
+        const lastFilledCat = parsedEntries[parsedEntries.length - 1].category;
+        const lastIdx = CATEGORY_SEQUENCE.indexOf(lastFilledCat);
+        const nextCat = CATEGORY_SEQUENCE[(lastIdx + 1) % CATEGORY_SEQUENCE.length];
+        state.tapCategory = nextCat;
+
         renderTables();
 
         const summaryStr = parsedEntries.map(e => `${e.category}: ${e.pieces}`).join(' | ');
-        if (parsedEl) parsedEl.textContent = `✓ Set ${summaryStr}`;
+        if (parsedEl) parsedEl.textContent = `✓ Set ${summaryStr} → Next: ${nextCat}`;
         cueCountSuccess(parsedEntries.length);
         return true;
       }
