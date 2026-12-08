@@ -7,15 +7,15 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="VaarLog" />
-  <title>VaarLog — Textile Voice & Sheet Counter</title>
+  <title>VaarLog — Textile Voice &amp; Sheet Counter</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <style>
-    /* Base mobile-first typography & safe viewport height */
+    /* Base mobile-first typography & compact viewport height for 1st section fit */
     body {
       font-family: 'Inter', sans-serif;
       -webkit-tap-highlight-color: transparent;
-      min-height: 100vh;
+      min-height: 100svh;
       min-height: 100dvh;
       overscroll-behavior-y: contain;
     }
@@ -23,10 +23,10 @@
       touch-action: manipulation;
     }
     .safe-top {
-      padding-top: max(0.5rem, env(safe-area-inset-top));
+      padding-top: max(0.35rem, env(safe-area-inset-top));
     }
     .safe-bottom {
-      padding-bottom: max(0.65rem, env(safe-area-inset-bottom));
+      padding-bottom: max(0.4rem, env(safe-area-inset-bottom));
     }
     .mono {
       font-family: 'JetBrains Mono', monospace;
@@ -56,49 +56,62 @@
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    /* Dynamic 1st-section single-screen fit on mobile/tablet (< 1024px) */
+    @media (max-width: 1023px) {
+      .first-screen-fit {
+        min-height: calc(100svh - 3.35rem - 3.6rem);
+        min-height: calc(100dvh - 3.35rem - 3.6rem);
+      }
+      .cat-pill-adaptive {
+        min-height: clamp(58px, 7.6svh, 66px);
+      }
+      .qty-pill-adaptive {
+        min-height: clamp(52px, 6.8svh, 60px);
+      }
+    }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col pb-24 lg:pb-6">
+<body class="bg-slate-100 text-slate-900 min-h-svh flex flex-col pb-[4.25rem] lg:pb-6">
 
-  <!-- Screen Flash Overlay for Peripheral Visual Confirmation -->
-  <div id="screenFlash" class="fixed inset-0 pointer-events-none z-50 transition-colors"></div>
+  <!-- Full-Screen Flash Overlay for Silent Warehouse Feedback -->
+  <div id="screenFlash" class="fixed inset-0 pointer-events-none z-50"></div>
 
-  <!-- Toast Notification Banner -->
-  <div id="toastBanner" style="bottom: calc(5.25rem + env(safe-area-inset-bottom));" class="fixed lg:bottom-5 left-1/2 -translate-x-1/2 z-50 hidden max-w-md w-[92%] px-4 py-3 rounded-xl shadow-xl text-xs sm:text-sm font-semibold flex items-center justify-between gap-3 transition-all bg-slate-900 text-white">
-    <span id="toastText"></span>
-    <button type="button" onclick="hideToast()" class="text-xs font-extrabold opacity-90 hover:opacity-100 px-3 py-1.5 rounded-lg bg-black/20 min-h-[36px]">OK</button>
+  <!-- Non-Intrusive Toast Banner -->
+  <div id="toastBanner" class="fixed top-2 inset-x-3 sm:inset-x-auto sm:right-4 sm:max-w-sm z-50 hidden rounded-xl shadow-xl px-3.5 py-2.5 text-xs sm:text-sm font-bold flex items-center justify-between gap-3 transition-all">
+    <span id="toastText">Notification</span>
+    <button type="button" onclick="hideToast()" class="text-xs font-extrabold opacity-90 hover:opacity-100 px-2 py-1 rounded-lg bg-black/20 min-h-[30px]">OK</button>
   </div>
 
   <!-- Top App Header -->
-  <header class="bg-slate-900 text-white px-3 sm:px-4 pb-2.5 sm:py-3 safe-top shadow-sm border-b border-slate-800 sticky top-0 z-40">
-    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-indigo-500 text-white font-extrabold flex items-center justify-center text-base shadow-sm">
+  <header class="bg-slate-900 text-white px-2.5 sm:px-4 pb-1.5 sm:py-2.5 safe-top shadow-sm border-b border-slate-800 sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-lg bg-indigo-500 text-white font-extrabold flex items-center justify-center text-sm shadow-sm shrink-0">
           V
         </div>
-        <div>
+        <div class="min-w-0">
           <div class="flex items-center gap-1.5">
-            <h1 class="font-extrabold text-base sm:text-lg tracking-tight leading-none">VaarLog</h1>
-            <span class="hidden sm:inline text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-800 text-slate-200 border border-slate-700">Floor Sheet</span>
+            <h1 class="font-extrabold text-sm sm:text-base tracking-tight leading-none">VaarLog</h1>
+            <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-slate-800 text-slate-200 border border-slate-700">Floor Sheet</span>
           </div>
-          <p class="hidden sm:block text-xs text-slate-300 mt-0.5">Voice &amp; tap cloth packet logger</p>
+          <p class="hidden sm:block text-[11px] text-slate-300 mt-0.5">Voice &amp; tap cloth packet logger</p>
         </div>
       </div>
 
-      <!-- Header Utility Controls (44px+ Touch Targets) -->
-      <div class="flex items-center gap-2">
-        <select id="langSelect" onchange="handleLanguageChange()" aria-label="Voice language" class="min-h-[44px] bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-bold px-2.5 py-2 rounded-xl border border-slate-600 focus:outline-none focus:border-indigo-400 cursor-pointer">
-          <option value="gu-IN">ગુજરાતી (gu-IN)</option>
-          <option value="hi-IN">हिन्दी (hi-IN)</option>
-          <option value="en-IN">English (en-IN)</option>
+      <!-- Header Utility Controls -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <select id="langSelect" onchange="handleLanguageChange()" aria-label="Voice language" class="min-h-[34px] bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-bold px-2 py-1 rounded-lg border border-slate-600 focus:outline-none focus:border-indigo-400 cursor-pointer">
+          <option value="gu-IN">ગુજરાતી</option>
+          <option value="hi-IN">हिन्दी</option>
+          <option value="en-IN">English</option>
         </select>
 
-        <button type="button" onclick="toggleAudioMode()" class="min-h-[44px] min-w-[44px] flex items-center justify-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-bold px-3 py-2 rounded-xl border border-slate-600 transition active:scale-95">
+        <button type="button" onclick="toggleAudioMode()" class="min-h-[34px] min-w-[34px] flex items-center justify-center gap-1 bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-bold px-2 py-1 rounded-lg border border-slate-600 transition active:scale-95">
           <span id="audioModeIcon">🔊</span>
           <span id="audioModeLabel" class="hidden sm:inline">Speed Audio</span>
         </button>
 
-        <button type="button" onclick="openTrainerModal()" class="min-h-[44px] flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold px-3.5 py-2 rounded-xl shadow-sm transition active:scale-95">
+        <button type="button" onclick="openTrainerModal()" class="min-h-[34px] flex items-center gap-1 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold px-2.5 py-1 rounded-lg shadow-sm transition active:scale-95">
           <span>🎙️</span>
           <span>Trainer</span>
         </button>
@@ -107,218 +120,207 @@
   </header>
 
   <!-- Main Workspace -->
-  <main class="max-w-6xl w-full mx-auto px-3 sm:px-4 py-3 sm:py-5 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-5 items-start">
+  <main class="max-w-6xl w-full mx-auto px-2.5 sm:px-4 py-1.5 sm:py-4 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 items-start">
 
-    <!-- LEFT COLUMN: Dedicated Active Packet Card + Quick-Tap + Voice Engine (5 cols on desktop) -->
-    <div class="lg:col-span-5 flex flex-col gap-3.5 sm:gap-4">
+    <!-- LEFT COLUMN: 1st Section (Active Packet + Quick-Tap Counter) + Voice Input -->
+    <div id="firstSectionCol" class="lg:col-span-5 flex flex-col gap-2.5 sm:gap-3">
 
-      <!-- DEDICATED ACTIVE PACKET SECTION -->
-      <section aria-label="Active Packet Context" class="bg-slate-900 text-white rounded-2xl shadow-md border-2 border-slate-700 p-3.5 sm:p-4 space-y-3">
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
-            <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-slate-200">Active Packet</h2>
+      <!-- FIRST SCREEN FIT WRAPPER: Fits 100% on screen without scrolling -->
+      <div class="first-screen-fit flex flex-col justify-between gap-2 sm:gap-3">
+
+        <!-- Active Packet Context Card (Main # + Modifiers + Live Status) -->
+        <section class="bg-slate-900 text-white rounded-xl sm:rounded-2xl shadow-sm border border-slate-800 p-2 sm:p-3.5 space-y-1.5 sm:space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] sm:text-xs font-extrabold uppercase tracking-wider text-amber-300">Active Packet</span>
+            <span id="lastEntryStatusBadge" class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-200 text-[10px] sm:text-xs font-extrabold uppercase tracking-wider shrink-0">
+              ACTIVE PACKET
+            </span>
           </div>
-          <span id="lastEntryStatusBadge" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200 text-xs font-extrabold uppercase tracking-wider shrink-0">
-            ACTIVE PACKET
-          </span>
-        </div>
 
-        <!-- Main & Smaller Packet ID Cards -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <!-- Main Package Unique Number Card -->
-          <div class="bg-slate-950/90 border border-slate-700 rounded-xl p-3 flex items-center justify-between gap-2">
+          <!-- Outer Main Package # Card -->
+          <div class="bg-slate-950/90 border border-slate-700 rounded-lg sm:rounded-xl px-2.5 py-1.5 sm:p-2.5 flex items-center justify-between gap-2">
             <div class="min-w-0">
-              <div class="text-[11px] uppercase tracking-wider font-extrabold text-amber-300">Main Package #</div>
-              <div id="activeMainDisplay" class="mono text-2xl sm:text-[26px] font-extrabold text-white truncate leading-tight mt-0.5">4521</div>
+              <div class="text-[10px] font-bold text-amber-300 leading-none">Main #</div>
+              <div id="activeMainDisplay" class="mono text-base sm:text-xl font-extrabold text-white truncate leading-tight mt-0.5">—</div>
             </div>
-            <button type="button" onclick="openPackageModal('main')" class="min-h-[48px] px-3.5 py-2 rounded-xl bg-amber-500/25 hover:bg-amber-500/35 text-amber-200 border-2 border-amber-400/50 text-xs font-extrabold shrink-0 transition active:scale-95">
+            <button type="button" onclick="openPackageModal('main')" class="min-h-[34px] sm:min-h-[38px] px-3 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/50 text-xs font-extrabold shrink-0 transition active:scale-95">
+              Set
+            </button>
+          </div>
+
+          <!-- Additive Modifiers: Polyester & 44-Inch -->
+          <div class="grid grid-cols-2 gap-1.5 sm:gap-2">
+            <button type="button" id="polyToggleBtn" onclick="toggleModifier('polyester')" class="min-h-[38px] sm:min-h-[44px] rounded-lg sm:rounded-xl px-2.5 py-1 border transition flex items-center justify-between text-left bg-slate-950/80 border-slate-700 text-slate-200 hover:border-slate-500 active:scale-[0.98]">
+              <div>
+                <div class="text-[10px] font-semibold text-slate-300 leading-none">Fabric</div>
+                <div class="text-xs sm:text-sm font-extrabold mt-0.5 leading-none">Polyester</div>
+              </div>
+              <span id="polyBadge" class="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-slate-800 text-slate-300">OFF</span>
+            </button>
+
+            <button type="button" id="inchToggleBtn" onclick="toggleModifier('inch44')" class="min-h-[38px] sm:min-h-[44px] rounded-lg sm:rounded-xl px-2.5 py-1 border transition flex items-center justify-between text-left bg-slate-950/80 border-slate-700 text-slate-200 hover:border-slate-500 active:scale-[0.98]">
+              <div>
+                <div class="text-[10px] font-semibold text-slate-300 leading-none">Width</div>
+                <div class="text-xs sm:text-sm font-extrabold mt-0.5 leading-none">44-Inch</div>
+              </div>
+              <span id="inchBadge" class="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-slate-800 text-slate-300">OFF</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Quick-Tap Manual Counter Card -->
+        <section class="bg-white rounded-xl sm:rounded-2xl shadow-sm border border-slate-200 p-3 sm:p-4 flex-1 flex flex-col justify-between gap-2.5 sm:gap-3">
+          <div class="flex items-center justify-between gap-1.5">
+            <div class="min-w-0">
+              <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-slate-800 leading-none">1. Quick-Tap Counter</span>
+              <p class="text-[11px] sm:text-xs text-slate-600 leading-tight truncate mt-0.5">Tap category (2x = 0) → tap qty</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" id="tapClearModeBtn" onclick="toggleTapClearMode()" class="min-h-[36px] px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-extrabold border border-slate-300 bg-slate-50 hover:bg-rose-50 hover:text-rose-800 hover:border-rose-300 text-slate-700 transition active:scale-95" title="Toggle Clear mode to zero out a category on tap">
+                Clear (0)
+              </button>
+              <span id="selectedCategoryBadge" class="mono text-[11px] sm:text-xs font-extrabold px-2.5 py-1 rounded-lg bg-sky-600 text-white shadow-sm">1 Vaar</span>
+            </div>
+          </div>
+
+          <!-- Sub-Packet ID Bar (Placed Directly Above Categories) -->
+          <div class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 flex items-center justify-between gap-3">
+            <button type="button" id="newDirectBtn" onclick="startNextDirectPacket()" title="Start Next Unnumbered Direct Packet" class="min-h-[48px] sm:min-h-[52px] px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-200 border border-slate-500 text-xs sm:text-sm font-extrabold shrink-0 transition active:scale-95">
+              + Direct
+            </button>
+            <div class="min-w-0 flex-1 text-center">
+              <div class="text-[11px] font-bold text-sky-300 uppercase tracking-wider leading-none">Packet #</div>
+              <div id="activeSubDisplay" class="mono text-lg sm:text-xl font-extrabold text-white truncate leading-tight mt-0.5">Direct 1</div>
+            </div>
+            <button type="button" onclick="openPackageModal('sub')" class="min-h-[48px] sm:min-h-[52px] px-4 py-2 rounded-xl bg-sky-500/25 hover:bg-sky-500/35 text-sky-100 border border-sky-400/60 text-xs sm:text-sm font-extrabold shrink-0 transition active:scale-95">
               Set #
             </button>
           </div>
 
-          <!-- Smaller Sub-Packet Unique Number Card -->
-          <div class="bg-slate-950/90 border border-slate-700 rounded-xl p-3 flex items-center justify-between gap-2">
-            <div class="min-w-0">
-              <div class="text-[11px] uppercase tracking-wider font-extrabold text-sky-300">Smaller Packet #</div>
-              <div id="activeSubDisplay" class="mono text-2xl sm:text-[26px] font-extrabold text-white truncate leading-tight mt-0.5">Direct 1</div>
-            </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" onclick="openPackageModal('sub')" class="min-h-[48px] px-3 py-2 rounded-xl bg-sky-500/25 hover:bg-sky-500/35 text-sky-200 border-2 border-sky-400/50 text-xs font-extrabold transition active:scale-95">
-                Set #
+          <!-- Step 1: Select Vaar Category (Solid Color Fill on Active Selection) -->
+          <div class="space-y-2">
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" id="catBtn_1V" data-cat="1 Vaar" onclick="handleCategoryButtonTap('1 Vaar')" class="cat-pill cat-pill-adaptive min-h-[60px] sm:min-h-[64px] px-3 py-2 rounded-xl bg-sky-600 text-white border-2 border-sky-800 ring-2 ring-sky-300 shadow-md flex items-center justify-between gap-2 transition">
+                <span class="text-base font-extrabold">1 Vaar</span>
+                <span id="tapCount_1V" class="mono text-sm font-extrabold px-2 py-0.5 rounded-lg bg-white/95 text-sky-900 shadow-xs">0</span>
               </button>
-              <button type="button" id="newDirectBtn" onclick="startNextDirectPacket()" title="Start New Unnumbered Direct Packet" class="min-h-[48px] px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-200 border border-slate-600 text-xs font-extrabold transition active:scale-95">
-                + Direct
+
+              <button type="button" id="catBtn_2V" data-cat="2 Vaar" onclick="handleCategoryButtonTap('2 Vaar')" class="cat-pill cat-pill-adaptive min-h-[60px] sm:min-h-[64px] px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 active:scale-[0.97] text-amber-950 border border-amber-300 flex items-center justify-between gap-2 transition">
+                <span class="text-base font-extrabold">2 Vaar</span>
+                <span id="tapCount_2V" class="mono text-sm font-extrabold px-2 py-0.5 rounded-lg bg-white text-amber-900 border border-amber-300">0</span>
+              </button>
+
+              <button type="button" id="catBtn_3V" data-cat="3 Vaar" onclick="handleCategoryButtonTap('3 Vaar')" class="cat-pill cat-pill-adaptive min-h-[60px] sm:min-h-[64px] px-3 py-2 rounded-xl bg-violet-50 hover:bg-violet-100 active:scale-[0.97] text-violet-950 border border-violet-300 flex items-center justify-between gap-2 transition">
+                <span class="text-base font-extrabold">3 Vaar</span>
+                <span id="tapCount_3V" class="mono text-sm font-extrabold px-2 py-0.5 rounded-lg bg-white text-violet-900 border border-violet-300">0</span>
+              </button>
+
+              <button type="button" id="catBtn_4VAll" data-cat="4 Vaar Allover" onclick="handleCategoryButtonTap('4 Vaar Allover')" class="cat-pill cat-pill-adaptive min-h-[60px] sm:min-h-[64px] px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 active:scale-[0.97] text-emerald-950 border border-emerald-300 flex items-center justify-between gap-1.5 transition">
+                <span class="text-base font-extrabold leading-tight text-left">4 Vaar Allover</span>
+                <span id="tapCount_4VAll" class="mono text-sm font-extrabold px-2 py-0.5 rounded-lg bg-white text-emerald-900 border border-emerald-300 shrink-0">0</span>
               </button>
             </div>
-          </div>
-        </div>
 
-        <!-- Additive Modifiers: Polyester & 44-Inch (48px+ Touch Targets) -->
-        <div class="grid grid-cols-2 gap-2.5">
-          <button type="button" id="polyToggleBtn" onclick="toggleModifier('polyester')" class="min-h-[50px] rounded-xl px-3 py-2.5 border-2 transition flex items-center justify-between text-left bg-slate-950/80 border-slate-700 text-slate-200 hover:border-slate-500 active:scale-[0.98]">
-            <div>
-              <div class="text-[10px] uppercase tracking-wider font-bold text-slate-300">Fabric Flag</div>
-              <div class="text-sm font-extrabold">Polyester</div>
-            </div>
-            <span id="polyBadge" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-slate-800 text-slate-300">OFF</span>
-          </button>
-
-          <button type="button" id="inchToggleBtn" onclick="toggleModifier('inch44')" class="min-h-[50px] rounded-xl px-3 py-2.5 border-2 transition flex items-center justify-between text-left bg-slate-950/80 border-slate-700 text-slate-200 hover:border-slate-500 active:scale-[0.98]">
-            <div>
-              <div class="text-[10px] uppercase tracking-wider font-bold text-slate-300">Width Flag</div>
-              <div class="text-sm font-extrabold">44-Inch</div>
-            </div>
-            <span id="inchBadge" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-slate-800 text-slate-300">OFF</span>
-          </button>
-        </div>
-
-        <!-- Live Active Packet Breakdown & Undo Bar -->
-        <div id="lastEntrySpotlight" class="bg-slate-950/95 border-2 border-slate-700 rounded-xl p-3 flex items-center justify-between gap-2.5 transition-all">
-          <div class="min-w-0 flex-1 space-y-1">
-            <div id="lastEntryPacketHeader" class="mono text-xs sm:text-sm font-extrabold text-amber-300 truncate">
-              M#4521 • P#Direct 1
-            </div>
-            <div id="lastEntrySummary" class="mono text-sm sm:text-base font-extrabold text-white break-words leading-snug">
-              Waiting for first count...
-            </div>
-          </div>
-          <button type="button" id="topUndoBtn" onclick="undoLastBatch()" class="min-h-[48px] px-3.5 py-2 rounded-xl bg-rose-500/25 hover:bg-rose-500/35 text-rose-100 border-2 border-rose-400/50 text-xs font-extrabold shrink-0 transition active:scale-95">
-            ↩ Undo
-          </button>
-        </div>
-      </section>
-
-      <!-- Quick-Tap Manual Counter Fallback Card (Category First -> Then Quantity) -->
-      <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3.5 sm:p-4">
-        <div class="flex items-center justify-between gap-2 mb-3">
-          <span class="text-xs font-extrabold uppercase tracking-wider text-slate-700">1. Quick-Tap Counter</span>
-          <div class="flex items-center gap-2">
-            <button type="button" id="tapClearModeBtn" onclick="toggleTapClearMode()" class="min-h-[44px] px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 border-slate-300 bg-slate-50 hover:bg-rose-50 hover:text-rose-800 hover:border-rose-300 text-slate-800 transition active:scale-95" title="Toggle Clear mode to zero out a category on tap">
-              Clear (0)
+            <!-- 4 Vaar Border -->
+            <button type="button" id="catBtn_4VBrd" data-cat="4 Vaar Border" onclick="handleCategoryButtonTap('4 Vaar Border')" class="cat-pill cat-pill-adaptive min-h-[60px] sm:min-h-[64px] w-full px-3.5 py-2 rounded-xl bg-indigo-50/70 hover:bg-indigo-100/80 active:scale-[0.98] text-indigo-950 border border-indigo-300 flex items-center justify-between transition">
+              <span class="text-base font-extrabold">4 Vaar Border</span>
+              <span id="tapCount_4VBrd" class="mono text-sm font-extrabold px-2.5 py-0.5 rounded-lg bg-white text-indigo-900 border border-indigo-300">0</span>
             </button>
-            <span id="selectedCategoryBadge" class="mono text-xs font-extrabold px-2.5 py-1.5 rounded-xl bg-indigo-50 text-indigo-900 border-2 border-indigo-300">Cat: 1 Vaar</span>
           </div>
-        </div>
 
-        <!-- Step 1: Select Category First (54px+ High-Contrast Touch Targets) -->
-        <div class="grid grid-cols-2 gap-2.5">
-          <button type="button" id="catBtn_1V" data-cat="1 Vaar" onclick="selectTapCategory('1 Vaar')" class="cat-pill min-h-[54px] px-3 py-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 active:scale-[0.97] text-sky-950 border-2 border-sky-300 flex items-center justify-between gap-2 transition">
-            <span class="text-sm font-extrabold">1 Vaar</span>
-            <span id="tapCount_1V" class="mono text-xs sm:text-sm font-extrabold px-2 py-0.5 rounded-lg bg-white text-sky-900 border border-sky-300">0</span>
-          </button>
-
-          <button type="button" id="catBtn_2V" data-cat="2 Vaar" onclick="selectTapCategory('2 Vaar')" class="cat-pill min-h-[54px] px-3 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 active:scale-[0.97] text-amber-950 border-2 border-amber-300 flex items-center justify-between gap-2 transition">
-            <span class="text-sm font-extrabold">2 Vaar</span>
-            <span id="tapCount_2V" class="mono text-xs sm:text-sm font-extrabold px-2 py-0.5 rounded-lg bg-white text-amber-900 border border-amber-300">0</span>
-          </button>
-
-          <button type="button" id="catBtn_3V" data-cat="3 Vaar" onclick="selectTapCategory('3 Vaar')" class="cat-pill min-h-[54px] px-3 py-2.5 rounded-xl bg-violet-50 hover:bg-violet-100 active:scale-[0.97] text-violet-950 border-2 border-violet-300 flex items-center justify-between gap-2 transition">
-            <span class="text-sm font-extrabold">3 Vaar</span>
-            <span id="tapCount_3V" class="mono text-xs sm:text-sm font-extrabold px-2 py-0.5 rounded-lg bg-white text-violet-900 border border-violet-300">0</span>
-          </button>
-
-          <button type="button" id="catBtn_4VAll" data-cat="4 Vaar Allover" onclick="selectTapCategory('4 Vaar Allover')" class="cat-pill min-h-[54px] px-3 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 active:scale-[0.97] text-emerald-950 border-2 border-emerald-300 flex items-center justify-between gap-2 transition">
-            <span class="text-sm font-extrabold leading-tight text-left">4 Vaar Allover</span>
-            <span id="tapCount_4VAll" class="mono text-xs sm:text-sm font-extrabold px-2 py-0.5 rounded-lg bg-white text-emerald-900 border border-emerald-300 shrink-0">0</span>
-          </button>
-        </div>
-
-        <!-- 4 Vaar Border -->
-        <button type="button" id="catBtn_4VBrd" data-cat="4 Vaar Border" onclick="selectTapCategory('4 Vaar Border')" class="cat-pill mt-2.5 min-h-[54px] w-full px-3.5 py-2.5 rounded-xl bg-indigo-50/70 hover:bg-indigo-100/80 active:scale-[0.98] text-indigo-950 border-2 border-indigo-300 flex items-center justify-between transition">
-          <span class="text-sm font-extrabold">4 Vaar Border</span>
-          <span id="tapCount_4VBrd" class="mono text-xs sm:text-sm font-extrabold px-2.5 py-0.5 rounded-lg bg-white text-indigo-900 border border-indigo-300">0</span>
-        </button>
-
-        <!-- Packet Content Details of All Categories (Directly Above Quantity Selector) -->
-        <div class="mt-3 mb-3 rounded-xl bg-slate-900 text-white border border-slate-700 p-2.5 space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <span id="qtyPacketHeader" class="mono text-[11px] font-extrabold text-amber-300 truncate">M#4521 • P#Direct 1</span>
-            <span id="qtyPacketTotalBadge" class="mono text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-emerald-400 text-slate-950 shrink-0">Total: 0</span>
-          </div>
-          <div class="grid grid-cols-5 gap-1.5 text-center">
-            <div id="detailBox_1V" class="rounded-lg bg-slate-800/90 border border-slate-700 py-1.5 px-1">
-              <div class="text-[10px] font-extrabold text-sky-300">1V</div>
-              <div id="detailVal_1V" class="mono text-sm font-extrabold text-white mt-0.5">0</div>
+          <!-- Active Packet Breakdown Strip (5-Column Status Bar with Matching Solid Active Highlight) -->
+          <div class="rounded-xl bg-slate-900 text-white px-2.5 py-2 border border-slate-700 space-y-1.5">
+            <div class="flex items-center justify-between gap-1 text-[11px]">
+              <span id="qtyPacketHeader" class="mono font-extrabold text-amber-300 truncate">M#— • P#Direct 1</span>
+              <span id="qtyPacketTotalBadge" class="mono font-extrabold px-2 py-0.5 rounded bg-emerald-400 text-slate-950 shrink-0">Total: 0</span>
             </div>
-            <div id="detailBox_2V" class="rounded-lg bg-slate-800/90 border border-slate-700 py-1.5 px-1">
-              <div class="text-[10px] font-extrabold text-amber-300">2V</div>
-              <div id="detailVal_2V" class="mono text-sm font-extrabold text-white mt-0.5">0</div>
-            </div>
-            <div id="detailBox_3V" class="rounded-lg bg-slate-800/90 border border-slate-700 py-1.5 px-1">
-              <div class="text-[10px] font-extrabold text-violet-300">3V</div>
-              <div id="detailVal_3V" class="mono text-sm font-extrabold text-white mt-0.5">0</div>
-            </div>
-            <div id="detailBox_4VAll" class="rounded-lg bg-slate-800/90 border border-slate-700 py-1.5 px-1">
-              <div class="text-[10px] font-extrabold text-emerald-300">4V All</div>
-              <div id="detailVal_4VAll" class="mono text-sm font-extrabold text-white mt-0.5">0</div>
-            </div>
-            <div id="detailBox_4VBrd" class="rounded-lg bg-slate-800/90 border border-slate-700 py-1.5 px-1">
-              <div class="text-[10px] font-extrabold text-indigo-300">4V Brd</div>
-              <div id="detailVal_4VBrd" class="mono text-sm font-extrabold text-white mt-0.5">0</div>
+            <div class="grid grid-cols-5 gap-1.5 text-center">
+              <div id="detailBox_1V" class="rounded-lg bg-sky-600 border-2 border-white py-1.5 px-1 shadow-sm transition-colors">
+                <div id="detailLabel_1V" class="text-[10px] font-extrabold text-white leading-none">1V</div>
+                <div id="detailVal_1V" class="mono text-base font-extrabold text-white mt-1 leading-none">0</div>
+              </div>
+              <div id="detailBox_2V" class="rounded-lg bg-slate-800/90 border border-slate-700 py-1.5 px-1 transition-colors">
+                <div id="detailLabel_2V" class="text-[10px] font-bold text-amber-300 leading-none">2V</div>
+                <div id="detailVal_2V" class="mono text-base font-extrabold text-white mt-1 leading-none">0</div>
+              </div>
+              <div id="detailBox_3V" class="rounded-lg bg-slate-800/90 border border-slate-700 py-1.5 px-1 transition-colors">
+                <div id="detailLabel_3V" class="text-[10px] font-bold text-violet-300 leading-none">3V</div>
+                <div id="detailVal_3V" class="mono text-base font-extrabold text-white mt-1 leading-none">0</div>
+              </div>
+              <div id="detailBox_4VAll" class="rounded-lg bg-slate-800/90 border border-slate-700 py-1.5 px-1 transition-colors">
+                <div id="detailLabel_4VAll" class="text-[10px] font-bold text-emerald-300 leading-none">4V All</div>
+                <div id="detailVal_4VAll" class="mono text-base font-extrabold text-white mt-1 leading-none">0</div>
+              </div>
+              <div id="detailBox_4VBrd" class="rounded-lg bg-slate-800/90 border border-slate-700 py-1.5 px-1 transition-colors">
+                <div id="detailLabel_4VBrd" class="text-[10px] font-bold text-indigo-300 leading-none">4V Brd</div>
+                <div id="detailVal_4VBrd" class="mono text-base font-extrabold text-white mt-1 leading-none">0</div>
+              </div>
             </div>
           </div>
-        </div>
 
-        <!-- Step 2: Quantity Selector Header & Clear Visibility -->
-        <div class="flex items-center justify-between gap-2 mb-2">
-          <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-700">2. Tap Quantity to Log</span>
-          <span id="activeTapQtyBadge" class="mono text-xs font-extrabold px-2.5 py-1 rounded-lg bg-indigo-600 text-white">Target: 1 Vaar • Qty: 1</span>
-        </div>
+          <!-- Step 2: Quantity Selector -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-700 leading-none">2. Tap Qty</span>
+              <span id="activeTapQtyBadge" class="mono text-[11px] sm:text-xs font-extrabold px-2.5 py-0.5 rounded-md bg-sky-600 text-white leading-none shadow-xs">Filling: 1 Vaar • Qty: 1</span>
+            </div>
 
-        <!-- 1–9 Digit Selector + Custom Manual Input (48px+ Height) -->
-        <div class="grid grid-cols-5 gap-2">
-          <button type="button" onclick="selectTapQty(1)" data-qty="1" class="qty-pill min-h-[48px] rounded-xl text-sm font-extrabold border-2 border-indigo-600 bg-indigo-50 text-indigo-900 transition active:scale-95">1</button>
-          <button type="button" onclick="selectTapQty(2)" data-qty="2" class="qty-pill min-h-[48px] rounded-xl text-sm font-extrabold border-2 border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 transition active:scale-95">2</button>
-          <button type="button" onclick="selectTapQty(3)" data-qty="3" class="qty-pill min-h-[48px] rounded-xl text-sm font-extrabold border-2 border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 transition active:scale-95">3</button>
-          <button type="button" onclick="selectTapQty(4)" data-qty="4" class="qty-pill min-h-[48px] rounded-xl text-sm font-extrabold border-2 border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 transition active:scale-95">4</button>
-          <button type="button" onclick="selectTapQty(5)" data-qty="5" class="qty-pill min-h-[48px] rounded-xl text-sm font-extrabold border-2 border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 transition active:scale-95">5</button>
-          <button type="button" onclick="selectTapQty(6)" data-qty="6" class="qty-pill min-h-[48px] rounded-xl text-sm font-extrabold border-2 border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 transition active:scale-95">6</button>
-          <button type="button" onclick="selectTapQty(7)" data-qty="7" class="qty-pill min-h-[48px] rounded-xl text-sm font-extrabold border-2 border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 transition active:scale-95">7</button>
-          <button type="button" onclick="selectTapQty(8)" data-qty="8" class="qty-pill min-h-[48px] rounded-xl text-sm font-extrabold border-2 border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 transition active:scale-95">8</button>
-          <button type="button" onclick="selectTapQty(9)" data-qty="9" class="qty-pill min-h-[48px] rounded-xl text-sm font-extrabold border-2 border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 transition active:scale-95">9</button>
-          <input id="customQtyInput" type="number" inputmode="numeric" min="1" max="9999" placeholder="Other" oninput="handleCustomQty(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();applyCustomQtyNow();}" class="min-h-[48px] px-1.5 rounded-xl text-xs sm:text-sm font-extrabold text-center border-2 border-slate-300 focus:outline-none focus:border-indigo-600 bg-white text-slate-900" />
-        </div>
-      </section>
+            <!-- 1–9 Digit Selector + Custom Manual Input -->
+            <div class="grid grid-cols-5 gap-2">
+              <button type="button" onclick="selectTapQty(1)" data-qty="1" class="qty-pill qty-pill-adaptive min-h-[54px] sm:min-h-[58px] rounded-xl text-base sm:text-lg font-extrabold border-2 border-indigo-600 bg-indigo-600 text-white shadow-sm transition active:scale-95">1</button>
+              <button type="button" onclick="selectTapQty(2)" data-qty="2" class="qty-pill qty-pill-adaptive min-h-[54px] sm:min-h-[58px] rounded-xl text-base sm:text-lg font-extrabold border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 transition active:scale-95">2</button>
+              <button type="button" onclick="selectTapQty(3)" data-qty="3" class="qty-pill qty-pill-adaptive min-h-[54px] sm:min-h-[58px] rounded-xl text-base sm:text-lg font-extrabold border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 transition active:scale-95">3</button>
+              <button type="button" onclick="selectTapQty(4)" data-qty="4" class="qty-pill qty-pill-adaptive min-h-[54px] sm:min-h-[58px] rounded-xl text-base sm:text-lg font-extrabold border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 transition active:scale-95">4</button>
+              <button type="button" onclick="selectTapQty(5)" data-qty="5" class="qty-pill qty-pill-adaptive min-h-[54px] sm:min-h-[58px] rounded-xl text-base sm:text-lg font-extrabold border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 transition active:scale-95">5</button>
+              <button type="button" onclick="selectTapQty(6)" data-qty="6" class="qty-pill qty-pill-adaptive min-h-[54px] sm:min-h-[58px] rounded-xl text-base sm:text-lg font-extrabold border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 transition active:scale-95">6</button>
+              <button type="button" onclick="selectTapQty(7)" data-qty="7" class="qty-pill qty-pill-adaptive min-h-[54px] sm:min-h-[58px] rounded-xl text-base sm:text-lg font-extrabold border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 transition active:scale-95">7</button>
+              <button type="button" onclick="selectTapQty(8)" data-qty="8" class="qty-pill qty-pill-adaptive min-h-[54px] sm:min-h-[58px] rounded-xl text-base sm:text-lg font-extrabold border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 transition active:scale-95">8</button>
+              <button type="button" onclick="selectTapQty(9)" data-qty="9" class="qty-pill qty-pill-adaptive min-h-[54px] sm:min-h-[58px] rounded-xl text-base sm:text-lg font-extrabold border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 transition active:scale-95">9</button>
+              <input id="customQtyInput" type="number" inputmode="numeric" min="1" max="9999" placeholder="Other" oninput="handleCustomQty(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();applyCustomQtyNow();}" class="qty-pill-adaptive min-h-[54px] sm:min-h-[58px] px-1 rounded-xl text-sm sm:text-base font-extrabold text-center border border-slate-300 focus:outline-none focus:border-indigo-600 bg-white text-slate-900" />
+            </div>
+          </div>
+        </section>
+
+      </div>
 
       <!-- Voice Control & Command Simulator Card -->
-      <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3.5 sm:p-4">
-        <div class="flex items-center justify-between mb-2.5">
+      <section class="bg-white rounded-xl sm:rounded-2xl shadow-sm border border-slate-200 p-2.5 sm:p-4">
+        <div class="flex items-center justify-between mb-1.5">
           <span class="text-xs font-extrabold uppercase tracking-wider text-slate-700">2. Hands-Free Voice Input</span>
-          <button type="button" onclick="undoLastBatch()" class="min-h-[44px] flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 border-2 border-rose-200 text-xs font-extrabold transition active:scale-95">
+          <button type="button" onclick="undoLastBatch()" class="min-h-[36px] flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-xs font-extrabold transition active:scale-95">
             <span>↩</span> Undo ("Pachad")
           </button>
         </div>
 
         <!-- Mic Trigger Button -->
-        <button type="button" id="micBtn" onclick="toggleMic()" class="w-full min-h-[56px] py-3 px-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold flex items-center justify-center gap-3 shadow-md transition active:scale-[0.99]">
-          <span id="micIcon" class="w-9 h-9 rounded-full bg-emerald-400 text-slate-950 flex items-center justify-center text-lg font-extrabold shrink-0">🎤</span>
+        <button type="button" id="micBtn" onclick="toggleMic()" class="w-full min-h-[44px] py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold flex items-center justify-center gap-2.5 shadow-sm transition active:scale-[0.99]">
+          <span id="micIcon" class="w-7 h-7 rounded-full bg-emerald-400 text-slate-950 flex items-center justify-center text-sm font-extrabold shrink-0">🎤</span>
           <div class="text-left min-w-0">
-            <div id="micBtnTitle" class="text-sm sm:text-base font-extrabold leading-tight truncate">Tap to Start Continuous Voice</div>
-            <div id="micBtnSub" class="text-[11px] text-slate-300">Listens continuously • 0.1s beep per count</div>
+            <div id="micBtnTitle" class="text-xs sm:text-sm font-extrabold leading-tight truncate">Tap to Start Continuous Voice</div>
+            <div id="micBtnSub" class="text-[10px] text-slate-300 leading-tight">Listens continuously • 0.1s beep per count</div>
           </div>
         </button>
 
         <!-- Live Transcript & Last Parsed Result Box -->
-        <div class="mt-3 bg-slate-50 rounded-xl p-3 border border-slate-200">
-          <div class="flex items-center justify-between text-[11px] text-slate-700 font-bold mb-1">
+        <div class="mt-2 bg-slate-50 rounded-lg p-2 border border-slate-200">
+          <div class="flex items-center justify-between text-[10px] text-slate-700 font-bold mb-0.5">
             <span>HEARD / PARSED FEEDBACK</span>
-            <span id="micStatusPill" class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-800 text-[10px] font-extrabold">MIC IDLE</span>
+            <span id="micStatusPill" class="px-1.5 py-0.5 rounded-full bg-slate-200 text-slate-800 text-[9px] font-extrabold">MIC IDLE</span>
           </div>
-          <div id="liveTranscript" class="mono text-xs sm:text-sm font-bold text-slate-900 min-h-[1.3rem] break-words">
+          <div id="liveTranscript" class="mono text-xs font-bold text-slate-900 min-h-[1.1rem] break-words leading-snug">
             Ready — say e.g. "4 vaar 25" or "Packet 8842 poly 44"
           </div>
-          <div id="parsedActionLog" class="text-xs text-emerald-800 font-bold mt-1 min-h-[1.1rem]"></div>
+          <div id="parsedActionLog" class="text-[11px] text-emerald-800 font-bold mt-0.5 min-h-[1rem] leading-tight"></div>
         </div>
 
         <!-- Voice Command Simulator / Text Tester -->
-        <div class="mt-3 pt-3 border-t border-slate-200">
-          <label for="simInput" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">
+        <div class="mt-2 pt-2 border-t border-slate-200">
+          <label for="simInput" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-700 mb-1">
             Type or Test Command
           </label>
-          <form onsubmit="handleSimulatedSubmit(event)" class="flex gap-2">
-            <input id="simInput" type="text" placeholder='e.g. "4 vaar 20, 2 vaar 15, border 10"' class="min-h-[44px] flex-1 text-sm px-3 py-2 rounded-xl border-2 border-slate-300 focus:outline-none focus:border-indigo-600 bg-white text-slate-900" />
-            <button type="submit" class="min-h-[44px] px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold uppercase tracking-wider shrink-0 transition active:scale-95">
+          <form onsubmit="handleSimulatedSubmit(event)" class="flex gap-1.5">
+            <input id="simInput" type="text" placeholder='e.g. "4 vaar 20, 2 vaar 15, border 10"' class="min-h-[38px] flex-1 text-xs sm:text-sm px-2.5 py-1.5 rounded-lg border border-slate-300 focus:outline-none focus:border-indigo-600 bg-white text-slate-900" />
+            <button type="submit" class="min-h-[38px] px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold uppercase tracking-wider shrink-0 transition active:scale-95">
               Run
             </button>
           </form>
@@ -326,7 +328,7 @@
       </section>
     </div>
 
-    <!-- RIGHT COLUMN: Package Summary (Pivot) & Raw Sheet Log (7 cols on desktop) -->
+    <!-- RIGHT COLUMN: Package Summary (Pivot) & Raw Sheet Log -->
     <div class="lg:col-span-7 flex flex-col">
       <section class="bg-white rounded-2xl shadow-sm border border-slate-200 flex-1 flex flex-col overflow-hidden">
         <div class="px-3.5 sm:px-4 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-slate-50">
@@ -370,9 +372,7 @@
                 <th class="py-3 px-2 text-center">Del</th>
               </tr>
             </thead>
-            <tbody id="rawTableBody" class="divide-y divide-slate-200 text-xs sm:text-sm">
-              <!-- Populated dynamically -->
-            </tbody>
+            <tbody id="rawTableBody" class="divide-y divide-slate-200 text-xs sm:text-sm"></tbody>
           </table>
           <div id="emptyRawState" class="hidden py-12 text-center text-slate-600 text-sm font-medium">
             No cloth counts logged yet. Speak or tap a category to begin.
@@ -394,9 +394,7 @@
                 <th class="py-3 px-3 text-right">Total</th>
               </tr>
             </thead>
-            <tbody id="summaryTableBody" class="divide-y divide-slate-200 text-xs sm:text-sm">
-              <!-- Populated dynamically -->
-            </tbody>
+            <tbody id="summaryTableBody" class="divide-y divide-slate-200 text-xs sm:text-sm"></tbody>
           </table>
           <div id="emptySummaryState" class="hidden py-12 text-center text-slate-600 text-sm font-medium">
             Log pieces to view automatic Main Package &amp; Sub-Packet totals.
@@ -407,13 +405,13 @@
   </main>
 
   <!-- Fixed One-Handed Bottom Thumb Dock (Mobile & Tablet < lg) -->
-  <nav aria-label="One-handed voice and undo bar" class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-slate-900/95 backdrop-blur-sm border-t border-slate-700 px-3 pt-2 safe-bottom shadow-2xl">
-    <div class="max-w-md mx-auto grid grid-cols-3 gap-2">
-      <button type="button" id="dockMicBtn" onclick="toggleMic()" class="col-span-2 min-h-[50px] px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm flex items-center justify-center gap-2 shadow-sm transition active:scale-[0.98]">
-        <span id="dockMicIcon" class="text-base">🎤</span>
+  <nav aria-label="One-handed voice and undo bar" class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-slate-900/95 backdrop-blur-sm border-t border-slate-700 px-2.5 pt-1.5 safe-bottom shadow-2xl">
+    <div class="max-w-md mx-auto grid grid-cols-3 gap-1.5">
+      <button type="button" id="dockMicBtn" onclick="toggleMic()" class="col-span-2 min-h-[40px] px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-sm transition active:scale-[0.98]">
+        <span id="dockMicIcon" class="text-sm">🎤</span>
         <span id="dockMicLabel">Start Voice</span>
       </button>
-      <button type="button" onclick="undoLastBatch()" class="col-span-1 min-h-[50px] px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-sm flex items-center justify-center gap-1 shadow-sm transition active:scale-[0.98]">
+      <button type="button" onclick="undoLastBatch()" class="col-span-1 min-h-[40px] px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1 shadow-sm transition active:scale-[0.98]">
         <span>↩</span>
         <span>Undo</span>
       </button>
@@ -429,7 +427,6 @@
       <form onsubmit="savePackageModal(event)" class="mt-4">
         <input id="modalNumberInput" type="number" inputmode="numeric" pattern="[0-9]*" min="1" step="1" required placeholder="e.g. 4521" class="mono w-full min-h-[50px] text-lg font-bold px-3.5 py-3 rounded-xl border-2 border-slate-300 focus:outline-none focus:border-emerald-600" />
 
-        <!-- Optional Attribute Checkboxes when opening a Smaller Packet -->
         <div id="modalSubFlags" class="hidden mt-3 grid grid-cols-2 gap-2">
           <label class="min-h-[48px] flex items-center gap-2 p-2.5 rounded-xl border-2 border-slate-200 bg-slate-50 cursor-pointer text-xs font-extrabold text-slate-800">
             <input id="modalPolyCheck" type="checkbox" class="w-5 h-5 accent-emerald-600" />
@@ -539,7 +536,7 @@
         </button>
       </div>
 
-      <!-- Mode Switcher Tabs: 1. Categories & Cmds | 2. 1-100 Numbers | 3. Custom Fix -->
+      <!-- Mode Switcher Tabs -->
       <div class="px-4 pt-3 pb-2 bg-slate-50 border-b border-slate-200 shrink-0">
         <div class="grid grid-cols-3 gap-1.5 bg-slate-200 p-1 rounded-xl">
           <button type="button" id="trainerTabCoreBtn" onclick="switchTrainerTab('core')" class="min-h-[42px] py-2 px-2 rounded-lg text-[11px] sm:text-xs font-extrabold bg-white text-slate-900 shadow-sm flex items-center justify-center gap-1 transition">
@@ -575,7 +572,6 @@
               </div>
             </div>
 
-            <!-- 5-Pass Progress Pills -->
             <div id="calibRepDots" class="grid grid-cols-5 gap-1.5" aria-label="5 pronunciation passes">
               <div class="h-2 rounded-full bg-amber-400"></div>
               <div class="h-2 rounded-full bg-amber-200"></div>
@@ -620,7 +616,6 @@
               Speak numbers aloud to turn tiles <strong class="text-emerald-800">green</strong>, or <strong>tap any stubborn number</strong> below to teach your exact pronunciation for it.
             </p>
 
-            <!-- Active Tap-to-Teach Single Number Spotlight -->
             <div id="singleNumberTeachBox" class="hidden p-3 rounded-xl bg-amber-50 border-2 border-amber-400 flex items-center justify-between gap-2.5">
               <div class="min-w-0">
                 <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-900">Tap-to-Teach Number</div>
@@ -642,7 +637,7 @@
           </div>
         </div>
 
-        <!-- VIEW 3: QUICK CUSTOM PHRASE FIX (SEPARATE TAB) -->
+        <!-- VIEW 3: QUICK CUSTOM PHRASE FIX -->
         <div id="trainerCustomPane" class="hidden space-y-3">
           <div class="p-3.5 rounded-2xl bg-sky-50/70 border border-sky-200 space-y-3">
             <div>
@@ -650,7 +645,6 @@
               <p class="text-[11px] text-slate-700 mt-0.5">1. Tap keyword tags + type digits &nbsp;→&nbsp; 2. Tap <strong>Teach via Voice</strong> and speak it once.</p>
             </div>
 
-            <!-- Zero-Typo Keyword Chips -->
             <div class="flex flex-wrap gap-1.5">
               <button type="button" onclick="appendCustomToken('Main')" class="min-h-[36px] px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 text-[11px] font-extrabold transition">+ Main</button>
               <button type="button" onclick="appendCustomToken('Packet')" class="min-h-[36px] px-2.5 py-1 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-950 text-[11px] font-extrabold transition">+ Packet</button>
@@ -665,7 +659,6 @@
               <button type="button" onclick="appendCustomToken('Pachad')" class="min-h-[36px] px-2.5 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-950 text-[11px] font-bold transition">+ Pachad</button>
             </div>
 
-            <!-- Target Builder Input & Speak Trigger -->
             <form onsubmit="addCustomCalibPrompt(event)" class="space-y-2">
               <div class="flex gap-1.5">
                 <input id="customCalibTargetInput" type="text" placeholder='e.g. "Main 3950" or "2 Vaar 39"' class="mono min-h-[44px] flex-1 min-w-0 text-xs sm:text-sm font-bold px-3 py-2.5 rounded-xl border-2 border-slate-300 focus:outline-none focus:border-sky-600 bg-white" />
@@ -677,7 +670,6 @@
               </button>
             </form>
 
-            <!-- Active Custom Target Listening Banner -->
             <div id="customActiveTargetBox" class="hidden p-2.5 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-between gap-2">
               <div class="min-w-0">
                 <div class="text-[10px] font-extrabold uppercase tracking-wider text-rose-700">Listening for custom target:</div>
@@ -690,7 +682,7 @@
           </div>
         </div>
 
-        <!-- SHARED FOOTER CONTROLS: LEARNED RULES & LIVE LOG -->
+        <!-- SHARED FOOTER CONTROLS -->
         <div class="pt-1 border-t border-slate-200 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <button type="button" onclick="toggleLearnedRulesDrawer()" class="min-h-[40px] px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-300 text-xs font-extrabold flex items-center gap-1.5 transition">
@@ -707,7 +699,6 @@
             </div>
           </div>
 
-          <!-- Active Learned Rules Drawer -->
           <div id="learnedRulesDrawer" class="hidden p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-1.5 max-h-28 overflow-y-auto">
             <div class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-900">Phone-Learned Rules (Tap ✕ to delete)</div>
             <div id="learnedRulesList" class="flex flex-wrap gap-1.5 text-xs"></div>
@@ -720,7 +711,7 @@
     </div>
   </div>
 
-  <!-- Hidden textarea fallback for reliable clipboard copying inside iframes -->
+  <!-- Hidden textarea fallback for reliable clipboard copying -->
   <textarea id="clipboardHelper" class="sr-only" aria-hidden="true"></textarea>
 
   <script>
@@ -728,16 +719,17 @@
     // 1. APPLICATION STATE & LOCALSTORAGE PERSISTENCE
     // =========================================================================
     const STORAGE_KEY = 'vaarlog_floor_state_v1';
+    const CATEGORY_SEQUENCE = ['1 Vaar', '2 Vaar', '3 Vaar', '4 Vaar Allover', '4 Vaar Border'];
 
     const state = {
-      mainPkg: '4521',
+      mainPkg: '',
       subPkg: 'Direct 1',
       polyester: false,
       inch44: false,
       tapCategory: '1 Vaar',
       tapQty: 1,
       tapClearMode: false,
-      audioMode: 'speed', // 'speed' | 'silent'
+      audioMode: 'speed',
       voiceLang: 'gu-IN',
       isListening: false,
       isSpeaking: false,
@@ -746,14 +738,13 @@
       logs: []
     };
 
-    // Cached grouped rows from the most recent renderTables() pass
     let cachedGroupedRows = [];
 
-    // Finds the next sequential unnumbered Direct packet label ("Direct 1", "Direct 2", ...) for a Main Package
     function getNextDirectLabel(mainPkgId) {
       let maxNum = 0;
+      const targetMain = mainPkgId || '';
       state.logs.forEach(r => {
-        if (r.mainPkg === mainPkgId && typeof r.subPkg === 'string') {
+        if ((r.mainPkg || '') === targetMain && typeof r.subPkg === 'string') {
           if (r.subPkg === 'Direct') {
             maxNum = Math.max(maxNum, 1);
           } else {
@@ -778,9 +769,7 @@
           logs: state.logs
         };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-      } catch (e) {
-        // Ignore storage quota or private browsing errors
-      }
+      } catch (e) {}
     }
 
     function loadStateFromStorage() {
@@ -789,7 +778,7 @@
         if (!raw) return false;
         const parsed = JSON.parse(raw);
         if (parsed && Array.isArray(parsed.logs)) {
-          state.mainPkg = parsed.mainPkg ? String(parsed.mainPkg) : '4521';
+          state.mainPkg = parsed.mainPkg !== undefined && parsed.mainPkg !== null ? String(parsed.mainPkg) : '';
           state.subPkg = parsed.subPkg ? (parsed.subPkg === 'Direct' ? 'Direct 1' : String(parsed.subPkg)) : 'Direct 1';
           state.polyester = Boolean(parsed.polyester);
           state.inch44 = Boolean(parsed.inch44);
@@ -803,50 +792,6 @@
         return false;
       }
       return false;
-    }
-
-    function seedSampleData() {
-      const now = new Date().toTimeString().slice(0, 8);
-      state.mainPkg = '4521';
-      state.subPkg = 'Direct 1';
-      state.polyester = false;
-      state.inch44 = false;
-      state.batchCounter = 2;
-      state.logs = [
-        {
-          id: 1,
-          batchId: 1,
-          time: now,
-          mainPkg: '4521',
-          subPkg: 'Direct 1',
-          polyester: false,
-          inch44: false,
-          category: '4 Vaar Allover',
-          pieces: 25
-        },
-        {
-          id: 2,
-          batchId: 2,
-          time: now,
-          mainPkg: '4521',
-          subPkg: '904',
-          polyester: false,
-          inch44: false,
-          category: '2 Vaar',
-          pieces: 15
-        },
-        {
-          id: 3,
-          batchId: 2,
-          time: now,
-          mainPkg: '4521',
-          subPkg: '904',
-          polyester: false,
-          inch44: false,
-          category: '4 Vaar Border',
-          pieces: 10
-        }
-      ];
     }
 
     // =========================================================================
@@ -905,15 +850,9 @@
           utter.voice = matchedVoice;
         }
 
-        utter.onstart = () => {
-          state.isSpeaking = true;
-        };
-        utter.onend = () => {
-          state.isSpeaking = false;
-        };
-        utter.onerror = () => {
-          state.isSpeaking = false;
-        };
+        utter.onstart = () => { state.isSpeaking = true; };
+        utter.onend = () => { state.isSpeaking = false; };
+        utter.onerror = () => { state.isSpeaking = false; };
 
         window.speechSynthesis.speak(utter);
       } catch (e) {
@@ -1448,83 +1387,146 @@
     }
 
     // =========================================================================
-    // 4. MANUAL TAP (CATEGORY FIRST -> THEN QUANTITY) & MODAL ACTIONS
+    // 4. MANUAL TAP (CATEGORY FIRST -> AUTO-ADVANCE -> DOUBLE-TAP TO CLEAR)
     // =========================================================================
+    let lastCategoryTapInfo = { category: null, time: 0 };
+
     function syncTapControlsUI() {
-      const cat = state.tapCategory || '1 Vaar';
+      const cat = CATEGORY_SEQUENCE.includes(state.tapCategory) ? state.tapCategory : '1 Vaar';
+      state.tapCategory = cat;
       const qty = state.tapQty || 1;
 
       const catBadge = document.getElementById('selectedCategoryBadge');
       const qtyBadge = document.getElementById('activeTapQtyBadge');
       const clearBtn = document.getElementById('tapClearModeBtn');
 
+      const badgeFillMap = {
+        '1 Vaar': 'bg-sky-600 text-white',
+        '2 Vaar': 'bg-amber-600 text-white',
+        '3 Vaar': 'bg-violet-600 text-white',
+        '4 Vaar Allover': 'bg-emerald-600 text-white',
+        '4 Vaar Border': 'bg-indigo-600 text-white'
+      };
+      const activeBadgeFill = badgeFillMap[cat] || 'bg-sky-600 text-white';
+
       if (catBadge) {
-        catBadge.textContent = `Cat: ${cat}`;
+        catBadge.textContent = cat;
+        catBadge.className = `mono text-[11px] sm:text-xs font-extrabold px-2.5 py-1 rounded-lg shadow-sm transition-colors ${activeBadgeFill}`;
       }
 
       if (state.tapClearMode) {
         if (qtyBadge) {
-          qtyBadge.textContent = `Mode: Clear (0) • ${cat}`;
-          qtyBadge.className = 'mono text-xs font-extrabold px-2.5 py-1 rounded-lg bg-rose-600 text-white';
+          qtyBadge.textContent = `Clear (0) • ${cat}`;
+          qtyBadge.className = 'mono text-[11px] sm:text-xs font-extrabold px-2.5 py-0.5 rounded-md bg-rose-600 text-white leading-none shadow-xs';
         }
         if (clearBtn) {
-          clearBtn.className = 'min-h-[44px] px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 border-rose-600 bg-rose-100 text-rose-900 transition active:scale-95';
+          clearBtn.className = 'min-h-[36px] px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-extrabold border border-rose-600 bg-rose-100 text-rose-900 transition active:scale-95';
         }
       } else {
         if (qtyBadge) {
-          qtyBadge.textContent = `Target: ${cat} • Qty: ${qty}`;
-          qtyBadge.className = 'mono text-xs font-extrabold px-2.5 py-1 rounded-lg bg-indigo-600 text-white';
+          qtyBadge.textContent = `Filling: ${cat} • Qty: ${qty}`;
+          qtyBadge.className = `mono text-[11px] sm:text-xs font-extrabold px-2.5 py-0.5 rounded-md leading-none shadow-xs transition-colors ${activeBadgeFill}`;
         }
         if (clearBtn) {
-          clearBtn.className = 'min-h-[44px] px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 border-slate-300 bg-slate-50 hover:bg-rose-50 hover:text-rose-800 hover:border-rose-300 text-slate-800 transition active:scale-95';
+          clearBtn.className = 'min-h-[36px] px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-extrabold border border-slate-300 bg-slate-50 hover:bg-rose-50 hover:text-rose-800 hover:border-rose-300 text-slate-700 transition active:scale-95';
         }
       }
 
       const catStyles = {
         '1 Vaar': {
-          active: 'cat-pill min-h-[54px] px-3 py-2.5 rounded-xl bg-sky-200 text-sky-950 border-2 border-sky-700 ring-2 ring-sky-400/60 shadow-sm flex items-center justify-between gap-2 transition',
-          idle: 'cat-pill min-h-[54px] px-3 py-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 active:scale-[0.97] text-sky-950 border-2 border-sky-300 flex items-center justify-between gap-2 transition'
+          active: 'cat-pill cat-pill-adaptive min-h-[60px] sm:min-h-[64px] px-3 py-2 rounded-xl bg-sky-600 text-white border-2 border-sky-800 ring-2 ring-sky-300 shadow-md flex items-center justify-between gap-2 transition',
+          idle: 'cat-pill cat-pill-adaptive min-h-[60px] sm:min-h-[64px] px-3 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 active:scale-[0.97] text-sky-950 border border-sky-300 flex items-center justify-between gap-2 transition',
+          countActive: 'mono text-sm font-extrabold px-2 py-0.5 rounded-lg bg-white/95 text-sky-900 shadow-xs',
+          countIdle: 'mono text-sm font-extrabold px-2 py-0.5 rounded-lg bg-white text-sky-900 border border-sky-300'
         },
         '2 Vaar': {
-          active: 'cat-pill min-h-[54px] px-3 py-2.5 rounded-xl bg-amber-200 text-amber-950 border-2 border-amber-700 ring-2 ring-amber-400/60 shadow-sm flex items-center justify-between gap-2 transition',
-          idle: 'cat-pill min-h-[54px] px-3 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 active:scale-[0.97] text-amber-950 border-2 border-amber-300 flex items-center justify-between gap-2 transition'
+          active: 'cat-pill cat-pill-adaptive min-h-[60px] sm:min-h-[64px] px-3 py-2 rounded-xl bg-amber-600 text-white border-2 border-amber-800 ring-2 ring-amber-300 shadow-md flex items-center justify-between gap-2 transition',
+          idle: 'cat-pill cat-pill-adaptive min-h-[60px] sm:min-h-[64px] px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 active:scale-[0.97] text-amber-950 border border-amber-300 flex items-center justify-between gap-2 transition',
+          countActive: 'mono text-sm font-extrabold px-2 py-0.5 rounded-lg bg-white/95 text-amber-950 shadow-xs',
+          countIdle: 'mono text-sm font-extrabold px-2 py-0.5 rounded-lg bg-white text-amber-900 border border-amber-300'
         },
         '3 Vaar': {
-          active: 'cat-pill min-h-[54px] px-3 py-2.5 rounded-xl bg-violet-200 text-violet-950 border-2 border-violet-700 ring-2 ring-violet-400/60 shadow-sm flex items-center justify-between gap-2 transition',
-          idle: 'cat-pill min-h-[54px] px-3 py-2.5 rounded-xl bg-violet-50 hover:bg-violet-100 active:scale-[0.97] text-violet-950 border-2 border-violet-300 flex items-center justify-between gap-2 transition'
+          active: 'cat-pill cat-pill-adaptive min-h-[60px] sm:min-h-[64px] px-3 py-2 rounded-xl bg-violet-600 text-white border-2 border-violet-800 ring-2 ring-violet-300 shadow-md flex items-center justify-between gap-2 transition',
+          idle: 'cat-pill cat-pill-adaptive min-h-[60px] sm:min-h-[64px] px-3 py-2 rounded-xl bg-violet-50 hover:bg-violet-100 active:scale-[0.97] text-violet-950 border border-violet-300 flex items-center justify-between gap-2 transition',
+          countActive: 'mono text-sm font-extrabold px-2 py-0.5 rounded-lg bg-white/95 text-violet-950 shadow-xs',
+          countIdle: 'mono text-sm font-extrabold px-2 py-0.5 rounded-lg bg-white text-violet-900 border border-violet-300'
         },
         '4 Vaar Allover': {
-          active: 'cat-pill min-h-[54px] px-3 py-2.5 rounded-xl bg-emerald-200 text-emerald-950 border-2 border-emerald-700 ring-2 ring-emerald-400/60 shadow-sm flex items-center justify-between gap-2 transition',
-          idle: 'cat-pill min-h-[54px] px-3 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 active:scale-[0.97] text-emerald-950 border-2 border-emerald-300 flex items-center justify-between gap-2 transition'
+          active: 'cat-pill cat-pill-adaptive min-h-[60px] sm:min-h-[64px] px-3 py-2 rounded-xl bg-emerald-600 text-white border-2 border-emerald-800 ring-2 ring-emerald-300 shadow-md flex items-center justify-between gap-1.5 transition',
+          idle: 'cat-pill cat-pill-adaptive min-h-[60px] sm:min-h-[64px] px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 active:scale-[0.97] text-emerald-950 border border-emerald-300 flex items-center justify-between gap-1.5 transition',
+          countActive: 'mono text-sm font-extrabold px-2 py-0.5 rounded-lg bg-white/95 text-emerald-950 shadow-xs shrink-0',
+          countIdle: 'mono text-sm font-extrabold px-2 py-0.5 rounded-lg bg-white text-emerald-900 border border-emerald-300 shrink-0'
         },
         '4 Vaar Border': {
-          active: 'cat-pill mt-2.5 min-h-[54px] w-full px-3.5 py-2.5 rounded-xl bg-indigo-200 text-indigo-950 border-2 border-indigo-700 ring-2 ring-indigo-400/60 shadow-sm flex items-center justify-between transition',
-          idle: 'cat-pill mt-2.5 min-h-[54px] w-full px-3.5 py-2.5 rounded-xl bg-indigo-50/70 hover:bg-indigo-100/80 active:scale-[0.98] text-indigo-950 border-2 border-indigo-300 flex items-center justify-between transition'
+          active: 'cat-pill cat-pill-adaptive min-h-[60px] sm:min-h-[64px] w-full px-3.5 py-2 rounded-xl bg-indigo-600 text-white border-2 border-indigo-800 ring-2 ring-indigo-300 shadow-md flex items-center justify-between transition',
+          idle: 'cat-pill cat-pill-adaptive min-h-[60px] sm:min-h-[64px] w-full px-3.5 py-2 rounded-xl bg-indigo-50/70 hover:bg-indigo-100/80 active:scale-[0.98] text-indigo-950 border border-indigo-300 flex items-center justify-between transition',
+          countActive: 'mono text-sm font-extrabold px-2.5 py-0.5 rounded-lg bg-white/95 text-indigo-950 shadow-xs',
+          countIdle: 'mono text-sm font-extrabold px-2.5 py-0.5 rounded-lg bg-white text-indigo-900 border border-indigo-300'
         }
+      };
+
+      const countSpanMap = {
+        '1 Vaar': 'tapCount_1V',
+        '2 Vaar': 'tapCount_2V',
+        '3 Vaar': 'tapCount_3V',
+        '4 Vaar Allover': 'tapCount_4VAll',
+        '4 Vaar Border': 'tapCount_4VBrd'
       };
 
       document.querySelectorAll('.cat-pill').forEach(btn => {
         const btnCat = btn.dataset.cat;
         const st = catStyles[btnCat];
         if (st) {
-          btn.className = btnCat === cat ? st.active : st.idle;
+          const isSelected = btnCat === cat;
+          btn.className = isSelected ? st.active : st.idle;
+          const cntEl = document.getElementById(countSpanMap[btnCat]);
+          if (cntEl) cntEl.className = isSelected ? st.countActive : st.countIdle;
         }
       });
 
-      const boxMap = {
-        '1 Vaar': 'detailBox_1V',
-        '2 Vaar': 'detailBox_2V',
-        '3 Vaar': 'detailBox_3V',
-        '4 Vaar Allover': 'detailBox_4VAll',
-        '4 Vaar Border': 'detailBox_4VBrd'
+      const boxStyles = {
+        '1 Vaar': {
+          boxId: 'detailBox_1V',
+          lblId: 'detailLabel_1V',
+          activeBox: 'rounded-lg bg-sky-600 border-2 border-white py-1.5 px-1 shadow-sm transition-colors',
+          idleLbl: 'text-[10px] font-bold text-sky-300 leading-none'
+        },
+        '2 Vaar': {
+          boxId: 'detailBox_2V',
+          lblId: 'detailLabel_2V',
+          activeBox: 'rounded-lg bg-amber-600 border-2 border-white py-1.5 px-1 shadow-sm transition-colors',
+          idleLbl: 'text-[10px] font-bold text-amber-300 leading-none'
+        },
+        '3 Vaar': {
+          boxId: 'detailBox_3V',
+          lblId: 'detailLabel_3V',
+          activeBox: 'rounded-lg bg-violet-600 border-2 border-white py-1.5 px-1 shadow-sm transition-colors',
+          idleLbl: 'text-[10px] font-bold text-violet-300 leading-none'
+        },
+        '4 Vaar Allover': {
+          boxId: 'detailBox_4VAll',
+          lblId: 'detailLabel_4VAll',
+          activeBox: 'rounded-lg bg-emerald-600 border-2 border-white py-1.5 px-1 shadow-sm transition-colors',
+          idleLbl: 'text-[10px] font-bold text-emerald-300 leading-none'
+        },
+        '4 Vaar Border': {
+          boxId: 'detailBox_4VBrd',
+          lblId: 'detailLabel_4VBrd',
+          activeBox: 'rounded-lg bg-indigo-600 border-2 border-white py-1.5 px-1 shadow-sm transition-colors',
+          idleLbl: 'text-[10px] font-bold text-indigo-300 leading-none'
+        }
       };
-      Object.entries(boxMap).forEach(([bCat, boxId]) => {
-        const boxEl = document.getElementById(boxId);
+
+      Object.entries(boxStyles).forEach(([bCat, cfg]) => {
+        const boxEl = document.getElementById(cfg.boxId);
+        const lblEl = document.getElementById(cfg.lblId);
         if (!boxEl) return;
         if (bCat === cat) {
-          boxEl.className = 'rounded-lg bg-indigo-950 border-2 border-amber-400 py-1.5 px-1 shadow-sm';
+          boxEl.className = cfg.activeBox;
+          if (lblEl) lblEl.className = 'text-[10px] font-extrabold text-white leading-none';
         } else {
-          boxEl.className = 'rounded-lg bg-slate-800/90 border border-slate-700 py-1.5 px-1';
+          boxEl.className = 'rounded-lg bg-slate-800/90 border border-slate-700 py-1.5 px-1 transition-colors';
+          if (lblEl) lblEl.className = cfg.idleLbl;
         }
       });
 
@@ -1534,8 +1536,8 @@
         const pillQty = parseInt(btn.dataset.qty, 10);
         const isMatch = !isCustomActive && pillQty === state.tapQty;
         btn.className = isMatch
-          ? 'qty-pill min-h-[48px] rounded-xl text-sm font-extrabold border-2 border-indigo-600 bg-indigo-600 text-white shadow-sm transition active:scale-95'
-          : 'qty-pill min-h-[48px] rounded-xl text-sm font-extrabold border-2 border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 transition active:scale-95';
+          ? 'qty-pill qty-pill-adaptive min-h-[54px] sm:min-h-[58px] rounded-xl text-base sm:text-lg font-extrabold border-2 border-indigo-600 bg-indigo-600 text-white shadow-sm transition active:scale-95'
+          : 'qty-pill qty-pill-adaptive min-h-[54px] sm:min-h-[58px] rounded-xl text-base sm:text-lg font-extrabold border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 transition active:scale-95';
       });
     }
 
@@ -1547,11 +1549,15 @@
       }
     }
 
-    // Step 1: User taps a category first
-    function selectTapCategory(categoryName) {
-      if (state.tapClearMode) {
+    function handleCategoryButtonTap(categoryName) {
+      const now = Date.now();
+      const isDoubleTap = lastCategoryTapInfo.category === categoryName && (now - lastCategoryTapInfo.time) < 380;
+      lastCategoryTapInfo = { category: categoryName, time: now };
+
+      if (state.tapClearMode || isDoubleTap) {
         state.tapClearMode = false;
         state.tapCategory = categoryName;
+        lastCategoryTapInfo = { category: null, time: 0 };
         syncTapControlsUI();
         clearCategoryInActivePacket(categoryName);
         return;
@@ -1559,10 +1565,9 @@
 
       state.tapCategory = categoryName;
       syncTapControlsUI();
-      document.getElementById('parsedActionLog').textContent = `Selected ${categoryName} — now tap quantity (1–9 or Other)`;
+      document.getElementById('parsedActionLog').textContent = `Selected ${categoryName} — tap qty (or double-tap to clear)`;
     }
 
-    // Step 2: User taps a quantity (1–9) to log into the selected category
     function selectTapQty(qty) {
       state.tapClearMode = false;
       state.tapQty = qty;
@@ -1586,11 +1591,13 @@
       if (n > 0) {
         state.tapClearMode = false;
         state.tapQty = n;
+        if (customInput) customInput.value = '';
         commitTapCategoryAndQty(state.tapCategory || '1 Vaar', n);
       }
     }
 
     function commitTapCategoryAndQty(categoryName, qty) {
+      const activeCat = CATEGORY_SEQUENCE.includes(categoryName) ? categoryName : '1 Vaar';
       const batchId = ++state.batchCounter;
       const timeStr = new Date().toTimeString().slice(0, 8);
 
@@ -1599,7 +1606,7 @@
         r.subPkg === state.subPkg &&
         r.polyester === state.polyester &&
         r.inch44 === state.inch44 &&
-        r.category === categoryName
+        r.category === activeCat
       ));
 
       state.logs.push({
@@ -1610,11 +1617,15 @@
         subPkg: state.subPkg,
         polyester: state.polyester,
         inch44: state.inch44,
-        category: categoryName,
+        category: activeCat,
         pieces: qty
       });
 
-      document.getElementById('parsedActionLog').textContent = `✓ Set ${categoryName}: ${qty} pcs`;
+      const currentIdx = CATEGORY_SEQUENCE.indexOf(activeCat);
+      const nextCat = CATEGORY_SEQUENCE[(currentIdx + 1) % CATEGORY_SEQUENCE.length];
+      state.tapCategory = nextCat;
+
+      document.getElementById('parsedActionLog').textContent = `✓ Set ${activeCat}: ${qty} pcs → Next: ${nextCat}`;
       cueCountSuccess(1);
       renderTables();
     }
@@ -1659,6 +1670,7 @@
       state.subPkg = currentIsEmptyDirect ? state.subPkg : getNextDirectLabel(state.mainPkg);
       state.polyester = false;
       state.inch44 = false;
+      state.tapCategory = '1 Vaar';
       updateContextUI();
       cueContextSwitch(state.subPkg);
     }
@@ -1700,7 +1712,7 @@
       if (target === 'main') {
         title.textContent = 'Set Main Package Number';
         desc.textContent = 'Enter the unique printed number on the outer main package.';
-        input.value = state.mainPkg;
+        input.value = state.mainPkg || '';
         subFlags.classList.add('hidden');
       } else {
         title.textContent = 'Set Smaller Packet Number';
@@ -1736,11 +1748,13 @@
         state.subPkg = getNextDirectLabel(cleanNum);
         state.polyester = false;
         state.inch44 = false;
+        state.tapCategory = '1 Vaar';
         cueContextSwitch(`Main ${cleanNum}`);
       } else {
         state.subPkg = cleanNum;
         state.polyester = document.getElementById('modalPolyCheck').checked;
         state.inch44 = document.getElementById('modalInchCheck').checked;
+        state.tapCategory = '1 Vaar';
         const label = [
           `Packet ${cleanNum}`,
           state.polyester ? 'Polyester' : null,
@@ -2455,26 +2469,26 @@
       if (active) {
         btn.classList.remove('bg-slate-900', 'hover:bg-slate-800');
         btn.classList.add('bg-rose-600', 'hover:bg-rose-700', 'mic-active');
-        icon.className = 'w-9 h-9 rounded-full bg-white text-rose-700 flex items-center justify-center text-lg font-extrabold shrink-0';
+        icon.className = 'w-7 h-7 rounded-full bg-white text-rose-700 flex items-center justify-center text-sm font-extrabold shrink-0';
         icon.textContent = '⏹';
         title.textContent = 'Listening Live — Tap to Stop';
         pill.textContent = 'LIVE MIC ON';
-        pill.className = 'px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px] font-extrabold';
+        pill.className = 'px-1.5 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[9px] font-extrabold';
         if (dockBtn) {
-          dockBtn.className = 'col-span-2 min-h-[50px] px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-sm transition active:scale-[0.98] mic-active';
+          dockBtn.className = 'col-span-2 min-h-[40px] px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-sm transition active:scale-[0.98] mic-active';
           dockIcon.textContent = '⏹';
           dockLabel.textContent = 'Stop Voice';
         }
       } else {
         btn.classList.add('bg-slate-900', 'hover:bg-slate-800');
         btn.classList.remove('bg-rose-600', 'hover:bg-rose-700', 'mic-active');
-        icon.className = 'w-9 h-9 rounded-full bg-emerald-400 text-slate-950 flex items-center justify-center text-lg font-extrabold shrink-0';
+        icon.className = 'w-7 h-7 rounded-full bg-emerald-400 text-slate-950 flex items-center justify-center text-sm font-extrabold shrink-0';
         icon.textContent = '🎤';
         title.textContent = 'Tap to Start Continuous Voice';
         pill.textContent = 'MIC IDLE';
-        pill.className = 'px-2 py-0.5 rounded-full bg-slate-200 text-slate-800 text-[10px] font-extrabold';
+        pill.className = 'px-1.5 py-0.5 rounded-full bg-slate-200 text-slate-800 text-[9px] font-extrabold';
         if (dockBtn) {
-          dockBtn.className = 'col-span-2 min-h-[50px] px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm flex items-center justify-center gap-2 shadow-sm transition active:scale-[0.98]';
+          dockBtn.className = 'col-span-2 min-h-[40px] px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-sm transition active:scale-[0.98]';
           dockIcon.textContent = '🎤';
           dockLabel.textContent = 'Start Voice';
         }
@@ -2493,31 +2507,31 @@
     // 6. UI RENDERING & GOOGLE SHEETS / CSV EXPORT
     // =========================================================================
     function updateContextUI() {
-      document.getElementById('activeMainDisplay').textContent = state.mainPkg;
+      document.getElementById('activeMainDisplay').textContent = state.mainPkg || '—';
       document.getElementById('activeSubDisplay').textContent = state.subPkg;
       saveStateToStorage();
 
       const polyBtn = document.getElementById('polyToggleBtn');
       const polyBadge = document.getElementById('polyBadge');
       if (state.polyester) {
-        polyBtn.className = 'min-h-[50px] rounded-xl px-3 py-2.5 border-2 transition flex items-center justify-between text-left bg-purple-950/90 border-purple-400 text-white shadow-sm active:scale-[0.98]';
-        polyBadge.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-purple-500 text-white';
+        polyBtn.className = 'min-h-[38px] sm:min-h-[44px] rounded-lg sm:rounded-xl px-2.5 py-1 border transition flex items-center justify-between text-left bg-purple-950/90 border-purple-400 text-white shadow-sm active:scale-[0.98]';
+        polyBadge.className = 'px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-purple-500 text-white';
         polyBadge.textContent = 'YES';
       } else {
-        polyBtn.className = 'min-h-[50px] rounded-xl px-3 py-2.5 border-2 transition flex items-center justify-between text-left bg-slate-950/80 border-slate-700 text-slate-200 hover:border-slate-500 active:scale-[0.98]';
-        polyBadge.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-slate-800 text-slate-300';
+        polyBtn.className = 'min-h-[38px] sm:min-h-[44px] rounded-lg sm:rounded-xl px-2.5 py-1 border transition flex items-center justify-between text-left bg-slate-950/80 border-slate-700 text-slate-200 hover:border-slate-500 active:scale-[0.98]';
+        polyBadge.className = 'px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-slate-800 text-slate-300';
         polyBadge.textContent = 'OFF';
       }
 
       const inchBtn = document.getElementById('inchToggleBtn');
       const inchBadge = document.getElementById('inchBadge');
       if (state.inch44) {
-        inchBtn.className = 'min-h-[50px] rounded-xl px-3 py-2.5 border-2 transition flex items-center justify-between text-left bg-teal-950/90 border-teal-400 text-white shadow-sm active:scale-[0.98]';
-        inchBadge.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-teal-400 text-slate-950';
+        inchBtn.className = 'min-h-[38px] sm:min-h-[44px] rounded-lg sm:rounded-xl px-2.5 py-1 border transition flex items-center justify-between text-left bg-teal-950/90 border-teal-400 text-white shadow-sm active:scale-[0.98]';
+        inchBadge.className = 'px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-teal-400 text-slate-950';
         inchBadge.textContent = 'YES';
       } else {
-        inchBtn.className = 'min-h-[50px] rounded-xl px-3 py-2.5 border-2 transition flex items-center justify-between text-left bg-slate-950/80 border-slate-700 text-slate-200 hover:border-slate-500 active:scale-[0.98]';
-        inchBadge.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-slate-800 text-slate-300';
+        inchBtn.className = 'min-h-[38px] sm:min-h-[44px] rounded-lg sm:rounded-xl px-2.5 py-1 border transition flex items-center justify-between text-left bg-slate-950/80 border-slate-700 text-slate-200 hover:border-slate-500 active:scale-[0.98]';
+        inchBadge.className = 'px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-slate-800 text-slate-300';
         inchBadge.textContent = 'OFF';
       }
 
@@ -2556,8 +2570,8 @@
         state.polyester ? 'POLY' : null,
         state.inch44 ? '44"' : null
       ].filter(Boolean).join(' • ');
-      const headerLabel = `M#${state.mainPkg} • P#${state.subPkg}${activeFlags ? ' [' + activeFlags + ']' : ''}`;
-      packetHeader.textContent = headerLabel;
+      const headerLabel = `M#${state.mainPkg || '—'} • P#${state.subPkg}${activeFlags ? ' [' + activeFlags + ']' : ''}`;
+      if (packetHeader) packetHeader.textContent = headerLabel;
 
       const activePacketRows = state.logs.filter(r =>
         r.mainPkg === state.mainPkg &&
@@ -2606,10 +2620,16 @@
       syncTapControlsUI();
 
       if (activePacketRows.length === 0) {
-        statusBadge.textContent = 'ACTIVE PACKET';
-        statusBadge.className = 'px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200 text-xs font-extrabold uppercase tracking-wider shrink-0';
-        spotlight.className = 'bg-slate-950/95 border-2 border-slate-700 rounded-xl p-3 flex items-center justify-between gap-2.5 transition-all';
-        spotlightSummary.textContent = 'Empty packet — speak or tap a category to add pieces';
+        if (statusBadge) {
+          statusBadge.textContent = 'ACTIVE PACKET';
+          statusBadge.className = 'px-2 py-0.5 rounded-md bg-slate-800 text-slate-200 text-[10px] sm:text-xs font-extrabold uppercase tracking-wider shrink-0';
+        }
+        if (spotlight) {
+          spotlight.className = 'bg-slate-950/95 border border-slate-700 rounded-lg p-1.5 sm:p-2 flex items-center justify-between gap-2 transition-all';
+        }
+        if (spotlightSummary) {
+          spotlightSummary.textContent = 'Empty packet — speak or tap a category to add pieces';
+        }
       } else {
         const shortLabels = {
           '1 Vaar': '1V',
@@ -2624,10 +2644,16 @@
           .join(' | ');
 
         const lastRow = activePacketRows[activePacketRows.length - 1];
-        statusBadge.textContent = `TOTAL: ${packetGrandTotal} PCS`;
-        statusBadge.className = 'px-2.5 py-1 rounded-lg bg-emerald-400 text-slate-950 text-xs font-extrabold uppercase tracking-wider shrink-0';
-        spotlight.className = 'bg-emerald-950/90 border-2 border-emerald-500/60 rounded-xl p-3 flex items-center justify-between gap-2.5 transition-all';
-        spotlightSummary.innerHTML = `${breakdown} <span class="text-emerald-300 text-xs font-bold block sm:inline mt-0.5 sm:mt-0">(Last: ${lastRow.pieces} ${shortLabels[lastRow.category]})</span>`;
+        if (statusBadge) {
+          statusBadge.textContent = `TOTAL: ${packetGrandTotal} PCS`;
+          statusBadge.className = 'px-2 py-0.5 rounded-md bg-emerald-400 text-slate-950 text-[10px] sm:text-xs font-extrabold uppercase tracking-wider shrink-0';
+        }
+        if (spotlight) {
+          spotlight.className = 'bg-emerald-950/90 border border-emerald-500/60 rounded-lg p-1.5 sm:p-2 flex items-center justify-between gap-2 transition-all';
+        }
+        if (spotlightSummary) {
+          spotlightSummary.innerHTML = `${breakdown} <span class="text-emerald-300 text-[10px] sm:text-[11px] font-bold block sm:inline mt-0.5 sm:mt-0">(Last: ${lastRow.pieces} ${shortLabels[lastRow.category]})</span>`;
+        }
       }
 
       const rawBody = document.getElementById('rawTableBody');
@@ -2649,7 +2675,7 @@
           return `
             <tr class="${isLatest ? 'bg-emerald-50/80' : 'hover:bg-slate-50'} transition-colors">
               <td class="py-3 px-3 mono text-xs text-slate-600">${row.time}</td>
-              <td class="py-3 px-3 mono font-extrabold text-amber-800">${row.mainPkg}</td>
+              <td class="py-3 px-3 mono font-extrabold text-amber-800">${row.mainPkg || '—'}</td>
               <td class="py-3 px-3 mono font-extrabold ${row.subPkg.startsWith('Direct') ? 'text-slate-600' : 'text-sky-800'}">${row.subPkg}</td>
               <td class="py-3 px-3">
                 ${row.polyester
@@ -2700,7 +2726,7 @@
 
           return `
             <tr class="hover:bg-slate-50 transition-colors">
-              <td onclick="openPivotMetaEdit(${idx})" title="Click to edit packet details" class="py-3 px-3 mono font-extrabold text-amber-800 cursor-pointer hover:bg-amber-50/70 rounded-l">${g.mainPkg}</td>
+              <td onclick="openPivotMetaEdit(${idx})" title="Click to edit packet details" class="py-3 px-3 mono font-extrabold text-amber-800 cursor-pointer hover:bg-amber-50/70 rounded-l">${g.mainPkg || '—'}</td>
               <td onclick="openPivotMetaEdit(${idx})" title="Click to edit packet number or Poly/44&quot; tags" class="py-3 px-3 cursor-pointer hover:bg-sky-50/70">
                 <div class="flex flex-wrap items-center gap-1.5">
                   <span class="mono font-extrabold ${g.subPkg.startsWith('Direct') ? 'text-slate-700' : 'text-sky-800'}">${g.subPkg}</span>
@@ -2735,7 +2761,7 @@
     }
 
     // =========================================================================
-    // CLICK-TO-EDIT HANDLERS FOR PACKAGE SUMMARY (PIVOT) TABLE
+    // 7. CLICK-TO-EDIT HANDLERS FOR PACKAGE SUMMARY (PIVOT) TABLE
     // =========================================================================
     let pivotEditContext = null;
     let pivotVoiceRec = null;
@@ -2839,7 +2865,7 @@
 
       pivotEditContext = { mode: 'qty', group: targetGroup, category };
       document.getElementById('pivotEditTitle').textContent = `Edit ${category}`;
-      document.getElementById('pivotEditDesc').textContent = `Main #${targetGroup.mainPkg} • Packet #${targetGroup.subPkg} (type or tap 🎤 Speak)`;
+      document.getElementById('pivotEditDesc').textContent = `Main #${targetGroup.mainPkg || '—'} • Packet #${targetGroup.subPkg} (type or tap 🎤 Speak)`;
       document.getElementById('pivotQtyFieldWrap').classList.remove('hidden');
       document.getElementById('pivotMetaFieldWrap').classList.add('hidden');
       document.getElementById('pivotDeleteRowBtn').classList.add('hidden');
@@ -2865,7 +2891,7 @@
       document.getElementById('pivotMetaFieldWrap').classList.remove('hidden');
       document.getElementById('pivotDeleteRowBtn').classList.remove('hidden');
 
-      document.getElementById('pivotMainInput').value = targetGroup.mainPkg;
+      document.getElementById('pivotMainInput').value = targetGroup.mainPkg || '';
       document.getElementById('pivotSubInput').value = targetGroup.subPkg;
       document.getElementById('pivotPolyCheck').checked = targetGroup.polyester;
       document.getElementById('pivotInchCheck').checked = targetGroup.inch44;
@@ -2919,7 +2945,8 @@
         renderTables();
         showToast(newQty > 0 ? `Updated ${cat} to ${newQty}` : `Cleared ${cat}`, 'success');
       } else if (pivotEditContext.mode === 'meta') {
-        const newMain = document.getElementById('pivotMainInput').value.trim() || g.mainPkg;
+        const rawMain = document.getElementById('pivotMainInput').value.trim();
+        const newMain = rawMain === '—' ? '' : rawMain;
         const newSub = document.getElementById('pivotSubInput').value.trim() || g.subPkg;
         const newPoly = document.getElementById('pivotPolyCheck').checked;
         const newInch = document.getElementById('pivotInchCheck').checked;
@@ -2976,6 +3003,7 @@
       if (state.logs.length === 0) return;
       state.logs = [];
       state.batchCounter = 0;
+      state.tapCategory = '1 Vaar';
       renderTables();
       showToast('All entries cleared', 'info');
     }
@@ -3142,7 +3170,6 @@
       }
     }
 
-    // Toast Helper
     let toastTimer = null;
     function showToast(msg, type = 'info') {
       const banner = document.getElementById('toastBanner');
@@ -3166,7 +3193,6 @@
       document.getElementById('toastBanner').classList.add('hidden');
     }
 
-    // Close active modal on Escape key
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         const pkgModal = document.getElementById('packageModal');
@@ -3178,12 +3204,9 @@
       }
     });
 
-    // Initialize on load
     window.addEventListener('DOMContentLoaded', () => {
-      const hasSaved = loadStateFromStorage();
-      if (!hasSaved) {
-        seedSampleData();
-      }
+      loadStateFromStorage();
+      state.tapCategory = '1 Vaar';
       const langSelect = document.getElementById('langSelect');
       if (langSelect && state.voiceLang) {
         langSelect.value = state.voiceLang;
