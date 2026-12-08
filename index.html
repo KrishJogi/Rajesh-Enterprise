@@ -52,7 +52,7 @@
   <!-- Toast Notification Banner -->
   <div id="toastBanner" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 hidden max-w-md w-[92%] px-4 py-3 rounded-xl shadow-xl text-sm font-semibold flex items-center justify-between gap-3 transition-all">
     <span id="toastText"></span>
-    <button onclick="hideToast()" class="text-xs opacity-80 hover:opacity-100 px-2 py-1 rounded bg-black/10">OK</button>
+    <button type="button" onclick="hideToast()" class="text-xs opacity-80 hover:opacity-100 px-2 py-1 rounded bg-black/10">OK</button>
   </div>
 
   <!-- Top App Header -->
@@ -95,14 +95,14 @@
   <!-- Sticky Active Package & Modifier Context Bar -->
   <section class="bg-slate-800 text-white border-b border-slate-700/80 px-3 sm:px-4 py-2 sm:py-3 shadow-xs">
     <div class="max-w-6xl mx-auto grid grid-cols-2 lg:grid-cols-4 gap-1.5 sm:gap-2.5">
-      
+
       <!-- Main Package Unique Number Card -->
       <div class="bg-slate-900/90 border border-slate-700 rounded-xl p-2 sm:p-2.5 flex items-center justify-between">
         <div class="min-w-0">
           <div class="text-[9px] sm:text-[10px] uppercase tracking-wider font-bold text-amber-400">Main Package #</div>
           <div id="activeMainDisplay" class="mono text-base sm:text-xl font-extrabold text-white truncate">4521</div>
         </div>
-        <button onclick="openPackageModal('main')" class="ml-1.5 px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-[11px] sm:text-xs font-bold shrink-0">
+        <button type="button" onclick="openPackageModal('main')" class="ml-1.5 px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-[11px] sm:text-xs font-bold shrink-0">
           Set #
         </button>
       </div>
@@ -114,17 +114,17 @@
           <div id="activeSubDisplay" class="mono text-base sm:text-xl font-extrabold text-white truncate">Direct 1</div>
         </div>
         <div class="flex items-center gap-1 ml-1 shrink-0">
-          <button onclick="openPackageModal('sub')" class="px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 text-[11px] sm:text-xs font-bold">
+          <button type="button" onclick="openPackageModal('sub')" class="px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 text-[11px] sm:text-xs font-bold">
             Set #
           </button>
-          <button id="newDirectBtn" onclick="startNextDirectPacket()" title="Start New Unnumbered Direct Packet" class="px-1.5 py-1 sm:px-2 sm:py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-sky-200 text-[11px] sm:text-xs font-bold">
+          <button type="button" id="newDirectBtn" onclick="startNextDirectPacket()" title="Start New Unnumbered Direct Packet" class="px-1.5 py-1 sm:px-2 sm:py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-sky-200 text-[11px] sm:text-xs font-bold">
             + Direct
           </button>
         </div>
       </div>
 
       <!-- Additive Modifier 1: Polyester -->
-      <button id="polyToggleBtn" onclick="toggleModifier('polyester')" class="rounded-xl p-2 sm:p-2.5 border transition flex items-center justify-between text-left bg-slate-900/70 border-slate-700 text-slate-300 hover:border-slate-500">
+      <button type="button" id="polyToggleBtn" onclick="toggleModifier('polyester')" class="rounded-xl p-2 sm:p-2.5 border transition flex items-center justify-between text-left bg-slate-900/70 border-slate-700 text-slate-300 hover:border-slate-500">
         <div>
           <div class="text-[9px] sm:text-[10px] uppercase tracking-wider font-bold opacity-75">Fabric Flag</div>
           <div class="text-xs sm:text-base font-extrabold">Polyester</div>
@@ -133,7 +133,7 @@
       </button>
 
       <!-- Additive Modifier 2: 44-Inch -->
-      <button id="inchToggleBtn" onclick="toggleModifier('inch44')" class="rounded-xl p-2 sm:p-2.5 border transition flex items-center justify-between text-left bg-slate-900/70 border-slate-700 text-slate-300 hover:border-slate-500">
+      <button type="button" id="inchToggleBtn" onclick="toggleModifier('inch44')" class="rounded-xl p-2 sm:p-2.5 border transition flex items-center justify-between text-left bg-slate-900/70 border-slate-700 text-slate-300 hover:border-slate-500">
         <div>
           <div class="text-[9px] sm:text-[10px] uppercase tracking-wider font-bold opacity-75">Width Flag</div>
           <div class="text-xs sm:text-base font-extrabold">44-Inch</div>
@@ -158,7 +158,7 @@
           Waiting for first count...
         </div>
       </div>
-      <button id="topUndoBtn" onclick="undoLastBatch()" class="px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 border border-rose-400/40 text-[10px] sm:text-[11px] font-extrabold shrink-0 transition active:scale-95">
+      <button type="button" id="topUndoBtn" onclick="undoLastBatch()" class="px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 border border-rose-400/40 text-[10px] sm:text-[11px] font-extrabold shrink-0 transition active:scale-95">
         ↩ Undo
       </button>
     </div>
@@ -174,13 +174,13 @@
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3 sm:p-4">
         <div class="flex items-center justify-between mb-2 sm:mb-3">
           <span class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-slate-500">1. Hands-Free Voice Input</span>
-          <button onclick="undoLastBatch()" class="flex items-center gap-1 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] sm:text-xs font-extrabold transition active:scale-95">
+          <button type="button" onclick="undoLastBatch()" class="flex items-center gap-1 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] sm:text-xs font-extrabold transition active:scale-95">
             <span>↩</span> Undo ("Pachad")
           </button>
         </div>
 
         <!-- Compact Mic Trigger Button -->
-        <button id="micBtn" onclick="toggleMic()" class="w-full py-2.5 sm:py-4 px-3 sm:px-4 rounded-xl sm:rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold flex items-center justify-center gap-2.5 sm:gap-3 shadow-sm sm:shadow-md transition active:scale-[0.99]">
+        <button type="button" id="micBtn" onclick="toggleMic()" class="w-full py-2.5 sm:py-4 px-3 sm:px-4 rounded-xl sm:rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold flex items-center justify-center gap-2.5 sm:gap-3 shadow-sm sm:shadow-md transition active:scale-[0.99]">
           <span id="micIcon" class="w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-emerald-500 text-slate-950 flex items-center justify-center text-sm sm:text-lg font-extrabold shrink-0">🎤</span>
           <div class="text-left min-w-0">
             <div id="micBtnTitle" class="text-xs sm:text-base font-extrabold leading-tight truncate">Tap to Start Continuous Voice</div>
@@ -275,23 +275,23 @@
         <div class="px-4 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-slate-50">
           <!-- Tab Switcher (Package Summary default active) -->
           <div class="flex items-center gap-1.5 bg-slate-200/80 p-1 rounded-xl">
-            <button id="tabSummaryBtn" onclick="switchSheetTab('summary')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm transition">
+            <button type="button" id="tabSummaryBtn" onclick="switchSheetTab('summary')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm transition">
               Package Summary (Pivot)
             </button>
-            <button id="tabRawBtn" onclick="switchSheetTab('raw')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition">
+            <button type="button" id="tabRawBtn" onclick="switchSheetTab('raw')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition">
               Raw Sheet Log
             </button>
           </div>
 
           <!-- Sheet Export Actions -->
           <div class="flex items-center gap-1.5">
-            <button onclick="copyForGoogleSheets()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm" title="Copy 1-row-per-packet summary to paste directly into Google Sheets">
+            <button type="button" onclick="copyForGoogleSheets()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm" title="Copy 1-row-per-packet summary to paste directly into Google Sheets">
               📋 Copy Summary
             </button>
-            <button onclick="downloadCSV()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition shadow-sm" title="Download 1-row-per-packet CSV">
+            <button type="button" onclick="downloadCSV()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition shadow-sm" title="Download 1-row-per-packet CSV">
               ⬇ Packet CSV
             </button>
-            <button onclick="clearAllLogs()" class="px-2.5 py-1.5 rounded-xl bg-slate-200 hover:bg-rose-100 hover:text-rose-700 text-slate-600 text-xs font-bold transition" title="Clear all entries">
+            <button type="button" onclick="clearAllLogs()" class="px-2.5 py-1.5 rounded-xl bg-slate-200 hover:bg-rose-100 hover:text-rose-700 text-slate-600 text-xs font-bold transition" title="Clear all entries">
               Clear
             </button>
           </div>
@@ -637,10 +637,14 @@
       audioMode: 'speed', // 'speed' | 'silent'
       voiceLang: 'gu-IN',
       isListening: false,
+      isSpeaking: false,
       activeTab: 'summary',
       batchCounter: 0,
       logs: []
     };
+
+    // Cached grouped rows from the most recent render pass to avoid duplicate grouping
+    let cachedGroupedRows = [];
 
     // Finds the next sequential unnumbered Direct packet label ("Direct 1", "Direct 2", ...) for a Main Package
     function getNextDirectLabel(mainPkgId) {
@@ -1017,15 +1021,12 @@
     }
 
     // Combines consecutive numeric tokens with multipliers (100 / 1000) into exact integers (1 to 10,000+)
-    // e.g. ["4", "1000", "5", "100", "22"] -> ["4522"], ["39", "50"] -> ["3950"], ["3", "9", "5", "0"] -> ["3950"]
     function collapseCompoundNumbers(tokens) {
       const result = [];
       let i = 0;
 
       while (i < tokens.length) {
         if (/^\d+$/.test(tokens[i])) {
-          // Check if immediately preceded by "main" or "packet" (allowing optional "no"/"number"/"#")
-          // so spoken digit sequences like "main 3 9 5 0" or "packet 0 9 0 4" join cleanly into a 4-digit ID
           const prev1 = result[result.length - 1];
           const prev2 = result[result.length - 2];
           const isPackageIdContext =
@@ -1034,12 +1035,10 @@
             ((prev1 === 'no' || prev1 === 'number' || prev1 === '#') && (prev2 === 'main' || prev2 === 'packet'));
 
           if (isPackageIdContext) {
-            // Look ahead for consecutive numeric tokens without multipliers (100/1000) whose digits form a 3-to-5 digit ID
             let k = i;
             let combinedDigits = '';
             let hasMultiplier = false;
             while (k < tokens.length && /^\d+$/.test(tokens[k])) {
-              // Stop before a number that belongs to a Vaar category (e.g., "packet 40 2 vaar 50" -> keep 40 and "2 vaar" separate)
               if (k > i && tokens[k + 1] === 'vaar') break;
               const numVal = parseInt(tokens[k], 10);
               if (numVal === 100 || numVal === 1000) {
@@ -1062,7 +1061,6 @@
           let j = i + 1;
 
           while (j < tokens.length && /^\d+$/.test(tokens[j])) {
-            // Do not absorb a number into the package ID if it immediately precedes "vaar"
             if (tokens[j + 1] === 'vaar') break;
             const val = parseInt(tokens[j], 10);
             if (val === 1000) {
@@ -1072,19 +1070,14 @@
             } else if (val === 100) {
               current = (current === 0 ? 1 : current) * 100;
             } else if (current > 0 && current % 100 === 0 && val < 100) {
-              // e.g., 500 + 22 = 522
               current += val;
             } else if (total > 0 && current === 0 && val < 1000) {
-              // e.g., 4000 + 25 = 4025
               current = val;
             } else if (isPackageIdContext && total === 0 && current >= 10 && current <= 99 && val >= 10 && val <= 99) {
-              // Paired 2-digit Indian ID reading ONLY after Main/Packet: e.g., "main 25 25" -> 2525, "main 39 50" -> 3950
               current = current * 100 + val;
             } else if (isPackageIdContext && total === 0 && current >= 1 && current <= 9 && val >= 10 && val <= 99) {
-              // 3-digit ID reading ONLY after Main/Packet: e.g., "packet 9 04" -> 904
               current = current * 100 + val;
             } else {
-              // Two separate numbers in sequence (e.g. piece counts) -> stop merging
               break;
             }
             j++;
@@ -1104,7 +1097,6 @@
     function normalizeText(raw) {
       let s = raw.toLowerCase().trim();
 
-      // Apply any custom phone-learned pronunciation aliases first
       if (typeof learnedAliases === 'object' && learnedAliases !== null) {
         for (const [spokenPhrase, targetNorm] of Object.entries(learnedAliases)) {
           if (spokenPhrase && s.includes(spokenPhrase)) {
@@ -1113,17 +1105,13 @@
         }
       }
 
-      // Strip ellipses, hyphens, colons, slashes, trailing quotes, and punctuation noise
       s = s.replace(/[.…"'“”‘’!?:/\\-]+/g, ' ');
 
-      // Convert Gujarati & Hindi Unicode digits to 0-9
       const gujDigits = '૦૧૨૩૪૫૬૭૮૯';
       const hinDigits = '०१२३४५६७८९';
       s = s.replace(/[૦-૯]/g, d => gujDigits.indexOf(d));
       s = s.replace(/[०-९]/g, d => hinDigits.indexOf(d));
 
-      // Normalize joined/spaced Gujarati, Hindi, and English Vaar & Border phrases FIRST
-      // (Supports unspaced compound forms like "એકવારવીસ", "ચારવારબોર્ડર", "ekvaar", "4var", plus "ઓર" / "ओर")
       s = s.replace(/(?:ચાર\s*(?:વાર|વોર|ઓર)|चार\s*(?:वार|वोर|ओर)|char\s*(?:vaar|war|var|or)|4\s*(?:vaar|war|var|or))\s*(?:બોર્ડર|बॉर्डर|border|boder)/g, ' 4 vaar border ');
       s = s.replace(/(?:બોર્ડર|बॉर्डर|boder|border)/g, ' border ');
 
@@ -1132,24 +1120,18 @@
       s = s.replace(/(?:ત્રણ\s*(?:વાર|વોર|ઓર)|તીન\s*(?:વાર|વોર|ઓર)|तीन\s*(?:वार|वोर|ओर)|tran\s*(?:vaar|war|var|or)|teen\s*(?:vaar|war|var|or)|3\s*(?:vaar|war|var|or))/g, ' 3 vaar ');
       s = s.replace(/(?:ચાર\s*(?:વાર|વોર|ઓર)|चार\s*(?:वार|वोर|ओर)|char\s*(?:vaar|war|var|or)|4\s*(?:vaar|war|var|or))/g, ' 4 vaar ');
 
-      // Fallback general Vaar word normalization
       s = s.replace(/વાર|વોર|ઓર|वार|वोर|ओर|\bwar\b|\bvar\b/g, ' vaar ');
 
-      // Strip Gujarati/Hindi/English grammatical connector words & unit fillers (e.g., "૧ વાર ના 10" -> "1 vaar 10")
       s = s.replace(/(?:ના|નો|ની|નું|ને|નંગ|પીસ|का|की|के|में|पीस|नग|\bna\b|\bno\b|\bni\b|\bne\b|\bka\b|\bki\b|\bke\b|\bof\b|\bpcs\b|\bpiece\b|\bpieces\b|\bnag\b)/g, ' ');
 
-      // Normalize Main, Packet, Modifiers & Undo in Gujarati, Hindi, and English (including મેઇન, મેઈન, મેન, મૈન, men, man, mane, mean, mein)
       s = s.replace(/મેઇન|મેઈન|મૅઇન|મૅઈન|મૈન|મેન|મેં|मेन|मैन|मैं|\b(?:men|man|mane|mean|mein|main)\b/g, ' main ');
-      // Catch fused Gujarati ASR spellings where "પેકેટ" merges into "ત્રીસ/તીસ" (30): e.g. "પેકેટિસ", "પેકેટીસ", "પેકેટત્રીસ" -> "packet 30"
       s = s.replace(/(?:પૅકેટ|પેકેટ|પકેટ)(?:ત્રીસ|તીસ|ટિસ|ટીસ|િસ|ીસ)/g, ' packet 30 ');
       s = s.replace(/પૅકેટ|પેકેટ|પેકિટ|પેકેડ|પેકટ|પકેટ|પડીકું|પાર્સલ|पैकेट|पॅकेट|पार्सल|\bparcel\b|\bpkt\b|\bpacket\b/g, ' packet ');
-      // Normalize "Direct" / "New packet" / "Nava packet" in Gujarati, Hindi, and English
       s = s.replace(/ડાયરેક્ટ|ડાયરેકટ|છૂટક|નવું\s*packet|નવા\s*packet|ડાયરેક્ટ\s*packet|डायरेक्ट|खुला|नया\s*packet|\bnew\s*packet\b|\bdirect\b/g, ' direct ');
       s = s.replace(/પોલિએસ્ટર|પોલીએસ્ટર|પોલી|पॉलिएस्टर|पॉली|\bpolyster\b|\bpoly\b|\bpolyester\b/g, ' polyester ');
       s = s.replace(/ઇંચ|इंच|\binches\b|\binch\b/g, ' inch ');
       s = s.replace(/પાછળ|પાછું|કેન્સલ|पीछे|वापस|कैंसल|\bundo\b|\bback\b|\bcancel\b/g, ' pachad ');
 
-      // Boundary-free replacement for Indic script number words & multipliers (1 to 10,000+)
       for (const [word, num] of [...SORTED_INDIC_NUMBER_ENTRIES, ...SORTED_MULTIPLIER_ENTRIES]) {
         if (/[^\x00-\x7F]/.test(word)) {
           const re = new RegExp(escapeRegExp(word), 'g');
@@ -1157,9 +1139,6 @@
         }
       }
 
-      // Universal 1-100 en-IN Split-Word & Prefix-Decade Resolver:
-      // 1. Subtract-1 prefixes ("ogan" / "agan" / "organ" / "open" / "over" / "oven" / "own" / "again" / "un") before any decade (20..80) -> decade - 1
-      //    Covers 19, 29, 39, 49, 59, 69, 79 even when en-IN splits or mishears "ogan" as "over" / "organ" / "open" (e.g. "over 40" -> 39)
       s = s.replace(/\b(?:ogan|agan|aganyo|organ|open|over|oven|own|ohan|again|ugun|ogun|un)\s*(vis|vees|bees|20|tris|trees|tees|30|chalis|chalees|challis|chalish|40|pachas|pachaas|50|saith|saath|sath|60|sitter|sattar|hattar|70|yasi|ensi|assi|80)\b/g, (_, dec) => {
         const decMap = {
           vis: 20, vees: 20, bees: 20, '20': 20,
@@ -1173,9 +1152,7 @@
         return ` ${(decMap[dec] || 0) - 1} `;
       });
 
-      // 2. Common 2-word split ASR transcriptions across 11-99 in en-IN mode
       const SPLIT_COMPOUND_1_TO_100 = [
-        // All x2 numbers (12, 22, 32, 42, 52, 62, 72, 82, 92) + English ASR phonetic hallucinations
         [/\b(?:ba|bar|baar)\s*(?:ah|rah)?\b/g, 12],
         [/\b(?:ba|be|bay|by|bha)\s*(?:vis|vees|is|ees|20)\b/g, 22],
         [/\b(?:ba|bat|but|bad|bha)\s*(?:tris|trees|ris|rees|tis|30)\b/g, 32],
@@ -1217,7 +1194,7 @@
         [/\b(?:nev|naw)\s*(?:yasi|asi)\b/g, 89],
         [/\b(?:ek|ik)\s*(?:anu|aanu|yanabe)\b/g, 91],
         [/\b(?:tra|tira)\s*(?:nu|anu|nabe)\b/g, 93], [/\b(?:chora|chaura)\s*(?:nu|anu|nabe)\b/g, 94],
-        [/\b(?:pancha|pacha)\s*(?:nu|anu|nabe)\b/g, 95], [/\b(?:chhan|chhiya)\s*(?:nu|nabe)\b/g, 96],
+        [/\b(?:pancha|pacha)\s*(?:nu|anu|nabe)\b/g, 95], [/\b(?:chhan|chhiya)\s*(?:nu|anu|nabe)\b/g, 96],
         [/\bsatta\s*(?:nu|anu|nabe)\b/g, 97], [/\battha\s*(?:nu|anu|nabe)\b/g, 98],
         [/\b(?:navv|nava|ninya)\s*(?:anu|nu|nabe)\b/g, 99]
       ];
@@ -1225,7 +1202,6 @@
         s = s.replace(pattern, ` ${val} `);
       }
 
-      // Single-word English ASR hallucinations for Gujarati/Hindi x2 numbers (22, 32, 42, 52, 62, 72, 82, 92)
       const SINGLE_WORD_X2_ALIASES = {
         'bavis': 22, 'baavis': 22, 'bavees': 22, 'bais': 22, 'baais': 22, 'babies': 22, 'bhabhis': 22,
         'batris': 32, 'batrees': 32, 'battis': 32, 'batteries': 32, 'buttris': 32,
@@ -1238,9 +1214,7 @@
       };
       s = s.replace(/\b[a-z]+\b/g, w => (SINGLE_WORD_X2_ALIASES[w] !== undefined ? ` ${SINGLE_WORD_X2_ALIASES[w]} ` : w));
 
-      // Tokenize & replace ASCII number words and multipliers (1 to 10,000+)
       let tokens = s.replace(/[,;|]+/g, ' ').split(/\s+/).filter(Boolean).map(tok => {
-        // Resolve Gujarati vs. Hindi "sattar" collision: 17 in Gujarati (સત્તર), 70 in Hindi (सत्तर)
         if (tok === 'sattar') {
           return state.voiceLang === 'hi-IN' ? '70' : '17';
         }
@@ -1249,7 +1223,6 @@
         return tok;
       });
 
-      // Merge compound hundreds, thousands, and paired 2-digit numbers (e.g., "39 50" -> "3950")
       tokens = collapseCompoundNumbers(tokens);
 
       return tokens.join(' ').replace(/\s+/g, ' ').trim();
@@ -1285,7 +1258,6 @@
       const packetMatch = normalized.match(/\bpacket\s*(?:no|number|#)?\s*(\d+)\b/);
       if (packetMatch) {
         state.subPkg = String(parseInt(packetMatch[1], 10));
-        // Reset flags on new packet unless spoken in the same command
         state.polyester = false;
         state.inch44 = false;
         contextChanged = true;
@@ -1307,7 +1279,6 @@
         }
         if (!contextMessages.includes('Polyester')) contextMessages.push('Polyester');
       }
-      // Note: Avoid treating "44" as a modifier if it immediately follows "vaar" (e.g. "4 vaar 44" = 44 pieces)
       const strippedVaarCounts = normalized.replace(/\b(?:4\s*vaar\s*border|border|1\s*vaar|2\s*vaar|3\s*vaar|4\s*vaar(?:\s*allover)?)\s*\d+/g, '');
       if (/\b44(?:\s*inch)?\b/.test(strippedVaarCounts)) {
         if (!state.inch44) {
@@ -1339,15 +1310,17 @@
         }
       }
 
+      if (contextChanged) {
+        saveStateToStorage();
+      }
       updateContextUI();
 
-      // Commit parsed count entries as a single atomic batch (replacing existing entries for the same category in the active packet)
+      // Commit parsed count entries as a single atomic batch
       if (parsedEntries.length > 0) {
         const batchId = ++state.batchCounter;
         const timeStr = new Date().toTimeString().slice(0, 8);
 
         parsedEntries.forEach(item => {
-          // Remove any prior row for this exact packet + flags + category so the new value replaces it
           state.logs = state.logs.filter(r => !(
             r.mainPkg === state.mainPkg &&
             r.subPkg === state.subPkg &&
@@ -1369,6 +1342,7 @@
           });
         });
 
+        saveStateToStorage();
         renderTables();
         window.scrollTo({ top: 0, behavior: 'smooth' });
 
@@ -1378,7 +1352,6 @@
         return;
       }
 
-      // If only context changed (e.g., "Main 4522" or "Packet 904 poly 44")
       if (contextChanged) {
         const msg = contextMessages.join(', ');
         document.getElementById('parsedActionLog').textContent = `✓ Active Context: ${msg}`;
@@ -1386,14 +1359,12 @@
         return;
       }
 
-      // If a category was spoken without a valid number
       if (incompleteCategory) {
         document.getElementById('parsedActionLog').textContent = `⚠ Missing count for ${incompleteCategory}`;
         cueError(`${incompleteCategory} repeat`);
         return;
       }
 
-      // Unrecognized utterance
       document.getElementById('parsedActionLog').textContent = `⚠ Unrecognized command — try "4 vaar 25" or "Packet 12 poly"`;
       cueError('Repeat');
     }
@@ -1457,11 +1428,18 @@
     }
 
     function tapLogCategory(categoryName) {
+      // If Clear mode is active, consume it to zero out this category in the active packet
+      if (state.tapClearMode) {
+        state.tapClearMode = false;
+        syncTapQtyBadge();
+        clearCategoryInActivePacket(categoryName);
+        return;
+      }
+
       const qty = state.tapQty || 1;
       const batchId = ++state.batchCounter;
       const timeStr = new Date().toTimeString().slice(0, 8);
 
-      // Replace existing count for this category within the active packet
       state.logs = state.logs.filter(r => !(
         r.mainPkg === state.mainPkg &&
         r.subPkg === state.subPkg &&
@@ -1482,13 +1460,14 @@
         pieces: qty
       });
 
+      saveStateToStorage();
       document.getElementById('parsedActionLog').textContent = `✓ Set ${categoryName}: ${qty} pcs`;
       cueCountSuccess(1);
       renderTables();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // Clears a category to 0 in the active packet (used on double-tap of a category button)
+    // Clears a category to 0 in the active packet
     function clearCategoryInActivePacket(categoryName) {
       const beforeLen = state.logs.length;
       state.logs = state.logs.filter(r => !(
@@ -1499,6 +1478,9 @@
         r.category === categoryName
       ));
 
+      if (state.logs.length < beforeLen) {
+        saveStateToStorage();
+      }
       renderTables();
       window.scrollTo({ top: 0, behavior: 'smooth' });
 
@@ -1512,10 +1494,10 @@
       }
     }
 
-    // Distinguishes a single tap (log selected Qty) vs. a double tap within 320ms (set category to 0)
-    let pendingSingleTapTimer = null;
+    // Logs single taps immediately with zero delay, while double-tapping within 320ms rolls back that single-tap log and clears to 0
     let lastTappedCategory = null;
     let lastTappedAt = 0;
+    let lastSingleTapBatchId = null;
 
     function handleCategoryClick(event, categoryName) {
       if (event) event.preventDefault();
@@ -1523,27 +1505,38 @@
       const isDoubleTap = lastTappedCategory === categoryName && (now - lastTappedAt) <= 320;
 
       if (isDoubleTap) {
-        clearTimeout(pendingSingleTapTimer);
-        pendingSingleTapTimer = null;
         lastTappedCategory = null;
         lastTappedAt = 0;
+
+        // Roll back the immediate single-tap entry if it was the most recent batch
+        if (lastSingleTapBatchId !== null && state.logs.length > 0 && state.logs[state.logs.length - 1].batchId === lastSingleTapBatchId) {
+          state.logs = state.logs.filter(r => r.batchId !== lastSingleTapBatchId);
+        }
+        lastSingleTapBatchId = null;
+        state.tapClearMode = false;
+        syncTapQtyBadge();
         clearCategoryInActivePacket(categoryName);
         return;
       }
 
       lastTappedCategory = categoryName;
       lastTappedAt = now;
-      clearTimeout(pendingSingleTapTimer);
-      pendingSingleTapTimer = setTimeout(() => {
-        pendingSingleTapTimer = null;
-        lastTappedCategory = null;
+
+      if (state.tapClearMode) {
+        lastSingleTapBatchId = null;
         tapLogCategory(categoryName);
-      }, 240);
+        return;
+      }
+
+      const prevBatchCounter = state.batchCounter;
+      tapLogCategory(categoryName);
+      lastSingleTapBatchId = state.batchCounter > prevBatchCounter ? state.batchCounter : null;
     }
 
     function toggleModifier(flag) {
       if (flag === 'polyester') state.polyester = !state.polyester;
       if (flag === 'inch44') state.inch44 = !state.inch44;
+      saveStateToStorage();
       updateContextUI();
 
       const activeFlags = [
@@ -1559,12 +1552,14 @@
       state.subPkg = currentIsEmptyDirect ? state.subPkg : getNextDirectLabel(state.mainPkg);
       state.polyester = false;
       state.inch44 = false;
+      saveStateToStorage();
       updateContextUI();
       cueContextSwitch(state.subPkg);
     }
 
     // Batch-aware Undo ("Pachad")
     function undoLastBatch() {
+      lastSingleTapBatchId = null;
       if (state.logs.length === 0) {
         cueError('Nothing to undo');
         showToast('No entries to undo', 'error');
@@ -1574,6 +1569,7 @@
       const removed = state.logs.filter(r => r.batchId === lastBatchId);
       state.logs = state.logs.filter(r => r.batchId !== lastBatchId);
 
+      saveStateToStorage();
       renderTables();
       const summary = removed.length === 1
         ? `Removed ${removed[0].category} ${removed[0].pieces}`
@@ -1585,6 +1581,7 @@
 
     function deleteSingleRow(rowId) {
       state.logs = state.logs.filter(r => r.id !== rowId);
+      saveStateToStorage();
       renderTables();
       showToast('Row deleted', 'info');
     }
@@ -1638,11 +1635,13 @@
         state.subPkg = getNextDirectLabel(cleanNum);
         state.polyester = false;
         state.inch44 = false;
+        saveStateToStorage();
         cueContextSwitch(`Main ${cleanNum}`);
       } else {
         state.subPkg = cleanNum;
         state.polyester = document.getElementById('modalPolyCheck').checked;
         state.inch44 = document.getElementById('modalInchCheck').checked;
+        saveStateToStorage();
         const label = [
           `Packet ${cleanNum}`,
           state.polyester ? 'Polyester' : null,
@@ -1660,6 +1659,7 @@
     // =========================================================================
     let recognition = null;
     let interimCommitTimer = null;
+    let restartTimer = null;
     let lastCommittedText = '';
     let lastCommittedAt = 0;
 
@@ -1672,11 +1672,6 @@
       learnedAliases = {};
     }
 
-    // Scientifically ordered 24-probe suite targeting Gujarati/Hindi textile ASR failure modes:
-    // 1. Core floor commands & ID-vs-Vaar boundary traps
-    // 2. All x9 "ogan/agan" minus-one decades (19, 29, 39, 49, 59, 69, 79, 89, 99)
-    // 3. All x2 phonetic collision numbers (12, 22, 32, 42, 52, 62, 72, 82, 92) + 17 vs 70
-    // 4. Full 1-100 sequential verification blocks
     const CALIBRATION_PROMPTS = [
       // --- SECTION 1: CORE FLOOR COMMANDS & BOUNDARY TRAPS ---
       { section: 'core', label: 'Main 3950', expected: 'main 3950', hint: 'Say: "મેઈન ઓગણચાલીસ પચાસ" or "Main 39 50"' },
@@ -1845,12 +1840,10 @@
       }
     }
 
-    // Updates the Smart Training prompt card, active track pill, flashcard panel visibility, and rule count
     function updateCalibPromptUI() {
       const prompt = CALIBRATION_PROMPTS[calibPromptIndex] || CALIBRATION_PROMPTS[0];
       const total = CALIBRATION_PROMPTS.length;
 
-      // Highlight active calibration track pill
       const sections = ['core', 'x9', 'x2', 'count'];
       sections.forEach(sec => {
         const pill = document.getElementById(`trackPill_${sec}`);
@@ -1861,7 +1854,6 @@
           : 'track-pill px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold text-center transition';
       });
 
-      // Update prompt metadata & spoken text
       const stepLabel = document.getElementById('calibStepLabel');
       const catTag = document.getElementById('calibCategoryTag');
       const targetPrompt = document.getElementById('calibTargetPrompt');
@@ -1873,7 +1865,6 @@
       if (targetPrompt) targetPrompt.textContent = prompt.label;
       if (targetHint) targetHint.textContent = prompt.hint || '';
 
-      // Show the 1-100 flashcard grid prominently when in the 'count' track
       if (flashPanel) {
         if (prompt.section === 'count') {
           flashPanel.classList.remove('hidden');
@@ -1883,7 +1874,6 @@
         }
       }
 
-      // Sync learned rules badge & open drawer if visible
       const ruleCount = Object.keys(learnedAliases || {}).length;
       const badge = document.getElementById('learnedCountDrawerBadge');
       if (badge) badge.textContent = String(ruleCount);
@@ -1894,7 +1884,6 @@
       }
     }
 
-    // Builds the 1..100 flashcard grid once for instant O(1) class toggles
     function ensureCountFlashcardsBuilt() {
       const grid = document.getElementById('countFlashcardGrid');
       if (!grid || countFlashcardsBuilt) return;
@@ -1985,20 +1974,13 @@
       updateCalibPromptUI();
     }
 
+    // Single authoritative definition that clears range progress when navigating backward
     function prevCalibPrompt() {
       calibPromptIndex = (calibPromptIndex - 1 + CALIBRATION_PROMPTS.length) % CALIBRATION_PROMPTS.length;
       calibAccumulatedRangeNums.clear();
       updateCalibPromptUI();
     }
 
-    function prevCalibPrompt() {
-      calibPromptIndex = (calibPromptIndex - 1 + CALIBRATION_PROMPTS.length) % CALIBRATION_PROMPTS.length;
-      updateCalibPromptUI();
-    }
-
-    // Smart Token-Level Rule Extractor:
-    // Compares raw heard tokens against expected tokens so learning one misheard word
-    // (e.g., "oganchalis" or a Gujarati ASR quirk) generalizes to ALL future commands!
     function saveLearnedAlias(rawHeard, expectedNorm) {
       const cleanRaw = rawHeard.toLowerCase().replace(/[.…"'“”‘’!?:/\\-]+/g, ' ').replace(/\s+/g, ' ').trim();
       if (!cleanRaw || cleanRaw.length < 2) return [];
@@ -2007,7 +1989,6 @@
       const expectedTokens = expectedNorm.split(' ');
       const learnedPairs = [];
 
-      // If token counts align (e.g. ["મેઈન", "3950"] vs ["main", "3950"]), learn individual mismatched words
       if (heardTokens.length === expectedTokens.length && heardTokens.length > 1) {
         for (let i = 0; i < heardTokens.length; i++) {
           const hTok = heardTokens[i];
@@ -2019,7 +2000,6 @@
         }
       }
 
-      // Always store the exact phrase rule as fallback if no individual token rules were extracted
       if (learnedPairs.length === 0) {
         learnedAliases[cleanRaw] = expectedNorm;
         learnedPairs.push(`"${cleanRaw}"→[${expectedNorm}]`);
@@ -2048,7 +2028,6 @@
       const norm = normalizeText(cleaned);
       let statusNote = '';
 
-      // Branch 1: Quick Custom Phrase Fix Tab
       if (activeTrainerTab === 'custom' && activeCustomTarget) {
         if (norm === activeCustomTarget.expected) {
           statusNote = ' ✓ ALREADY MATCHED';
@@ -2062,7 +2041,6 @@
         }
         stopAllTrainingMic();
       } else {
-        // Branch 2: Smart Guided Training Tracks
         const currentPrompt = CALIBRATION_PROMPTS[calibPromptIndex];
 
         if (currentPrompt && currentPrompt.expected) {
@@ -2077,8 +2055,6 @@
             nextCalibPrompt();
           }
         } else if (currentPrompt && currentPrompt.expectedRange) {
-          // Sequential 1-100 block analyzer with Anchor-Based Outlier Auto-Learning:
-          // If neighbor numbers (e.g. 21 and 23) appear around an unrecognized word/split (for 22), auto-learn the outlier!
           const [startN, endN] = currentPrompt.expectedRange;
           const totalInBlock = endN - startN + 1;
           const heardNums = (norm.match(/\d+/g) || []).map(n => parseInt(n, 10));
@@ -2089,13 +2065,11 @@
             }
           });
 
-          // Token-by-token anchor scan between valid consecutive numbers (prevNum -> nextNum)
           const normTokens = norm.split(' ');
           const autoLearnedOutliers = [];
           for (let idx = 0; idx < normTokens.length; idx++) {
             const prevNum = parseInt(normTokens[idx], 10);
             if (isNaN(prevNum) || prevNum < startN || prevNum >= endN - 1) continue;
-            // Look ahead up to 4 tokens for prevNum + 2
             for (let look = idx + 1; look <= Math.min(normTokens.length - 1, idx + 4); look++) {
               const nextNum = parseInt(normTokens[look], 10);
               if (!isNaN(nextNum)) {
@@ -2119,7 +2093,6 @@
             if (!calibAccumulatedRangeNums.has(n)) missed.push(n);
           }
 
-          // If only 1 number remains missing in the block and the user spoke a single non-matching utterance, learn it directly
           if (missed.length === 1 && autoLearnedOutliers.length === 0 && heardNums.filter(n => n >= startN && n <= endN).length === 0) {
             const singleMissing = missed[0];
             saveLearnedAlias(cleaned, String(singleMissing));
@@ -2201,7 +2174,6 @@
       const cleaned = (rawText || '').trim();
       if (!cleaned) return;
       const now = Date.now();
-      // Deduplicate if both fast-interim and final fire for the exact same utterance
       if (cleaned === lastCommittedText && now - lastCommittedAt < 2000) return;
       lastCommittedText = cleaned;
       lastCommittedAt = now;
@@ -2220,26 +2192,21 @@
       }
     }
 
-    function startMic() {
+    function createSpeechRecognitionInstance() {
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRecognition) {
-        showToast('Live Speech API not supported in this browser — use the Command Simulator below.', 'error');
-        return;
-      }
+      if (!SpeechRecognition) return null;
 
-      ensureAudioCtx();
-      recognition = new SpeechRecognition();
-      recognition.lang = document.getElementById('langSelect').value;
-      recognition.continuous = true;
-      recognition.interimResults = true;
+      const rec = new SpeechRecognition();
+      rec.lang = document.getElementById('langSelect').value;
+      rec.continuous = true;
+      rec.interimResults = true;
 
-      recognition.onstart = () => {
+      rec.onstart = () => {
         state.isListening = true;
         updateMicUI(true);
       };
 
-      recognition.onresult = (event) => {
-        // Ignore self-echo while machine TTS confirmation is speaking
+      rec.onresult = (event) => {
         if (state.isSpeaking) return;
 
         let interim = '';
@@ -2254,7 +2221,6 @@
         }
         if (interim) {
           document.getElementById('liveTranscript').textContent = `Listening: "${interim}..."`;
-          // Fast-commit short commands (like "પેકેટ 30") ONLY during live floor mode — never mid-sentence during Training!
           clearTimeout(interimCommitTimer);
           if (!isCalibrating) {
             const candidate = interim.trim();
@@ -2271,17 +2237,74 @@
         }
       };
 
+      rec.onerror = (event) => {
+        const errCode = event && event.error ? event.error : 'unknown';
+        // Permission denied or unsupported hardware should stop listening cleanly without looping
+        if (errCode === 'not-allowed' || errCode === 'service-not-allowed' || errCode === 'audio-capture') {
+          state.isListening = false;
+          clearTimeout(restartTimer);
+          updateMicUI(false);
+          showToast(`Microphone error (${errCode}) — check mic permission`, 'error');
+          return;
+        }
+        // Transient errors ('no-speech', 'network', 'aborted') allow onend guard to recover smoothly
+        if (errCode !== 'no-speech' && errCode !== 'aborted') {
+          document.getElementById('liveTranscript').textContent = `Mic hiccup (${errCode}) — recovering...`;
+        }
+      };
+
+      rec.onend = () => {
+        clearTimeout(interimCommitTimer);
+        if (!state.isListening) {
+          updateMicUI(false);
+          return;
+        }
+        // Safe backoff restart so continuous voice survives browser/network timeouts without aggressive loops
+        clearTimeout(restartTimer);
+        const backoffMs = state.isSpeaking ? 350 : 220;
+        restartTimer = setTimeout(() => {
+          if (!state.isListening) return;
+          try {
+            recognition = createSpeechRecognitionInstance();
+            if (recognition) recognition.start();
+          } catch (e) {
+            state.isListening = false;
+            updateMicUI(false);
+          }
+        }, backoffMs);
+      };
+
+      return rec;
+    }
+
+    function startMic() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        showToast('Live Speech API not supported in this browser — use the Command Simulator below.', 'error');
+        return;
+      }
+
+      clearTimeout(restartTimer);
+      ensureAudioCtx();
+      state.isListening = true;
+      recognition = createSpeechRecognitionInstance();
+
       try {
         recognition.start();
       } catch (e) {
+        state.isListening = false;
+        updateMicUI(false);
         showToast('Could not start microphone. Try the Command Simulator below.', 'error');
       }
     }
 
     function stopMic() {
       state.isListening = false;
+      clearTimeout(interimCommitTimer);
+      clearTimeout(restartTimer);
       if (recognition) {
         try { recognition.stop(); } catch (e) {}
+        recognition = null;
       }
       updateMicUI(false);
     }
@@ -2293,8 +2316,11 @@
       const label = sel.options[sel.selectedIndex].text;
       showToast(`Switched to ${label}`, 'info');
       if (state.isListening) {
+        const keepListening = true;
         stopMic();
-        setTimeout(() => startMic(), 150);
+        if (keepListening) {
+          restartTimer = setTimeout(() => startMic(), 180);
+        }
       }
     }
 
@@ -2341,7 +2367,6 @@
     function updateContextUI() {
       document.getElementById('activeMainDisplay').textContent = state.mainPkg;
       document.getElementById('activeSubDisplay').textContent = state.subPkg;
-      saveStateToStorage();
 
       // Polyester Toggle Styling
       const polyBtn = document.getElementById('polyToggleBtn');
@@ -2369,7 +2394,6 @@
         inchBadge.textContent = 'OFF';
       }
 
-      // Keep top packet umbrella banner synced whenever Main/Packet/Poly/44" changes
       renderTables();
     }
 
@@ -2394,18 +2418,6 @@
     }
 
     function renderTables() {
-      saveStateToStorage();
-
-      // Update KPI Strip safely if present in DOM
-      const totalPieces = state.logs.reduce((acc, r) => acc + r.pieces, 0);
-      const uniqueMains = new Set(state.logs.map(r => r.mainPkg)).size;
-      const kpiTotalEl = document.getElementById('kpiTotalPieces');
-      const kpiMainEl = document.getElementById('kpiMainCount');
-      const kpiRowEl = document.getElementById('kpiRowCount');
-      if (kpiTotalEl) kpiTotalEl.textContent = totalPieces.toLocaleString();
-      if (kpiMainEl) kpiMainEl.textContent = uniqueMains;
-      if (kpiRowEl) kpiRowEl.textContent = state.logs.length;
-
       // Update Top Sticky Packet Umbrella Banner
       const spotlight = document.getElementById('lastEntrySpotlight');
       const statusBadge = document.getElementById('lastEntryStatusBadge');
@@ -2445,8 +2457,8 @@
 
       if (activePacketRows.length === 0) {
         statusBadge.textContent = 'ACTIVE PACKET';
-        statusBadge.className = 'px-2 py-0.5 rounded-md bg-slate-700 text-slate-200 text-[10px] font-extrabold uppercase tracking-wider shrink-0';
-        spotlight.className = 'max-w-6xl mx-auto mt-2.5 bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 flex items-center justify-between gap-2 transition-all';
+        statusBadge.className = 'px-1.5 py-0.5 rounded-md bg-slate-700 text-slate-200 text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider shrink-0';
+        spotlight.className = 'max-w-6xl mx-auto mt-1.5 sm:mt-2.5 bg-slate-900/90 border border-slate-700 rounded-xl px-2.5 py-1.5 sm:px-3 sm:py-2 flex items-center justify-between gap-2 transition-all';
         spotlightSummary.textContent = 'Empty packet — speak or tap a category to add pieces';
       } else {
         let packetTotal = 0;
@@ -2466,8 +2478,8 @@
 
         const lastRow = activePacketRows[activePacketRows.length - 1];
         statusBadge.textContent = `TOTAL: ${packetTotal} PCS`;
-        statusBadge.className = 'px-2 py-0.5 rounded-md bg-emerald-400 text-slate-950 text-[10px] font-extrabold uppercase tracking-wider shrink-0';
-        spotlight.className = 'max-w-6xl mx-auto mt-2.5 bg-emerald-950/85 border border-emerald-500/50 rounded-xl px-3 py-2 flex items-center justify-between gap-2 transition-all';
+        statusBadge.className = 'px-1.5 py-0.5 rounded-md bg-emerald-400 text-slate-950 text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider shrink-0';
+        spotlight.className = 'max-w-6xl mx-auto mt-1.5 sm:mt-2.5 bg-emerald-950/85 border border-emerald-500/50 rounded-xl px-2.5 py-1.5 sm:px-3 sm:py-2 flex items-center justify-between gap-2 transition-all';
         spotlightSummary.innerHTML = `${breakdown} <span class="text-emerald-300 text-xs font-semibold">(Last: ${lastRow.pieces} ${shortLabels[lastRow.category]})</span>`;
       }
 
@@ -2509,25 +2521,25 @@
                 <span class="mono text-[10px] px-1.5 py-0.5 rounded ${isLatest ? 'bg-emerald-200 text-emerald-900 font-bold' : 'bg-slate-100 text-slate-500'}">#${row.batchId}</span>
               </td>
               <td class="py-2.5 px-2 text-center">
-                <button onclick="deleteSingleRow(${row.id})" class="text-slate-400 hover:text-rose-600 font-bold px-1.5 py-0.5 rounded" title="Delete row">✕</button>
+                <button type="button" onclick="deleteSingleRow(${row.id})" class="text-slate-400 hover:text-rose-600 font-bold px-1.5 py-0.5 rounded" title="Delete row">✕</button>
               </td>
             </tr>
           `;
         }).join('');
       }
 
-      // Render Package Summary (Pivot View)
-      const groupedRows = getGroupedSubParcelRows();
+      // Compute and cache grouped pivot rows once per renderTables() pass
+      cachedGroupedRows = getGroupedSubParcelRows();
       const sumBody = document.getElementById('summaryTableBody');
       const emptySum = document.getElementById('emptySummaryState');
 
-      if (groupedRows.length === 0) {
+      if (cachedGroupedRows.length === 0) {
         sumBody.innerHTML = '';
         emptySum.classList.remove('hidden');
       } else {
         emptySum.classList.add('hidden');
         const grand = { c1: 0, c2: 0, c3: 0, c4All: 0, c4Brd: 0, total: 0 };
-        const bodyHtml = groupedRows.map((g, idx) => {
+        const bodyHtml = cachedGroupedRows.map((g, idx) => {
           grand.c1 += g.c1;
           grand.c2 += g.c2;
           grand.c3 += g.c3;
@@ -2562,7 +2574,7 @@
         const totalRowHtml = `
           <tr class="bg-slate-900 text-white font-extrabold border-t-2 border-slate-700">
             <td class="py-2.5 px-3 mono text-xs text-amber-300">TOTAL</td>
-            <td class="py-2.5 px-3 text-xs text-slate-300">${groupedRows.length} packet(s)</td>
+            <td class="py-2.5 px-3 text-xs text-slate-300">${cachedGroupedRows.length} packet(s)</td>
             <td class="py-2.5 px-2 mono text-right text-sky-300">${grand.c1 || '—'}</td>
             <td class="py-2.5 px-2 mono text-right text-amber-300">${grand.c2 || '—'}</td>
             <td class="py-2.5 px-2 mono text-right text-violet-300">${grand.c3 || '—'}</td>
@@ -2603,7 +2615,6 @@
         return;
       }
 
-      // Pause main continuous mic temporarily so it doesn't collide
       const wasMainListening = state.isListening;
       if (wasMainListening) stopMic();
       stopPivotVoiceInput();
@@ -2625,7 +2636,6 @@
 
       rec.onresult = (event) => {
         const raw = event.results[0][0].transcript;
-        // Prefix with "packet" for ID fields so multi-chunk numbers (like "39 50" -> 3950) collapse cleanly
         const norm = normalizeText(fieldTarget === 'qty' ? raw : `packet ${raw}`);
         const numMatch = norm.match(/\b(\d+)\b/);
 
@@ -2634,7 +2644,6 @@
             const val = parseInt(numMatch[1], 10);
             document.getElementById('pivotQtyInput').value = val;
             cueCountSuccess(1);
-            // Auto-save immediately after spoken count for hands-free speed
             savePivotEditModal(new Event('submit'));
           } else {
             cueError('Repeat');
@@ -2663,12 +2672,12 @@
 
       rec.onerror = () => {
         stopPivotVoiceInput();
-        if (wasMainListening) setTimeout(() => startMic(), 200);
+        if (wasMainListening) restartTimer = setTimeout(() => startMic(), 200);
       };
 
       rec.onend = () => {
         stopPivotVoiceInput();
-        if (wasMainListening) setTimeout(() => startMic(), 200);
+        if (wasMainListening) restartTimer = setTimeout(() => startMic(), 200);
       };
 
       try {
@@ -2679,8 +2688,7 @@
     }
 
     function openPivotCellEdit(groupIndex, category, currentQty) {
-      const groupedRows = getGroupedSubParcelRows();
-      const targetGroup = groupedRows[groupIndex];
+      const targetGroup = cachedGroupedRows[groupIndex];
       if (!targetGroup) return;
 
       pivotEditContext = { mode: 'qty', group: targetGroup, category };
@@ -2697,13 +2705,11 @@
       const modal = document.getElementById('pivotEditModal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
-      // Automatically start listening for the spoken count right when the cell is tapped
       setTimeout(() => startPivotVoiceInput('qty'), 80);
     }
 
     function openPivotMetaEdit(groupIndex) {
-      const groupedRows = getGroupedSubParcelRows();
-      const targetGroup = groupedRows[groupIndex];
+      const targetGroup = cachedGroupedRows[groupIndex];
       if (!targetGroup) return;
 
       pivotEditContext = { mode: 'meta', group: targetGroup };
@@ -2742,7 +2748,6 @@
         const newQty = rawVal === '' ? 0 : Math.max(0, parseInt(rawVal, 10) || 0);
         const cat = pivotEditContext.category;
 
-        // Remove existing entries for this packet + category
         state.logs = state.logs.filter(r => !(
           r.mainPkg === g.mainPkg &&
           r.subPkg === g.subPkg &&
@@ -2765,6 +2770,7 @@
           });
         }
 
+        saveStateToStorage();
         renderTables();
         showToast(newQty > 0 ? `Updated ${cat} to ${newQty}` : `Cleared ${cat}`, 'success');
       } else if (pivotEditContext.mode === 'meta') {
@@ -2787,7 +2793,8 @@
           }
         });
 
-        // Also sync active header if we just edited the currently active packet
+        saveStateToStorage();
+
         if (
           state.mainPkg === g.mainPkg &&
           state.subPkg === g.subPkg &&
@@ -2817,6 +2824,7 @@
         r.polyester === g.polyester &&
         r.inch44 === g.inch44
       ));
+      saveStateToStorage();
       renderTables();
       closePivotEditModal();
       showToast(`Deleted Packet #${g.subPkg}`, 'info');
@@ -2826,6 +2834,8 @@
       if (state.logs.length === 0) return;
       state.logs = [];
       state.batchCounter = 0;
+      lastSingleTapBatchId = null;
+      saveStateToStorage();
       renderTables();
       showToast('All entries cleared', 'info');
     }
@@ -2866,7 +2876,7 @@
         showToast('No data to export yet', 'error');
         return;
       }
-      const groupedRows = getGroupedSubParcelRows();
+      const groupedRows = cachedGroupedRows.length > 0 ? cachedGroupedRows : getGroupedSubParcelRows();
       const headers = [
         'Main_Pkg_No',
         'Sub_Packet_No',
@@ -2934,7 +2944,7 @@
         showToast('No data to copy yet', 'error');
         return;
       }
-      const groupedRows = getGroupedSubParcelRows();
+      const groupedRows = cachedGroupedRows.length > 0 ? cachedGroupedRows : getGroupedSubParcelRows();
       const headers = [
         'Main Pkg #',
         'Sub-Packet #',
@@ -3002,8 +3012,12 @@
       const text = document.getElementById('toastText');
       text.textContent = msg;
 
-      banner.className = 'fixed bottom-4 left-1/2 -translate-x-1/2 z-50 max-w-md w-[92%] px-4 py-3 rounded-xl shadow-xl text-xs sm:text-sm font-semibold flex items-center justify-between gap-3 transition-all ' +
-        (type === 'error' ? 'bg-rose-600 text-white' : type === 'success' ? 'bg-emerald-600 text-white' : 'bg-slate-900 text-white');
+      banner.classList.remove('bg-rose-600', 'bg-emerald-600', 'bg-slate-900', 'text-white');
+      const statusBg =
+        type === 'error' ? 'bg-rose-600' :
+        type === 'success' ? 'bg-emerald-600' :
+        'bg-slate-900';
+      banner.classList.add(statusBg, 'text-white');
 
       banner.classList.remove('hidden');
       clearTimeout(toastTimer);
@@ -3019,6 +3033,7 @@
       const hasSaved = loadStateFromStorage();
       if (!hasSaved) {
         seedSampleData();
+        saveStateToStorage();
       }
       const langSelect = document.getElementById('langSelect');
       if (langSelect && state.voiceLang) {
@@ -3030,6 +3045,7 @@
         icon.textContent = '🔇';
         label.textContent = 'Silent Flash';
       }
+      syncTapQtyBadge();
       updateCalibPromptUI();
       ensureCountFlashcardsBuilt();
       updateContextUI();
