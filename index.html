@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -14,6 +14,18 @@
     body {
       font-family: 'Inter', sans-serif;
       -webkit-tap-highlight-color: transparent;
+      min-height: 100vh;
+      min-height: 100dvh;
+      overscroll-behavior-y: contain;
+    }
+    button, select, input {
+      touch-action: manipulation;
+    }
+    .safe-top {
+      padding-top: max(0.5rem, env(safe-area-inset-top));
+    }
+    .safe-bottom {
+      padding-bottom: max(0.65rem, env(safe-area-inset-bottom));
     }
     .mono {
       font-family: 'JetBrains Mono', monospace;
@@ -44,47 +56,47 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col">
+<body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col pb-24 lg:pb-6">
 
   <!-- Screen Flash Overlay for Peripheral Visual Confirmation -->
   <div id="screenFlash" class="fixed inset-0 pointer-events-none z-50 transition-colors"></div>
 
   <!-- Toast Notification Banner -->
-  <div id="toastBanner" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 hidden max-w-md w-[92%] px-4 py-3 rounded-xl shadow-xl text-sm font-semibold flex items-center justify-between gap-3 transition-all">
+  <div id="toastBanner" style="bottom: calc(5.25rem + env(safe-area-inset-bottom));" class="fixed lg:bottom-5 left-1/2 -translate-x-1/2 z-50 hidden max-w-md w-[92%] px-4 py-3 rounded-xl shadow-xl text-xs sm:text-sm font-semibold flex items-center justify-between gap-3 transition-all bg-slate-900 text-white">
     <span id="toastText"></span>
-    <button type="button" onclick="hideToast()" class="text-xs opacity-80 hover:opacity-100 px-2 py-1 rounded bg-black/10">OK</button>
+    <button type="button" onclick="hideToast()" class="text-xs font-extrabold opacity-90 hover:opacity-100 px-3 py-1.5 rounded-lg bg-black/20 min-h-[36px]">OK</button>
   </div>
 
   <!-- Top App Header -->
-  <header class="bg-slate-900 text-white px-3 sm:px-4 py-2 sm:py-3 shadow-sm border-b border-slate-800 sticky top-0 z-40">
+  <header class="bg-slate-900 text-white px-3 sm:px-4 pb-2.5 sm:py-3 safe-top shadow-sm border-b border-slate-800 sticky top-0 z-40">
     <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-2">
-        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-indigo-500 text-white font-extrabold flex items-center justify-center text-sm sm:text-base shadow-xs">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-indigo-500 text-white font-extrabold flex items-center justify-center text-base shadow-sm">
           V
         </div>
         <div>
           <div class="flex items-center gap-1.5">
-            <h1 class="font-extrabold text-sm sm:text-lg tracking-tight leading-none">VaarLog</h1>
-            <span class="hidden sm:inline text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">Floor Sheet</span>
+            <h1 class="font-extrabold text-base sm:text-lg tracking-tight leading-none">VaarLog</h1>
+            <span class="hidden sm:inline text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-800 text-slate-200 border border-slate-700">Floor Sheet</span>
           </div>
-          <p class="hidden sm:block text-[11px] text-slate-400 mt-0.5">Voice &amp; tap cloth packet logger</p>
+          <p class="hidden sm:block text-xs text-slate-300 mt-0.5">Voice &amp; tap cloth packet logger</p>
         </div>
       </div>
 
-      <!-- Header Utility Controls -->
-      <div class="flex items-center gap-1.5 sm:gap-2">
-        <select id="langSelect" onchange="handleLanguageChange()" aria-label="Voice language" class="bg-slate-800 hover:bg-slate-700 text-slate-100 text-[11px] sm:text-xs font-bold px-2 py-1.5 sm:px-2.5 sm:py-2 rounded-xl border border-slate-700 focus:outline-none focus:border-indigo-400 cursor-pointer">
+      <!-- Header Utility Controls (44px+ Touch Targets) -->
+      <div class="flex items-center gap-2">
+        <select id="langSelect" onchange="handleLanguageChange()" aria-label="Voice language" class="min-h-[44px] bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-bold px-2.5 py-2 rounded-xl border border-slate-600 focus:outline-none focus:border-indigo-400 cursor-pointer">
           <option value="gu-IN">ગુજરાતી (gu-IN)</option>
           <option value="hi-IN">हिन्दी (hi-IN)</option>
           <option value="en-IN">English (en-IN)</option>
         </select>
 
-        <button type="button" onclick="toggleAudioMode()" class="flex items-center gap-1 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl border border-slate-700 transition">
+        <button type="button" onclick="toggleAudioMode()" class="min-h-[44px] min-w-[44px] flex items-center justify-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-bold px-3 py-2 rounded-xl border border-slate-600 transition active:scale-95">
           <span id="audioModeIcon">🔊</span>
           <span id="audioModeLabel" class="hidden sm:inline">Speed Audio</span>
         </button>
 
-        <button type="button" onclick="openTrainerModal()" class="flex items-center gap-1 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl shadow-xs transition">
+        <button type="button" onclick="openTrainerModal()" class="min-h-[44px] flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold px-3.5 py-2 rounded-xl shadow-sm transition active:scale-95">
           <span>🎙️</span>
           <span>Trainer</span>
         </button>
@@ -92,290 +104,310 @@
     </div>
   </header>
 
-  <!-- Sticky Active Package & Modifier Context Bar -->
-  <section class="bg-slate-800 text-white border-b border-slate-700/80 px-3 sm:px-4 py-2 sm:py-3 shadow-xs">
-    <div class="max-w-6xl mx-auto grid grid-cols-2 lg:grid-cols-4 gap-1.5 sm:gap-2.5">
-
-      <!-- Main Package Unique Number Card -->
-      <div class="bg-slate-900/90 border border-slate-700 rounded-xl p-2 sm:p-2.5 flex items-center justify-between">
-        <div class="min-w-0">
-          <div class="text-[9px] sm:text-[10px] uppercase tracking-wider font-bold text-amber-400">Main Package #</div>
-          <div id="activeMainDisplay" class="mono text-base sm:text-xl font-extrabold text-white truncate">4521</div>
-        </div>
-        <button type="button" onclick="openPackageModal('main')" class="ml-1.5 px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-[11px] sm:text-xs font-bold shrink-0">
-          Set #
-        </button>
-      </div>
-
-      <!-- Smaller Sub-Packet Unique Number Card -->
-      <div class="bg-slate-900/90 border border-slate-700 rounded-xl p-2 sm:p-2.5 flex items-center justify-between">
-        <div class="min-w-0">
-          <div class="text-[9px] sm:text-[10px] uppercase tracking-wider font-bold text-sky-400">Smaller Packet #</div>
-          <div id="activeSubDisplay" class="mono text-base sm:text-xl font-extrabold text-white truncate">Direct 1</div>
-        </div>
-        <div class="flex items-center gap-1 ml-1 shrink-0">
-          <button type="button" onclick="openPackageModal('sub')" class="px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 text-[11px] sm:text-xs font-bold">
-            Set #
-          </button>
-          <button type="button" id="newDirectBtn" onclick="startNextDirectPacket()" title="Start New Unnumbered Direct Packet" class="px-1.5 py-1 sm:px-2 sm:py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-sky-200 text-[11px] sm:text-xs font-bold">
-            + Direct
-          </button>
-        </div>
-      </div>
-
-      <!-- Additive Modifier 1: Polyester -->
-      <button type="button" id="polyToggleBtn" onclick="toggleModifier('polyester')" class="rounded-xl p-2 sm:p-2.5 border transition flex items-center justify-between text-left bg-slate-900/70 border-slate-700 text-slate-300 hover:border-slate-500">
-        <div>
-          <div class="text-[9px] sm:text-[10px] uppercase tracking-wider font-bold opacity-75">Fabric Flag</div>
-          <div class="text-xs sm:text-base font-extrabold">Polyester</div>
-        </div>
-        <span id="polyBadge" class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg text-[11px] sm:text-xs font-extrabold bg-slate-800 text-slate-400">OFF</span>
-      </button>
-
-      <!-- Additive Modifier 2: 44-Inch -->
-      <button type="button" id="inchToggleBtn" onclick="toggleModifier('inch44')" class="rounded-xl p-2 sm:p-2.5 border transition flex items-center justify-between text-left bg-slate-900/70 border-slate-700 text-slate-300 hover:border-slate-500">
-        <div>
-          <div class="text-[9px] sm:text-[10px] uppercase tracking-wider font-bold opacity-75">Width Flag</div>
-          <div class="text-xs sm:text-base font-extrabold">44-Inch</div>
-        </div>
-        <span id="inchBadge" class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg text-[11px] sm:text-xs font-extrabold bg-slate-800 text-slate-400">OFF</span>
-      </button>
-
-    </div>
-
-    <!-- Top Sticky Last-Entry Verification Strip (Packet Umbrella View) -->
-    <div id="lastEntrySpotlight" class="max-w-6xl mx-auto mt-1.5 sm:mt-2.5 bg-emerald-950/80 border border-emerald-500/40 rounded-xl px-2.5 py-1.5 sm:px-3 sm:py-2 flex items-center justify-between gap-2 transition-all">
-      <div class="flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-2 min-w-0 flex-1">
-        <div class="flex items-center gap-1.5 shrink-0">
-          <span id="lastEntryStatusBadge" class="px-1.5 py-0.5 rounded-md bg-emerald-500 text-slate-950 text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider shrink-0">
-            PACKET VIEW
-          </span>
-          <span id="lastEntryPacketHeader" class="mono text-[11px] sm:text-xs font-extrabold text-amber-300 truncate">
-            M#4521 • P#Direct 1
-          </span>
-        </div>
-        <div id="lastEntrySummary" class="mono text-[11px] sm:text-sm font-bold text-white truncate sm:break-words">
-          Waiting for first count...
-        </div>
-      </div>
-      <button type="button" id="topUndoBtn" onclick="undoLastBatch()" class="px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 border border-rose-400/40 text-[10px] sm:text-[11px] font-extrabold shrink-0 transition active:scale-95">
-        ↩ Undo
-      </button>
-    </div>
-  </section>
-
   <!-- Main Workspace -->
-  <main class="max-w-6xl w-full mx-auto px-3 sm:px-4 py-2.5 sm:py-4 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-5">
+  <main class="max-w-6xl w-full mx-auto px-3 sm:px-4 py-3 sm:py-5 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-5 items-start">
 
-    <!-- LEFT COLUMN: Voice Engine + Quick-Tap Fallback Controls (5 cols on desktop) -->
-    <div class="lg:col-span-5 flex flex-col gap-3 sm:gap-4">
+    <!-- LEFT COLUMN: Dedicated Active Packet Card + Quick-Tap + Voice Engine (5 cols on desktop) -->
+    <div class="lg:col-span-5 flex flex-col gap-3.5 sm:gap-4">
 
-      <!-- Voice Control & Command Simulator Card -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3 sm:p-4">
-        <div class="flex items-center justify-between mb-2 sm:mb-3">
-          <span class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-slate-500">1. Hands-Free Voice Input</span>
-          <button type="button" onclick="undoLastBatch()" class="flex items-center gap-1 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] sm:text-xs font-extrabold transition active:scale-95">
-            <span>↩</span> Undo ("Pachad")
+      <!-- DEDICATED ACTIVE PACKET SECTION -->
+      <section aria-label="Active Packet Context" class="bg-slate-900 text-white rounded-2xl shadow-md border-2 border-slate-700 p-3.5 sm:p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+            <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-slate-200">Active Packet</h2>
+          </div>
+          <span id="lastEntryStatusBadge" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200 text-xs font-extrabold uppercase tracking-wider shrink-0">
+            ACTIVE PACKET
+          </span>
+        </div>
+
+        <!-- Main & Smaller Packet ID Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <!-- Main Package Unique Number Card -->
+          <div class="bg-slate-950/90 border border-slate-700 rounded-xl p-3 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-[11px] uppercase tracking-wider font-extrabold text-amber-300">Main Package #</div>
+              <div id="activeMainDisplay" class="mono text-2xl sm:text-[26px] font-extrabold text-white truncate leading-tight mt-0.5">4521</div>
+            </div>
+            <button type="button" onclick="openPackageModal('main')" class="min-h-[48px] px-3.5 py-2 rounded-xl bg-amber-500/25 hover:bg-amber-500/35 text-amber-200 border-2 border-amber-400/50 text-xs font-extrabold shrink-0 transition active:scale-95">
+              Set #
+            </button>
+          </div>
+
+          <!-- Smaller Sub-Packet Unique Number Card -->
+          <div class="bg-slate-950/90 border border-slate-700 rounded-xl p-3 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-[11px] uppercase tracking-wider font-extrabold text-sky-300">Smaller Packet #</div>
+              <div id="activeSubDisplay" class="mono text-2xl sm:text-[26px] font-extrabold text-white truncate leading-tight mt-0.5">Direct 1</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="openPackageModal('sub')" class="min-h-[48px] px-3 py-2 rounded-xl bg-sky-500/25 hover:bg-sky-500/35 text-sky-200 border-2 border-sky-400/50 text-xs font-extrabold transition active:scale-95">
+                Set #
+              </button>
+              <button type="button" id="newDirectBtn" onclick="startNextDirectPacket()" title="Start New Unnumbered Direct Packet" class="min-h-[48px] px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-200 border border-slate-600 text-xs font-extrabold transition active:scale-95">
+                + Direct
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Additive Modifiers: Polyester & 44-Inch (48px+ Touch Targets) -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" id="polyToggleBtn" onclick="toggleModifier('polyester')" class="min-h-[50px] rounded-xl px-3 py-2.5 border-2 transition flex items-center justify-between text-left bg-slate-950/80 border-slate-700 text-slate-200 hover:border-slate-500 active:scale-[0.98]">
+            <div>
+              <div class="text-[10px] uppercase tracking-wider font-bold text-slate-300">Fabric Flag</div>
+              <div class="text-sm font-extrabold">Polyester</div>
+            </div>
+            <span id="polyBadge" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-slate-800 text-slate-300">OFF</span>
+          </button>
+
+          <button type="button" id="inchToggleBtn" onclick="toggleModifier('inch44')" class="min-h-[50px] rounded-xl px-3 py-2.5 border-2 transition flex items-center justify-between text-left bg-slate-950/80 border-slate-700 text-slate-200 hover:border-slate-500 active:scale-[0.98]">
+            <div>
+              <div class="text-[10px] uppercase tracking-wider font-bold text-slate-300">Width Flag</div>
+              <div class="text-sm font-extrabold">44-Inch</div>
+            </div>
+            <span id="inchBadge" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-slate-800 text-slate-300">OFF</span>
           </button>
         </div>
 
-        <!-- Compact Mic Trigger Button -->
-        <button type="button" id="micBtn" onclick="toggleMic()" class="w-full py-2.5 sm:py-4 px-3 sm:px-4 rounded-xl sm:rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold flex items-center justify-center gap-2.5 sm:gap-3 shadow-sm sm:shadow-md transition active:scale-[0.99]">
-          <span id="micIcon" class="w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-emerald-500 text-slate-950 flex items-center justify-center text-sm sm:text-lg font-extrabold shrink-0">🎤</span>
-          <div class="text-left min-w-0">
-            <div id="micBtnTitle" class="text-xs sm:text-base font-extrabold leading-tight truncate">Tap to Start Continuous Voice</div>
-            <div id="micBtnSub" class="hidden sm:block text-[11px] text-slate-400">Listens continuously • 0.1s beep per count</div>
+        <!-- Live Active Packet Breakdown & Undo Bar -->
+        <div id="lastEntrySpotlight" class="bg-slate-950/95 border-2 border-slate-700 rounded-xl p-3 flex items-center justify-between gap-2.5 transition-all">
+          <div class="min-w-0 flex-1 space-y-1">
+            <div id="lastEntryPacketHeader" class="mono text-xs sm:text-sm font-extrabold text-amber-300 truncate">
+              M#4521 • P#Direct 1
+            </div>
+            <div id="lastEntrySummary" class="mono text-sm sm:text-base font-extrabold text-white break-words leading-snug">
+              Waiting for first count...
+            </div>
           </div>
-        </button>
-
-        <!-- Live Transcript & Last Parsed Result Box -->
-        <div class="mt-2 sm:mt-3 bg-slate-50 rounded-xl p-2 sm:p-3 border border-slate-200">
-          <div class="flex items-center justify-between text-[10px] sm:text-[11px] text-slate-500 font-semibold mb-0.5 sm:mb-1">
-            <span>HEARD / PARSED FEEDBACK</span>
-            <span id="micStatusPill" class="px-1.5 py-0.5 rounded-full bg-slate-200 text-slate-600 text-[9px] sm:text-[10px] font-bold">MIC IDLE</span>
-          </div>
-          <div id="liveTranscript" class="mono text-xs sm:text-sm font-bold text-slate-800 min-h-[1.1rem] sm:min-h-[1.5rem] truncate sm:break-words">
-            Ready — say e.g. "4 vaar 25" or "Packet 8842 poly 44"
-          </div>
-          <div id="parsedActionLog" class="hidden sm:block text-xs text-emerald-700 font-semibold mt-1 min-h-[1.1rem]"></div>
+          <button type="button" id="topUndoBtn" onclick="undoLastBatch()" class="min-h-[48px] px-3.5 py-2 rounded-xl bg-rose-500/25 hover:bg-rose-500/35 text-rose-100 border-2 border-rose-400/50 text-xs font-extrabold shrink-0 transition active:scale-95">
+            ↩ Undo
+          </button>
         </div>
+      </section>
 
-        <!-- Voice Command Simulator / Text Tester -->
-        <div class="hidden sm:block mt-3 pt-3 border-t border-slate-100">
-          <label for="simInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-            Type or Test Command
-          </label>
-          <form onsubmit="handleSimulatedSubmit(event)" class="flex gap-2">
-            <input id="simInput" type="text" placeholder='e.g. "4 vaar 20, 2 vaar 15, border 10"' class="flex-1 text-sm px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-indigo-500 bg-white" />
-            <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold uppercase tracking-wider shrink-0 transition">
-              Run
-            </button>
-          </form>
-        </div>
-      </div>
-
-      <!-- Quick-Tap Manual Counter Fallback Card (Section 2) -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3 sm:p-4">
-        <div class="flex items-center justify-between mb-2 sm:mb-2.5">
-          <span class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-slate-500">2. Quick-Tap Fallback</span>
-          <div class="flex items-center gap-1.5">
-            <button type="button" id="tapClearModeBtn" onclick="toggleTapClearMode()" class="px-2 py-0.5 rounded-md text-[11px] font-extrabold border border-slate-200 bg-slate-50 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 text-slate-600 transition" title="Toggle Clear mode to zero out a category on tap">
+      <!-- Quick-Tap Manual Counter Fallback Card (Primary Thumb Zone on Mobile) -->
+      <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3.5 sm:p-4">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-slate-700">1. Quick-Tap Counter</span>
+          <div class="flex items-center gap-2">
+            <button type="button" id="tapClearModeBtn" onclick="toggleTapClearMode()" class="min-h-[44px] px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 border-slate-300 bg-slate-50 hover:bg-rose-50 hover:text-rose-800 hover:border-rose-300 text-slate-800 transition active:scale-95" title="Toggle Clear mode to zero out a category on tap">
               Clear (0)
             </button>
-            <span id="activeTapQtyBadge" class="mono text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200">Qty: 1</span>
+            <span id="activeTapQtyBadge" class="mono text-xs font-extrabold px-2.5 py-1.5 rounded-xl bg-indigo-50 text-indigo-800 border-2 border-indigo-200">Qty: 1</span>
           </div>
         </div>
 
-        <!-- 4 Vaar Categories on Top (Harmonious Soft-Accent Combos) -->
-        <div class="grid grid-cols-2 gap-1.5 sm:gap-2">
-          <button type="button" onclick="handleCategoryClick(event, '1 Vaar')" class="px-2.5 py-2 sm:p-3 rounded-xl bg-sky-50 hover:bg-sky-100 active:scale-[0.98] text-sky-950 border border-sky-200 flex items-center justify-between transition">
-            <span class="text-xs sm:text-sm font-extrabold">1 Vaar</span>
-            <span id="tapCount_1V" class="mono text-[11px] sm:text-xs font-extrabold px-1.5 py-0.5 rounded-md bg-white/90 text-sky-800 border border-sky-200">0</span>
+        <!-- 4 Vaar Categories on Top (54px+ High-Contrast Touch Targets) -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="tapLogCategory('1 Vaar')" class="min-h-[54px] px-3 py-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 active:scale-[0.97] text-sky-950 border-2 border-sky-300 flex items-center justify-between gap-2 transition">
+            <span class="text-sm font-extrabold">1 Vaar</span>
+            <span id="tapCount_1V" class="mono text-xs sm:text-sm font-extrabold px-2 py-0.5 rounded-lg bg-white text-sky-900 border border-sky-300">0</span>
           </button>
 
-          <button type="button" onclick="handleCategoryClick(event, '2 Vaar')" class="px-2.5 py-2 sm:p-3 rounded-xl bg-amber-50 hover:bg-amber-100 active:scale-[0.98] text-amber-950 border border-amber-200 flex items-center justify-between transition">
-            <span class="text-xs sm:text-sm font-extrabold">2 Vaar</span>
-            <span id="tapCount_2V" class="mono text-[11px] sm:text-xs font-extrabold px-1.5 py-0.5 rounded-md bg-white/90 text-amber-800 border border-amber-200">0</span>
+          <button type="button" onclick="tapLogCategory('2 Vaar')" class="min-h-[54px] px-3 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 active:scale-[0.97] text-amber-950 border-2 border-amber-300 flex items-center justify-between gap-2 transition">
+            <span class="text-sm font-extrabold">2 Vaar</span>
+            <span id="tapCount_2V" class="mono text-xs sm:text-sm font-extrabold px-2 py-0.5 rounded-lg bg-white text-amber-900 border border-amber-300">0</span>
           </button>
 
-          <button type="button" onclick="handleCategoryClick(event, '3 Vaar')" class="px-2.5 py-2 sm:p-3 rounded-xl bg-violet-50 hover:bg-violet-100 active:scale-[0.98] text-violet-950 border border-violet-200 flex items-center justify-between transition">
-            <span class="text-xs sm:text-sm font-extrabold">3 Vaar</span>
-            <span id="tapCount_3V" class="mono text-[11px] sm:text-xs font-extrabold px-1.5 py-0.5 rounded-md bg-white/90 text-violet-800 border border-violet-200">0</span>
+          <button type="button" onclick="tapLogCategory('3 Vaar')" class="min-h-[54px] px-3 py-2.5 rounded-xl bg-violet-50 hover:bg-violet-100 active:scale-[0.97] text-violet-950 border-2 border-violet-300 flex items-center justify-between gap-2 transition">
+            <span class="text-sm font-extrabold">3 Vaar</span>
+            <span id="tapCount_3V" class="mono text-xs sm:text-sm font-extrabold px-2 py-0.5 rounded-lg bg-white text-violet-900 border border-violet-300">0</span>
           </button>
 
-          <button type="button" onclick="handleCategoryClick(event, '4 Vaar Allover')" class="px-2.5 py-2 sm:p-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 active:scale-[0.98] text-emerald-950 border border-emerald-200 flex items-center justify-between transition">
-            <span class="text-xs sm:text-sm font-extrabold">4 Vaar Allover</span>
-            <span id="tapCount_4VAll" class="mono text-[11px] sm:text-xs font-extrabold px-1.5 py-0.5 rounded-md bg-white/90 text-emerald-800 border border-emerald-200">0</span>
+          <button type="button" onclick="tapLogCategory('4 Vaar Allover')" class="min-h-[54px] px-3 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 active:scale-[0.97] text-emerald-950 border-2 border-emerald-300 flex items-center justify-between gap-2 transition">
+            <span class="text-sm font-extrabold leading-tight text-left">4 Vaar Allover</span>
+            <span id="tapCount_4VAll" class="mono text-xs sm:text-sm font-extrabold px-2 py-0.5 rounded-lg bg-white text-emerald-900 border border-emerald-300 shrink-0">0</span>
           </button>
         </div>
 
         <!-- 4 Vaar Border -->
-        <button type="button" onclick="handleCategoryClick(event, '4 Vaar Border')" class="mt-2 mb-3 w-full px-3.5 py-2.5 rounded-xl bg-slate-50 hover:bg-indigo-50/70 active:scale-[0.99] text-slate-800 hover:text-indigo-900 border border-slate-200 hover:border-indigo-200 flex items-center justify-between transition">
-          <span class="text-xs sm:text-sm font-extrabold">4 Vaar Border</span>
-          <span id="tapCount_4VBrd" class="mono text-xs font-extrabold px-2 py-0.5 rounded-md bg-white text-indigo-800 border border-slate-200">0</span>
+        <button type="button" onclick="tapLogCategory('4 Vaar Border')" class="mt-2.5 mb-3.5 min-h-[54px] w-full px-3.5 py-2.5 rounded-xl bg-indigo-50/70 hover:bg-indigo-100/80 active:scale-[0.98] text-indigo-950 border-2 border-indigo-300 flex items-center justify-between transition">
+          <span class="text-sm font-extrabold">4 Vaar Border</span>
+          <span id="tapCount_4VBrd" class="mono text-xs sm:text-sm font-extrabold px-2.5 py-0.5 rounded-lg bg-white text-indigo-900 border border-indigo-300">0</span>
         </button>
 
-        <!-- 1–9 Digit Selector + Custom Manual Input Below Categories -->
-        <div class="grid grid-cols-5 gap-1.5">
-          <button type="button" onclick="selectTapQty(1)" data-qty="1" class="qty-pill py-2 rounded-xl text-xs font-extrabold border-2 border-indigo-600 bg-indigo-50 text-indigo-800 transition">1</button>
-          <button type="button" onclick="selectTapQty(2)" data-qty="2" class="qty-pill py-2 rounded-xl text-xs font-extrabold border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition">2</button>
-          <button type="button" onclick="selectTapQty(3)" data-qty="3" class="qty-pill py-2 rounded-xl text-xs font-extrabold border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition">3</button>
-          <button type="button" onclick="selectTapQty(4)" data-qty="4" class="qty-pill py-2 rounded-xl text-xs font-extrabold border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition">4</button>
-          <button type="button" onclick="selectTapQty(5)" data-qty="5" class="qty-pill py-2 rounded-xl text-xs font-extrabold border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition">5</button>
-          <button type="button" onclick="selectTapQty(6)" data-qty="6" class="qty-pill py-2 rounded-xl text-xs font-extrabold border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition">6</button>
-          <button type="button" onclick="selectTapQty(7)" data-qty="7" class="qty-pill py-2 rounded-xl text-xs font-extrabold border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition">7</button>
-          <button type="button" onclick="selectTapQty(8)" data-qty="8" class="qty-pill py-2 rounded-xl text-xs font-extrabold border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition">8</button>
-          <button type="button" onclick="selectTapQty(9)" data-qty="9" class="qty-pill py-2 rounded-xl text-xs font-extrabold border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition">9</button>
-          <input id="customQtyInput" type="number" inputmode="numeric" min="1" max="9999" placeholder="Other" oninput="handleCustomQty(this.value)" class="py-2 px-1.5 rounded-xl text-xs font-bold text-center border border-slate-300 focus:outline-none focus:border-indigo-500 bg-white" />
+        <!-- 1–9 Digit Selector + Custom Manual Input (48px+ Height) -->
+        <div class="grid grid-cols-5 gap-2">
+          <button type="button" onclick="selectTapQty(1)" data-qty="1" class="qty-pill min-h-[48px] rounded-xl text-sm font-extrabold border-2 border-indigo-600 bg-indigo-50 text-indigo-900 transition active:scale-95">1</button>
+          <button type="button" onclick="selectTapQty(2)" data-qty="2" class="qty-pill min-h-[48px] rounded-xl text-sm font-extrabold border-2 border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 transition active:scale-95">2</button>
+          <button type="button" onclick="selectTapQty(3)" data-qty="3" class="qty-pill min-h-[48px] rounded-xl text-sm font-extrabold border-2 border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 transition active:scale-95">3</button>
+          <button type="button" onclick="selectTapQty(4)" data-qty="4" class="qty-pill min-h-[48px] rounded-xl text-sm font-extrabold border-2 border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 transition active:scale-95">4</button>
+          <button type="button" onclick="selectTapQty(5)" data-qty="5" class="qty-pill min-h-[48px] rounded-xl text-sm font-extrabold border-2 border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 transition active:scale-95">5</button>
+          <button type="button" onclick="selectTapQty(6)" data-qty="6" class="qty-pill min-h-[48px] rounded-xl text-sm font-extrabold border-2 border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 transition active:scale-95">6</button>
+          <button type="button" onclick="selectTapQty(7)" data-qty="7" class="qty-pill min-h-[48px] rounded-xl text-sm font-extrabold border-2 border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 transition active:scale-95">7</button>
+          <button type="button" onclick="selectTapQty(8)" data-qty="8" class="qty-pill min-h-[48px] rounded-xl text-sm font-extrabold border-2 border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 transition active:scale-95">8</button>
+          <button type="button" onclick="selectTapQty(9)" data-qty="9" class="qty-pill min-h-[48px] rounded-xl text-sm font-extrabold border-2 border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 transition active:scale-95">9</button>
+          <input id="customQtyInput" type="number" inputmode="numeric" min="1" max="9999" placeholder="Other" oninput="handleCustomQty(this.value)" class="min-h-[48px] px-1.5 rounded-xl text-xs sm:text-sm font-extrabold text-center border-2 border-slate-300 focus:outline-none focus:border-indigo-600 bg-white text-slate-900" />
         </div>
-      </div>
+      </section>
 
-      <!-- Sheet Tabs & Export Toolbar -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 flex-1 flex flex-col overflow-hidden">
-        <div class="px-4 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-slate-50">
+      <!-- Voice Control & Command Simulator Card -->
+      <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3.5 sm:p-4">
+        <div class="flex items-center justify-between mb-2.5">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-slate-700">2. Hands-Free Voice Input</span>
+          <button type="button" onclick="undoLastBatch()" class="min-h-[44px] flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 border-2 border-rose-200 text-xs font-extrabold transition active:scale-95">
+            <span>↩</span> Undo ("Pachad")
+          </button>
+        </div>
+
+        <!-- Mic Trigger Button -->
+        <button type="button" id="micBtn" onclick="toggleMic()" class="w-full min-h-[56px] py-3 px-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold flex items-center justify-center gap-3 shadow-md transition active:scale-[0.99]">
+          <span id="micIcon" class="w-9 h-9 rounded-full bg-emerald-400 text-slate-950 flex items-center justify-center text-lg font-extrabold shrink-0">🎤</span>
+          <div class="text-left min-w-0">
+            <div id="micBtnTitle" class="text-sm sm:text-base font-extrabold leading-tight truncate">Tap to Start Continuous Voice</div>
+            <div id="micBtnSub" class="text-[11px] text-slate-300">Listens continuously • 0.1s beep per count</div>
+          </div>
+        </button>
+
+        <!-- Live Transcript & Last Parsed Result Box -->
+        <div class="mt-3 bg-slate-50 rounded-xl p-3 border border-slate-200">
+          <div class="flex items-center justify-between text-[11px] text-slate-700 font-bold mb-1">
+            <span>HEARD / PARSED FEEDBACK</span>
+            <span id="micStatusPill" class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-800 text-[10px] font-extrabold">MIC IDLE</span>
+          </div>
+          <div id="liveTranscript" class="mono text-xs sm:text-sm font-bold text-slate-900 min-h-[1.3rem] break-words">
+            Ready — say e.g. "4 vaar 25" or "Packet 8842 poly 44"
+          </div>
+          <div id="parsedActionLog" class="text-xs text-emerald-800 font-bold mt-1 min-h-[1.1rem]"></div>
+        </div>
+
+        <!-- Voice Command Simulator / Text Tester -->
+        <div class="mt-3 pt-3 border-t border-slate-200">
+          <label for="simInput" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">
+            Type or Test Command
+          </label>
+          <form onsubmit="handleSimulatedSubmit(event)" class="flex gap-2">
+            <input id="simInput" type="text" placeholder='e.g. "4 vaar 20, 2 vaar 15, border 10"' class="min-h-[44px] flex-1 text-sm px-3 py-2 rounded-xl border-2 border-slate-300 focus:outline-none focus:border-indigo-600 bg-white text-slate-900" />
+            <button type="submit" class="min-h-[44px] px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold uppercase tracking-wider shrink-0 transition active:scale-95">
+              Run
+            </button>
+          </form>
+        </div>
+      </section>
+    </div>
+
+    <!-- RIGHT COLUMN: Package Summary (Pivot) & Raw Sheet Log (7 cols on desktop) -->
+    <div class="lg:col-span-7 flex flex-col">
+      <section class="bg-white rounded-2xl shadow-sm border border-slate-200 flex-1 flex flex-col overflow-hidden">
+        <div class="px-3.5 sm:px-4 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-slate-50">
           <!-- Tab Switcher (Package Summary default active) -->
-          <div class="flex items-center gap-1.5 bg-slate-200/80 p-1 rounded-xl">
-            <button type="button" id="tabSummaryBtn" onclick="switchSheetTab('summary')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm transition">
+          <div class="flex items-center gap-1.5 bg-slate-200 p-1 rounded-xl">
+            <button type="button" id="tabSummaryBtn" onclick="switchSheetTab('summary')" class="min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm transition">
               Package Summary (Pivot)
             </button>
-            <button type="button" id="tabRawBtn" onclick="switchSheetTab('raw')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition">
+            <button type="button" id="tabRawBtn" onclick="switchSheetTab('raw')" class="min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-700 hover:text-slate-900 transition">
               Raw Sheet Log
             </button>
           </div>
 
           <!-- Sheet Export Actions -->
-          <div class="flex items-center gap-1.5">
-            <button type="button" onclick="copyForGoogleSheets()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm" title="Copy 1-row-per-packet summary to paste directly into Google Sheets">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" onclick="copyForGoogleSheets()" class="min-h-[44px] px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold transition shadow-sm active:scale-95" title="Copy 1-row-per-packet summary to paste directly into Google Sheets">
               📋 Copy Summary
             </button>
-            <button type="button" onclick="downloadCSV()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition shadow-sm" title="Download 1-row-per-packet CSV">
+            <button type="button" onclick="downloadCSV()" class="min-h-[44px] px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-extrabold transition shadow-sm active:scale-95" title="Download 1-row-per-packet CSV">
               ⬇ Packet CSV
             </button>
-            <button type="button" onclick="clearAllLogs()" class="px-2.5 py-1.5 rounded-xl bg-slate-200 hover:bg-rose-100 hover:text-rose-700 text-slate-600 text-xs font-bold transition" title="Clear all entries">
+            <button type="button" onclick="clearAllLogs()" class="min-h-[44px] px-3 py-2 rounded-xl bg-slate-200 hover:bg-rose-100 hover:text-rose-800 text-slate-800 text-xs font-extrabold transition active:scale-95" title="Clear all entries">
               Clear
             </button>
           </div>
         </div>
 
         <!-- TAB 1: RAW SHEET LOG -->
-        <div id="rawSheetView" class="hidden overflow-x-auto flex-1 max-h-[520px] overflow-y-auto">
+        <div id="rawSheetView" class="hidden overflow-x-auto flex-1 max-h-[600px] overflow-y-auto">
           <table class="w-full text-left border-collapse">
-            <thead class="bg-slate-100 sticky top-0 z-10 border-b border-slate-200 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+            <thead class="bg-slate-100 sticky top-0 z-10 border-b border-slate-200 text-[11px] font-extrabold uppercase tracking-wider text-slate-700">
               <tr>
-                <th class="py-2.5 px-3">Time</th>
-                <th class="py-2.5 px-3">Main #</th>
-                <th class="py-2.5 px-3">Packet #</th>
-                <th class="py-2.5 px-3">Poly</th>
-                <th class="py-2.5 px-3">44"</th>
-                <th class="py-2.5 px-3">Category</th>
-                <th class="py-2.5 px-3 text-right">Pieces</th>
-                <th class="py-2.5 px-2 text-center">Batch</th>
-                <th class="py-2.5 px-2 text-center">Del</th>
+                <th class="py-3 px-3">Time</th>
+                <th class="py-3 px-3">Main #</th>
+                <th class="py-3 px-3">Packet #</th>
+                <th class="py-3 px-3">Poly</th>
+                <th class="py-3 px-3">44"</th>
+                <th class="py-3 px-3">Category</th>
+                <th class="py-3 px-3 text-right">Pieces</th>
+                <th class="py-3 px-2 text-center">Batch</th>
+                <th class="py-3 px-2 text-center">Del</th>
               </tr>
             </thead>
-            <tbody id="rawTableBody" class="divide-y divide-slate-100 text-xs sm:text-sm">
+            <tbody id="rawTableBody" class="divide-y divide-slate-200 text-xs sm:text-sm">
               <!-- Populated dynamically -->
             </tbody>
           </table>
-          <div id="emptyRawState" class="hidden py-12 text-center text-slate-400 text-sm">
+          <div id="emptyRawState" class="hidden py-12 text-center text-slate-600 text-sm font-medium">
             No cloth counts logged yet. Speak or tap a category to begin.
           </div>
         </div>
 
         <!-- TAB 2: PACKAGE SUMMARY (PIVOT VIEW) -->
-        <div id="summarySheetView" class="overflow-x-auto flex-1 max-h-[520px] overflow-y-auto">
+        <div id="summarySheetView" class="overflow-x-auto flex-1 max-h-[600px] overflow-y-auto">
           <table class="w-full text-left border-collapse">
-            <thead class="bg-slate-100 sticky top-0 z-10 border-b border-slate-200 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+            <thead class="bg-slate-100 sticky top-0 z-10 border-b border-slate-200 text-[11px] font-extrabold uppercase tracking-wider text-slate-700">
               <tr>
-                <th class="py-2.5 px-3">Main #</th>
-                <th class="py-2.5 px-3">Packet # / Tags</th>
-                <th class="py-2.5 px-2 text-right">1V ✎</th>
-                <th class="py-2.5 px-2 text-right">2V ✎</th>
-                <th class="py-2.5 px-2 text-right">3V ✎</th>
-                <th class="py-2.5 px-2 text-right text-emerald-700">4V All ✎</th>
-                <th class="py-2.5 px-2 text-right text-indigo-700">4V Brd ✎</th>
-                <th class="py-2.5 px-3 text-right">Total</th>
+                <th class="py-3 px-3">Main #</th>
+                <th class="py-3 px-3">Packet # / Tags</th>
+                <th class="py-3 px-2 text-right">1V ✎</th>
+                <th class="py-3 px-2 text-right">2V ✎</th>
+                <th class="py-3 px-2 text-right">3V ✎</th>
+                <th class="py-3 px-2 text-right text-emerald-800">4V All ✎</th>
+                <th class="py-3 px-2 text-right text-indigo-800">4V Brd ✎</th>
+                <th class="py-3 px-3 text-right">Total</th>
               </tr>
             </thead>
-            <tbody id="summaryTableBody" class="divide-y divide-slate-100 text-xs sm:text-sm">
+            <tbody id="summaryTableBody" class="divide-y divide-slate-200 text-xs sm:text-sm">
               <!-- Populated dynamically -->
             </tbody>
           </table>
-          <div id="emptySummaryState" class="hidden py-12 text-center text-slate-400 text-sm">
-            Log pieces to view automatic Main Package & Sub-Packet totals.
+          <div id="emptySummaryState" class="hidden py-12 text-center text-slate-600 text-sm font-medium">
+            Log pieces to view automatic Main Package &amp; Sub-Packet totals.
           </div>
         </div>
-
-      </div>
+      </section>
     </div>
   </main>
 
+  <!-- Fixed One-Handed Bottom Thumb Dock (Mobile & Tablet < lg) -->
+  <nav aria-label="One-handed voice and undo bar" class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-slate-900/95 backdrop-blur-sm border-t border-slate-700 px-3 pt-2 safe-bottom shadow-2xl">
+    <div class="max-w-md mx-auto grid grid-cols-3 gap-2">
+      <button type="button" id="dockMicBtn" onclick="toggleMic()" class="col-span-2 min-h-[50px] px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm flex items-center justify-center gap-2 shadow-sm transition active:scale-[0.98]">
+        <span id="dockMicIcon" class="text-base">🎤</span>
+        <span id="dockMicLabel">Start Voice</span>
+      </button>
+      <button type="button" onclick="undoLastBatch()" class="col-span-1 min-h-[50px] px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-sm flex items-center justify-center gap-1 shadow-sm transition active:scale-[0.98]">
+        <span>↩</span>
+        <span>Undo</span>
+      </button>
+    </div>
+  </nav>
+
   <!-- Modal for Setting Unique Printed Package Numbers -->
-  <div id="packageModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+  <div id="packageModal" class="fixed inset-0 bg-slate-950/65 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-5 border border-slate-200">
       <h2 id="modalTitle" class="text-base font-extrabold text-slate-900">Set Main Package Number</h2>
-      <p id="modalDesc" class="text-xs text-slate-500 mt-1">Enter the unique printed number on the outer main package.</p>
+      <p id="modalDesc" class="text-xs text-slate-600 mt-1">Enter the unique printed number on the outer main package.</p>
 
       <form onsubmit="savePackageModal(event)" class="mt-4">
-        <input id="modalNumberInput" type="number" inputmode="numeric" pattern="[0-9]*" min="1" step="1" required placeholder="e.g. 4521" class="mono w-full text-lg font-bold px-3.5 py-3 rounded-xl border-2 border-slate-300 focus:outline-none focus:border-emerald-500" />
+        <input id="modalNumberInput" type="number" inputmode="numeric" pattern="[0-9]*" min="1" step="1" required placeholder="e.g. 4521" class="mono w-full min-h-[50px] text-lg font-bold px-3.5 py-3 rounded-xl border-2 border-slate-300 focus:outline-none focus:border-emerald-600" />
 
         <!-- Optional Attribute Checkboxes when opening a Smaller Packet -->
         <div id="modalSubFlags" class="hidden mt-3 grid grid-cols-2 gap-2">
-          <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer text-xs font-bold">
-            <input id="modalPolyCheck" type="checkbox" class="w-4 h-4 accent-emerald-600" />
+          <label class="min-h-[48px] flex items-center gap-2 p-2.5 rounded-xl border-2 border-slate-200 bg-slate-50 cursor-pointer text-xs font-extrabold text-slate-800">
+            <input id="modalPolyCheck" type="checkbox" class="w-5 h-5 accent-emerald-600" />
             <span>Polyester</span>
           </label>
-          <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer text-xs font-bold">
-            <input id="modalInchCheck" type="checkbox" class="w-4 h-4 accent-emerald-600" />
+          <label class="min-h-[48px] flex items-center gap-2 p-2.5 rounded-xl border-2 border-slate-200 bg-slate-50 cursor-pointer text-xs font-extrabold text-slate-800">
+            <input id="modalInchCheck" type="checkbox" class="w-5 h-5 accent-emerald-600" />
             <span>44-Inch</span>
           </label>
         </div>
 
         <div class="mt-4 flex items-center justify-end gap-2">
-          <button type="button" onclick="closePackageModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">
+          <button type="button" onclick="closePackageModal()" class="min-h-[44px] px-4 py-2 rounded-xl text-xs font-extrabold text-slate-700 hover:bg-slate-100">
             Cancel
           </button>
-          <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">
+          <button type="submit" class="min-h-[44px] px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">
             Confirm
           </button>
         </div>
@@ -384,17 +416,17 @@
   </div>
 
   <!-- Modal for Click-to-Edit Pivot Cell / Packet Row -->
-  <div id="pivotEditModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+  <div id="pivotEditModal" class="fixed inset-0 bg-slate-950/65 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-5 border border-slate-200">
       <h2 id="pivotEditTitle" class="text-base font-extrabold text-slate-900">Edit Packet Entry</h2>
-      <p id="pivotEditDesc" class="text-xs text-slate-500 mt-1">Update count (enter 0 to clear this category).</p>
+      <p id="pivotEditDesc" class="text-xs text-slate-600 mt-1">Update count (enter 0 to clear this category).</p>
 
       <form onsubmit="savePivotEditModal(event)" class="mt-4">
         <div id="pivotQtyFieldWrap">
-          <label for="pivotQtyInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Pieces Count</label>
+          <label for="pivotQtyInput" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1">Pieces Count</label>
           <div class="flex gap-2">
-            <input id="pivotQtyInput" type="number" inputmode="numeric" min="0" max="99999" step="1" class="mono flex-1 text-lg font-bold px-3.5 py-2.5 rounded-xl border-2 border-slate-300 focus:outline-none focus:border-emerald-500" />
-            <button type="button" id="pivotVoiceQtyBtn" onclick="startPivotVoiceInput('qty')" title="Speak new count" class="px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm flex items-center gap-1.5 shrink-0 transition active:scale-95">
+            <input id="pivotQtyInput" type="number" inputmode="numeric" min="0" max="99999" step="1" class="mono min-h-[48px] flex-1 text-lg font-bold px-3.5 py-2.5 rounded-xl border-2 border-slate-300 focus:outline-none focus:border-emerald-600" />
+            <button type="button" id="pivotVoiceQtyBtn" onclick="startPivotVoiceInput('qty')" title="Speak new count" class="min-h-[48px] px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm flex items-center gap-1.5 shrink-0 transition active:scale-95">
               <span>🎤</span>
               <span id="pivotVoiceQtyLabel">Speak</span>
             </button>
@@ -403,46 +435,46 @@
 
         <div id="pivotMetaFieldWrap" class="hidden space-y-3">
           <div>
-            <label for="pivotMainInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Main Package #</label>
+            <label for="pivotMainInput" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1">Main Package #</label>
             <div class="flex gap-2">
-              <input id="pivotMainInput" type="text" required class="mono flex-1 text-base font-bold px-3 py-2 rounded-xl border-2 border-slate-300 focus:outline-none focus:border-amber-500" />
-              <button type="button" id="pivotVoiceMainBtn" onclick="startPivotVoiceInput('main')" title="Speak Main #" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center gap-1 shrink-0 transition">
+              <input id="pivotMainInput" type="text" required class="mono min-h-[48px] flex-1 text-base font-bold px-3 py-2 rounded-xl border-2 border-slate-300 focus:outline-none focus:border-amber-500" />
+              <button type="button" id="pivotVoiceMainBtn" onclick="startPivotVoiceInput('main')" title="Speak Main #" class="min-h-[48px] px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center gap-1 shrink-0 transition">
                 <span>🎤</span>
                 <span>Speak</span>
               </button>
             </div>
           </div>
           <div>
-            <label for="pivotSubInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Smaller Packet # / Direct</label>
+            <label for="pivotSubInput" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1">Smaller Packet # / Direct</label>
             <div class="flex gap-2">
-              <input id="pivotSubInput" type="text" required class="mono flex-1 text-base font-bold px-3 py-2 rounded-xl border-2 border-slate-300 focus:outline-none focus:border-sky-500" />
-              <button type="button" id="pivotVoiceSubBtn" onclick="startPivotVoiceInput('sub')" title="Speak Packet # or Direct" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center gap-1 shrink-0 transition">
+              <input id="pivotSubInput" type="text" required class="mono min-h-[48px] flex-1 text-base font-bold px-3 py-2 rounded-xl border-2 border-slate-300 focus:outline-none focus:border-sky-500" />
+              <button type="button" id="pivotVoiceSubBtn" onclick="startPivotVoiceInput('sub')" title="Speak Packet # or Direct" class="min-h-[48px] px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center gap-1 shrink-0 transition">
                 <span>🎤</span>
                 <span>Speak</span>
               </button>
             </div>
           </div>
           <div class="grid grid-cols-2 gap-2">
-            <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer text-xs font-bold">
-              <input id="pivotPolyCheck" type="checkbox" class="w-4 h-4 accent-emerald-600" />
+            <label class="min-h-[48px] flex items-center gap-2 p-2.5 rounded-xl border-2 border-slate-200 bg-slate-50 cursor-pointer text-xs font-extrabold text-slate-800">
+              <input id="pivotPolyCheck" type="checkbox" class="w-5 h-5 accent-emerald-600" />
               <span>Polyester</span>
             </label>
-            <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer text-xs font-bold">
-              <input id="pivotInchCheck" type="checkbox" class="w-4 h-4 accent-emerald-600" />
+            <label class="min-h-[48px] flex items-center gap-2 p-2.5 rounded-xl border-2 border-slate-200 bg-slate-50 cursor-pointer text-xs font-extrabold text-slate-800">
+              <input id="pivotInchCheck" type="checkbox" class="w-5 h-5 accent-emerald-600" />
               <span>44-Inch</span>
             </label>
           </div>
         </div>
 
         <div class="mt-4 flex items-center justify-between gap-2">
-          <button type="button" id="pivotDeleteRowBtn" onclick="deletePivotPacketRow()" class="px-3 py-2 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50">
+          <button type="button" id="pivotDeleteRowBtn" onclick="deletePivotPacketRow()" class="min-h-[44px] px-3 py-2 rounded-xl text-xs font-extrabold text-rose-700 hover:bg-rose-50">
             Delete Packet
           </button>
           <div class="flex items-center gap-2 ml-auto">
-            <button type="button" onclick="closePivotEditModal()" class="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">
+            <button type="button" onclick="closePivotEditModal()" class="min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-extrabold text-slate-700 hover:bg-slate-100">
               Cancel
             </button>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">
+            <button type="submit" class="min-h-[44px] px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">
               Save
             </button>
           </div>
@@ -452,7 +484,7 @@
   </div>
 
   <!-- Separate Modal for Smart Accent & 1-100 Voice Trainer -->
-  <div id="trainerModal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-xs z-50 hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
+  <div id="trainerModal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
     <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200 my-auto flex flex-col max-h-[92vh]">
 
       <!-- Modal Header -->
@@ -460,23 +492,23 @@
         <div class="flex items-center gap-2.5 min-w-0">
           <div class="w-8 h-8 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-base shrink-0">🎙️</div>
           <div class="min-w-0">
-            <h2 class="text-sm sm:text-base font-extrabold leading-tight truncate">Voice & Accent Trainer</h2>
-            <p class="text-[11px] text-slate-400 truncate">Auto-saves pronunciation rules on this device</p>
+            <h2 class="text-sm sm:text-base font-extrabold leading-tight truncate">Voice &amp; Accent Trainer</h2>
+            <p class="text-[11px] text-slate-300 truncate">Auto-saves pronunciation rules on this device</p>
           </div>
         </div>
-        <button type="button" onclick="closeTrainerModal()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-extrabold border border-slate-700 shrink-0 transition">
+        <button type="button" onclick="closeTrainerModal()" class="min-h-[44px] px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-extrabold border border-slate-600 shrink-0 transition">
           ✕ Close
         </button>
       </div>
 
       <!-- Mode Switcher Tabs: Smart Training vs. Quick Custom Fix -->
       <div class="px-4 pt-3 pb-2 bg-slate-50 border-b border-slate-200 shrink-0">
-        <div class="grid grid-cols-2 gap-1.5 bg-slate-200/80 p-1 rounded-xl">
-          <button type="button" id="trainerTabSmartBtn" onclick="switchTrainerTab('smart')" class="py-2 px-3 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-xs flex items-center justify-center gap-1.5 transition">
+        <div class="grid grid-cols-2 gap-1.5 bg-slate-200 p-1 rounded-xl">
+          <button type="button" id="trainerTabSmartBtn" onclick="switchTrainerTab('smart')" class="min-h-[40px] py-2 px-3 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm flex items-center justify-center gap-1.5 transition">
             <span>🎯</span>
             <span>Smart Training</span>
           </button>
-          <button type="button" id="trainerTabCustomBtn" onclick="switchTrainerTab('custom')" class="py-2 px-3 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5 transition">
+          <button type="button" id="trainerTabCustomBtn" onclick="switchTrainerTab('custom')" class="min-h-[40px] py-2 px-3 rounded-lg text-xs font-extrabold text-slate-700 hover:text-slate-900 flex items-center justify-center gap-1.5 transition">
             <span>⚡</span>
             <span>Custom Phrase Fix</span>
           </button>
@@ -490,35 +522,35 @@
         <div id="trainerSmartPane" class="space-y-3">
           <!-- 4 Track Pills -->
           <div>
-            <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">Select Calibration Track</div>
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-600 mb-1.5">Select Calibration Track</div>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-              <button type="button" id="trackPill_core" onclick="jumpCalibSection('core')" class="track-pill px-2.5 py-2 rounded-xl bg-amber-500 text-slate-950 text-[11px] font-extrabold text-center shadow-2xs transition">1. Floor Cmds</button>
-              <button type="button" id="trackPill_x9" onclick="jumpCalibSection('x9')" class="track-pill px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold text-center transition">2. x9 (19–99)</button>
-              <button type="button" id="trackPill_x2" onclick="jumpCalibSection('x2')" class="track-pill px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold text-center transition">3. x2 (12–92)</button>
-              <button type="button" id="trackPill_count" onclick="jumpCalibSection('count')" class="track-pill px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold text-center transition">4. Count 1–100</button>
+              <button type="button" id="trackPill_core" onclick="jumpCalibSection('core')" class="track-pill min-h-[44px] px-2.5 py-2 rounded-xl bg-amber-500 text-slate-950 text-[11px] font-extrabold text-center shadow-sm transition">1. Floor Cmds</button>
+              <button type="button" id="trackPill_x9" onclick="jumpCalibSection('x9')" class="track-pill min-h-[44px] px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold text-center transition">2. x9 (19–99)</button>
+              <button type="button" id="trackPill_x2" onclick="jumpCalibSection('x2')" class="track-pill min-h-[44px] px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold text-center transition">3. x2 (12–92)</button>
+              <button type="button" id="trackPill_count" onclick="jumpCalibSection('count')" class="track-pill min-h-[44px] px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold text-center transition">4. Count 1–100</button>
             </div>
           </div>
 
           <!-- Active Prompt Spotlight Card -->
-          <div class="p-3.5 rounded-2xl bg-gradient-to-br from-amber-50 to-orange-50/60 border border-amber-200/90 space-y-2.5">
+          <div class="p-3.5 rounded-2xl bg-gradient-to-br from-amber-50 to-orange-50/60 border border-amber-300 space-y-2.5">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-1.5">
-                <span id="calibStepLabel" class="text-[10px] font-extrabold uppercase tracking-wider text-amber-800">Prompt 1 of 19</span>
-                <span id="calibCategoryTag" class="px-2 py-0.5 rounded-md bg-amber-200/90 text-amber-950 text-[9px] font-extrabold uppercase">CORE</span>
+                <span id="calibStepLabel" class="text-[11px] font-extrabold uppercase tracking-wider text-amber-900">Prompt 1 of 19</span>
+                <span id="calibCategoryTag" class="px-2 py-0.5 rounded-md bg-amber-200 text-amber-950 text-[10px] font-extrabold uppercase">CORE</span>
               </div>
-              <div class="flex items-center gap-1">
-                <button type="button" onclick="prevCalibPrompt()" title="Previous prompt" class="w-7 h-7 rounded-lg bg-white hover:bg-amber-100 border border-amber-300 text-xs font-extrabold text-slate-700 flex items-center justify-center transition">◀</button>
-                <button type="button" onclick="nextCalibPrompt()" title="Next prompt" class="px-2.5 h-7 rounded-lg bg-white hover:bg-amber-100 border border-amber-300 text-[11px] font-extrabold text-slate-700 flex items-center justify-center transition">Skip ▶</button>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="prevCalibPrompt()" title="Previous prompt" class="min-w-[40px] min-h-[40px] rounded-xl bg-white hover:bg-amber-100 border border-amber-300 text-xs font-extrabold text-slate-800 flex items-center justify-center transition">◀</button>
+                <button type="button" onclick="nextCalibPrompt()" title="Next prompt" class="min-h-[40px] px-3 rounded-xl bg-white hover:bg-amber-100 border border-amber-300 text-xs font-extrabold text-slate-800 flex items-center justify-center transition">Skip ▶</button>
               </div>
             </div>
 
             <div>
-              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Read This Phrase Aloud</div>
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-600">Read This Phrase Aloud</div>
               <div id="calibTargetPrompt" class="text-base sm:text-lg font-extrabold text-slate-900 mt-0.5 leading-snug">Main 3950</div>
-              <div id="calibTargetHint" class="text-xs text-slate-600 mt-1">Say: "મેઈન ઓગણચાલીસ પચાસ" or "Main 39 50"</div>
+              <div id="calibTargetHint" class="text-xs text-slate-700 mt-1">Say: "મેઈન ઓગણચાલીસ પચાસ" or "Main 39 50"</div>
             </div>
 
-            <button type="button" id="calibToggleBtn" onclick="toggleCalibrationMic()" class="w-full py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 shadow-xs transition active:scale-[0.99]">
+            <button type="button" id="calibToggleBtn" onclick="toggleCalibrationMic()" class="w-full min-h-[48px] py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 shadow-sm transition active:scale-[0.99]">
               <span id="calibBtnIcon">🎙️</span>
               <span id="calibBtnText">Start Guided Training</span>
             </button>
@@ -528,14 +560,14 @@
           <div id="countFlashcardPanel" class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2">
-                <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-600">1–100 Flashcards</span>
-                <span id="countFlashcardProgress" class="mono text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800">0 / 100</span>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-700">1–100 Flashcards</span>
+                <span id="countFlashcardProgress" class="mono text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-900">0 / 100</span>
               </div>
-              <button type="button" onclick="resetCountFlashcards()" class="px-2 py-1 rounded-lg bg-white hover:bg-rose-50 hover:text-rose-700 border border-slate-200 text-[10px] font-extrabold text-slate-600 transition">
+              <button type="button" onclick="resetCountFlashcards()" class="min-h-[36px] px-2.5 py-1 rounded-lg bg-white hover:bg-rose-50 hover:text-rose-800 border border-slate-300 text-[11px] font-extrabold text-slate-700 transition">
                 Reset 1–100
               </button>
             </div>
-            <p class="text-[10px] text-slate-500">Speak 1–100 in any order or pause — matched numbers turn <strong class="text-emerald-700">green</strong> instantly. Tap any tile to toggle manually.</p>
+            <p class="text-[11px] text-slate-600">Speak 1–100 in any order or pause — matched numbers turn <strong class="text-emerald-800">green</strong> instantly. Tap any tile to toggle manually.</p>
             <div id="countFlashcardGrid" class="grid grid-cols-10 gap-1 max-h-48 overflow-y-auto pr-0.5"></div>
           </div>
         </div>
@@ -545,31 +577,31 @@
           <div class="p-3.5 rounded-2xl bg-sky-50/70 border border-sky-200 space-y-3">
             <div>
               <div class="text-xs font-extrabold text-slate-900">Fix Any Phrase That Failed on the Floor</div>
-              <p class="text-[11px] text-slate-600 mt-0.5">1. Tap keyword tags + type digits &nbsp;→&nbsp; 2. Tap <strong>Teach via Voice</strong> and speak it once.</p>
+              <p class="text-[11px] text-slate-700 mt-0.5">1. Tap keyword tags + type digits &nbsp;→&nbsp; 2. Tap <strong>Teach via Voice</strong> and speak it once.</p>
             </div>
 
             <!-- Zero-Typo Keyword Chips -->
             <div class="flex flex-wrap gap-1.5">
-              <button type="button" onclick="appendCustomToken('Main')" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 text-[11px] font-extrabold transition">+ Main</button>
-              <button type="button" onclick="appendCustomToken('Packet')" class="px-2.5 py-1 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-950 text-[11px] font-extrabold transition">+ Packet</button>
-              <button type="button" onclick="appendCustomToken('1 Vaar')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 text-[11px] font-bold transition">+ 1 Vaar</button>
-              <button type="button" onclick="appendCustomToken('2 Vaar')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 text-[11px] font-bold transition">+ 2 Vaar</button>
-              <button type="button" onclick="appendCustomToken('3 Vaar')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 text-[11px] font-bold transition">+ 3 Vaar</button>
-              <button type="button" onclick="appendCustomToken('4 Vaar')" class="px-2.5 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-950 text-[11px] font-extrabold transition">+ 4 Vaar</button>
-              <button type="button" onclick="appendCustomToken('Border')" class="px-2.5 py-1 rounded-lg bg-indigo-100 hover:bg-indigo-200 text-indigo-950 text-[11px] font-extrabold transition">+ Border</button>
-              <button type="button" onclick="appendCustomToken('Polyester')" class="px-2.5 py-1 rounded-lg bg-purple-100 hover:bg-purple-200 text-purple-950 text-[11px] font-bold transition">+ Poly</button>
-              <button type="button" onclick="appendCustomToken('44')" class="px-2.5 py-1 rounded-lg bg-teal-100 hover:bg-teal-200 text-teal-950 text-[11px] font-bold transition">+ 44"</button>
-              <button type="button" onclick="appendCustomToken('Direct')" class="px-2.5 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-[11px] font-bold transition">+ Direct</button>
-              <button type="button" onclick="appendCustomToken('Pachad')" class="px-2.5 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-950 text-[11px] font-bold transition">+ Pachad</button>
+              <button type="button" onclick="appendCustomToken('Main')" class="min-h-[36px] px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 text-[11px] font-extrabold transition">+ Main</button>
+              <button type="button" onclick="appendCustomToken('Packet')" class="min-h-[36px] px-2.5 py-1 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-950 text-[11px] font-extrabold transition">+ Packet</button>
+              <button type="button" onclick="appendCustomToken('1 Vaar')" class="min-h-[36px] px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 text-[11px] font-bold transition">+ 1 Vaar</button>
+              <button type="button" onclick="appendCustomToken('2 Vaar')" class="min-h-[36px] px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 text-[11px] font-bold transition">+ 2 Vaar</button>
+              <button type="button" onclick="appendCustomToken('3 Vaar')" class="min-h-[36px] px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 text-[11px] font-bold transition">+ 3 Vaar</button>
+              <button type="button" onclick="appendCustomToken('4 Vaar')" class="min-h-[36px] px-2.5 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-950 text-[11px] font-extrabold transition">+ 4 Vaar</button>
+              <button type="button" onclick="appendCustomToken('Border')" class="min-h-[36px] px-2.5 py-1 rounded-lg bg-indigo-100 hover:bg-indigo-200 text-indigo-950 text-[11px] font-extrabold transition">+ Border</button>
+              <button type="button" onclick="appendCustomToken('Polyester')" class="min-h-[36px] px-2.5 py-1 rounded-lg bg-purple-100 hover:bg-purple-200 text-purple-950 text-[11px] font-bold transition">+ Poly</button>
+              <button type="button" onclick="appendCustomToken('44')" class="min-h-[36px] px-2.5 py-1 rounded-lg bg-teal-100 hover:bg-teal-200 text-teal-950 text-[11px] font-bold transition">+ 44"</button>
+              <button type="button" onclick="appendCustomToken('Direct')" class="min-h-[36px] px-2.5 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-[11px] font-bold transition">+ Direct</button>
+              <button type="button" onclick="appendCustomToken('Pachad')" class="min-h-[36px] px-2.5 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-950 text-[11px] font-bold transition">+ Pachad</button>
             </div>
 
             <!-- Target Builder Input & Speak Trigger -->
             <form onsubmit="addCustomCalibPrompt(event)" class="space-y-2">
               <div class="flex gap-1.5">
-                <input id="customCalibTargetInput" type="text" placeholder='e.g. "Main 3950" or "2 Vaar 39"' class="mono flex-1 min-w-0 text-xs sm:text-sm font-bold px-3 py-2.5 rounded-xl border-2 border-slate-300 focus:outline-none focus:border-sky-500 bg-white" />
-                <button type="button" onclick="clearCustomBuilderInput()" title="Clear input" class="px-3 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-extrabold shrink-0">✕</button>
+                <input id="customCalibTargetInput" type="text" placeholder='e.g. "Main 3950" or "2 Vaar 39"' class="mono min-h-[44px] flex-1 min-w-0 text-xs sm:text-sm font-bold px-3 py-2.5 rounded-xl border-2 border-slate-300 focus:outline-none focus:border-sky-600 bg-white" />
+                <button type="button" onclick="clearCustomBuilderInput()" title="Clear input" class="min-w-[44px] min-h-[44px] px-3 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-extrabold shrink-0">✕</button>
               </div>
-              <button type="submit" id="customTeachBtn" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 shadow-xs transition active:scale-[0.99]">
+              <button type="submit" id="customTeachBtn" class="w-full min-h-[48px] py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 shadow-sm transition active:scale-[0.99]">
                 <span id="customTeachIcon">🎤</span>
                 <span id="customTeachText">Teach This Target via Voice</span>
               </button>
@@ -578,10 +610,10 @@
             <!-- Active Custom Target Listening Banner -->
             <div id="customActiveTargetBox" class="hidden p-2.5 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-between gap-2">
               <div class="min-w-0">
-                <div class="text-[10px] font-extrabold uppercase tracking-wider text-rose-600">Listening for custom target:</div>
+                <div class="text-[10px] font-extrabold uppercase tracking-wider text-rose-700">Listening for custom target:</div>
                 <div id="customActiveTargetLabel" class="mono text-xs sm:text-sm font-extrabold text-slate-900 truncate">Main 3950</div>
               </div>
-              <button type="button" onclick="stopAllTrainingMic()" class="px-2.5 py-1.5 rounded-lg bg-rose-600 text-white text-[11px] font-extrabold shrink-0">
+              <button type="button" onclick="stopAllTrainingMic()" class="min-h-[40px] px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-extrabold shrink-0">
                 ⏹ Stop
               </button>
             </div>
@@ -589,17 +621,17 @@
         </div>
 
         <!-- SHARED FOOTER CONTROLS: LEARNED RULES & LIVE LOG -->
-        <div class="pt-1 border-t border-slate-100 space-y-2.5">
+        <div class="pt-1 border-t border-slate-200 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <button type="button" onclick="toggleLearnedRulesDrawer()" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-extrabold flex items-center gap-1.5 transition">
+            <button type="button" onclick="toggleLearnedRulesDrawer()" class="min-h-[40px] px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-300 text-xs font-extrabold flex items-center gap-1.5 transition">
               <span>📚 Active Rules</span>
-              <span id="learnedCountDrawerBadge" class="px-1.5 py-0.2 rounded-full bg-emerald-600 text-white text-[10px]">0</span>
+              <span id="learnedCountDrawerBadge" class="px-1.5 py-0.2 rounded-full bg-emerald-700 text-white text-[10px]">0</span>
             </button>
             <div class="flex items-center gap-1.5">
-              <button type="button" onclick="copyCalibrationTranscript()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition">
+              <button type="button" onclick="copyCalibrationTranscript()" class="min-h-[40px] px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition">
                 📋 Copy Log
               </button>
-              <button type="button" onclick="clearLearnedAliases()" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-100 hover:text-rose-700 text-slate-500 text-xs font-bold transition">
+              <button type="button" onclick="clearLearnedAliases()" class="min-h-[40px] px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-100 hover:text-rose-800 text-slate-700 text-xs font-bold transition">
                 Reset All
               </button>
             </div>
@@ -607,11 +639,11 @@
 
           <!-- Active Learned Rules Drawer -->
           <div id="learnedRulesDrawer" class="hidden p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-1.5 max-h-28 overflow-y-auto">
-            <div class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-800">Phone-Learned Rules (Tap ✕ to delete)</div>
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-900">Phone-Learned Rules (Tap ✕ to delete)</div>
             <div id="learnedRulesList" class="flex flex-wrap gap-1.5 text-xs"></div>
           </div>
 
-          <textarea id="calibTranscriptBox" rows="3" readonly placeholder="Live training transcript & auto-learned rules appear here..." class="mono w-full text-[11px] p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 focus:outline-none resize-none"></textarea>
+          <textarea id="calibTranscriptBox" rows="3" readonly placeholder="Live training transcript & auto-learned rules appear here..." class="mono w-full text-[11px] p-2.5 rounded-xl border border-slate-300 bg-slate-50 text-slate-800 focus:outline-none resize-none"></textarea>
         </div>
 
       </div>
@@ -643,7 +675,7 @@
       logs: []
     };
 
-    // Cached grouped rows from the most recent render pass to avoid duplicate grouping
+    // Cached grouped rows from the most recent renderTables() pass
     let cachedGroupedRows = [];
 
     // Finds the next sequential unnumbered Direct packet label ("Direct 1", "Direct 2", ...) for a Main Package
@@ -795,7 +827,6 @@
         utter.pitch = 1.05;
         utter.volume = 0.95;
 
-        // Pick a matching regional voice if available on the device
         const voices = window.speechSynthesis.getVoices();
         const targetPrefix = (state.voiceLang || 'gu-IN').split('-')[0];
         const matchedVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith(targetPrefix));
@@ -803,7 +834,6 @@
           utter.voice = matchedVoice;
         }
 
-        // Prevent mic from hearing its own TTS confirmation or losing Android audio focus
         utter.onstart = () => {
           state.isSpeaking = true;
         };
@@ -1010,7 +1040,6 @@
       'hajar': 1000, 'hazaar': 1000, 'thousand': 1000, 'હજાર': 1000, 'हजार': 1000, 'हज़ार': 1000
     };
 
-    // Pre-sort dictionary keys longest-first so compound words (e.g., "એકવીસ" before "વીસ") match cleanly
     const SORTED_INDIC_NUMBER_ENTRIES = Object.entries(INDIC_NUMBER_WORDS)
       .sort((a, b) => b[0].length - a[0].length);
     const SORTED_MULTIPLIER_ENTRIES = Object.entries(MULTIPLIER_WORDS)
@@ -1020,7 +1049,6 @@
       return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     }
 
-    // Combines consecutive numeric tokens with multipliers (100 / 1000) into exact integers (1 to 10,000+)
     function collapseCompoundNumbers(tokens) {
       const result = [];
       let i = 0;
@@ -1093,7 +1121,6 @@
       return result;
     }
 
-    // Convert Gujarati (૦-૯) & Devanagari (०-९) numerals + joined/spaced spoken words into standard ASCII tokens
     function normalizeText(raw) {
       let s = raw.toLowerCase().trim();
 
@@ -1232,12 +1259,12 @@
       const normalized = normalizeText(rawInput);
       document.getElementById('liveTranscript').textContent = `"${rawInput}" → [${normalized}]`;
 
-      if (!normalized) return;
+      if (!normalized) return false;
 
       // 1. Check Undo Command
       if (/\bpachad\b/.test(normalized)) {
         undoLastBatch();
-        return;
+        return true;
       }
 
       let contextChanged = false;
@@ -1254,7 +1281,7 @@
         contextMessages.push(`Main ${state.mainPkg}`);
       }
 
-      // 3. Check Smaller Packet Numeric ID ("packet 8842") or new unnumbered Direct packet ("direct" / "new packet")
+      // 3. Check Smaller Packet Numeric ID ("packet 8842") or new unnumbered Direct packet
       const packetMatch = normalized.match(/\bpacket\s*(?:no|number|#)?\s*(\d+)\b/);
       if (packetMatch) {
         state.subPkg = String(parseInt(packetMatch[1], 10));
@@ -1271,7 +1298,7 @@
         contextMessages.push(state.subPkg);
       }
 
-      // 4. Check Additive Modifiers (Polyester & 44-Inch can coexist)
+      // 4. Check Additive Modifiers
       if (/\bpolyester\b/.test(normalized)) {
         if (!state.polyester) {
           state.polyester = true;
@@ -1288,7 +1315,7 @@
         if (!contextMessages.includes('44-inch')) contextMessages.push('44-inch');
       }
 
-      // 5. Parse Single or Multi-Category Count Pairs (Strict Numeric Quantities)
+      // 5. Parse Single or Multi-Category Count Pairs
       const categoryRegex = /\b(?:(4\s*vaar\s*border|border)|(1\s*vaar)|(2\s*vaar)|(3\s*vaar)|(4\s*vaar(?:\s*allover)?))\b\s*(\d+)?/g;
       let match;
       const parsedEntries = [];
@@ -1310,9 +1337,6 @@
         }
       }
 
-      if (contextChanged) {
-        saveStateToStorage();
-      }
       updateContextUI();
 
       // Commit parsed count entries as a single atomic batch
@@ -1342,31 +1366,30 @@
           });
         });
 
-        saveStateToStorage();
         renderTables();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
 
         const summaryStr = parsedEntries.map(e => `${e.category}: ${e.pieces}`).join(' | ');
         document.getElementById('parsedActionLog').textContent = `✓ Set ${summaryStr}`;
         cueCountSuccess(parsedEntries.length);
-        return;
+        return true;
       }
 
       if (contextChanged) {
         const msg = contextMessages.join(', ');
         document.getElementById('parsedActionLog').textContent = `✓ Active Context: ${msg}`;
         cueContextSwitch(msg);
-        return;
+        return true;
       }
 
       if (incompleteCategory) {
         document.getElementById('parsedActionLog').textContent = `⚠ Missing count for ${incompleteCategory}`;
         cueError(`${incompleteCategory} repeat`);
-        return;
+        return false;
       }
 
       document.getElementById('parsedActionLog').textContent = `⚠ Unrecognized command — try "4 vaar 25" or "Packet 12 poly"`;
       cueError('Repeat');
+      return false;
     }
 
     // =========================================================================
@@ -1378,18 +1401,18 @@
       if (state.tapClearMode) {
         if (badge) {
           badge.textContent = 'Mode: Clear (0)';
-          badge.className = 'mono text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200';
+          badge.className = 'mono text-xs font-extrabold px-2.5 py-1.5 rounded-xl bg-rose-50 text-rose-800 border-2 border-rose-300';
         }
         if (clearBtn) {
-          clearBtn.className = 'px-2 py-0.5 rounded-md text-[11px] font-extrabold border-2 border-rose-500 bg-rose-100 text-rose-800 transition';
+          clearBtn.className = 'min-h-[44px] px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 border-rose-600 bg-rose-100 text-rose-900 transition active:scale-95';
         }
       } else {
         if (badge) {
           badge.textContent = `Qty: ${state.tapQty || 1}`;
-          badge.className = 'mono text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200';
+          badge.className = 'mono text-xs font-extrabold px-2.5 py-1.5 rounded-xl bg-indigo-50 text-indigo-800 border-2 border-indigo-200';
         }
         if (clearBtn) {
-          clearBtn.className = 'px-2 py-0.5 rounded-md text-[11px] font-extrabold border border-slate-200 bg-slate-50 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 text-slate-600 transition';
+          clearBtn.className = 'min-h-[44px] px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 border-slate-300 bg-slate-50 hover:bg-rose-50 hover:text-rose-800 hover:border-rose-300 text-slate-800 transition active:scale-95';
         }
       }
     }
@@ -1410,8 +1433,8 @@
       document.querySelectorAll('.qty-pill').forEach(btn => {
         const isMatch = parseInt(btn.dataset.qty, 10) === qty;
         btn.className = isMatch
-          ? 'qty-pill py-2 rounded-xl text-xs font-extrabold border-2 border-indigo-600 bg-indigo-50 text-indigo-800 transition'
-          : 'qty-pill py-2 rounded-xl text-xs font-extrabold border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition';
+          ? 'qty-pill min-h-[48px] rounded-xl text-sm font-extrabold border-2 border-indigo-600 bg-indigo-50 text-indigo-900 transition active:scale-95'
+          : 'qty-pill min-h-[48px] rounded-xl text-sm font-extrabold border-2 border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 transition active:scale-95';
       });
     }
 
@@ -1422,13 +1445,12 @@
         state.tapQty = n;
         syncTapQtyBadge();
         document.querySelectorAll('.qty-pill').forEach(btn => {
-          btn.className = 'qty-pill py-2 rounded-xl text-xs font-extrabold border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition';
+          btn.className = 'qty-pill min-h-[48px] rounded-xl text-sm font-extrabold border-2 border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 transition active:scale-95';
         });
       }
     }
 
     function tapLogCategory(categoryName) {
-      // If Clear mode is active, consume it to zero out this category in the active packet
       if (state.tapClearMode) {
         state.tapClearMode = false;
         syncTapQtyBadge();
@@ -1460,14 +1482,11 @@
         pieces: qty
       });
 
-      saveStateToStorage();
       document.getElementById('parsedActionLog').textContent = `✓ Set ${categoryName}: ${qty} pcs`;
       cueCountSuccess(1);
       renderTables();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // Clears a category to 0 in the active packet
     function clearCategoryInActivePacket(categoryName) {
       const beforeLen = state.logs.length;
       state.logs = state.logs.filter(r => !(
@@ -1478,11 +1497,7 @@
         r.category === categoryName
       ));
 
-      if (state.logs.length < beforeLen) {
-        saveStateToStorage();
-      }
       renderTables();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
 
       if (state.logs.length < beforeLen) {
         document.getElementById('parsedActionLog').textContent = `✓ Cleared ${categoryName} to 0`;
@@ -1494,49 +1509,9 @@
       }
     }
 
-    // Logs single taps immediately with zero delay, while double-tapping within 320ms rolls back that single-tap log and clears to 0
-    let lastTappedCategory = null;
-    let lastTappedAt = 0;
-    let lastSingleTapBatchId = null;
-
-    function handleCategoryClick(event, categoryName) {
-      if (event) event.preventDefault();
-      const now = Date.now();
-      const isDoubleTap = lastTappedCategory === categoryName && (now - lastTappedAt) <= 320;
-
-      if (isDoubleTap) {
-        lastTappedCategory = null;
-        lastTappedAt = 0;
-
-        // Roll back the immediate single-tap entry if it was the most recent batch
-        if (lastSingleTapBatchId !== null && state.logs.length > 0 && state.logs[state.logs.length - 1].batchId === lastSingleTapBatchId) {
-          state.logs = state.logs.filter(r => r.batchId !== lastSingleTapBatchId);
-        }
-        lastSingleTapBatchId = null;
-        state.tapClearMode = false;
-        syncTapQtyBadge();
-        clearCategoryInActivePacket(categoryName);
-        return;
-      }
-
-      lastTappedCategory = categoryName;
-      lastTappedAt = now;
-
-      if (state.tapClearMode) {
-        lastSingleTapBatchId = null;
-        tapLogCategory(categoryName);
-        return;
-      }
-
-      const prevBatchCounter = state.batchCounter;
-      tapLogCategory(categoryName);
-      lastSingleTapBatchId = state.batchCounter > prevBatchCounter ? state.batchCounter : null;
-    }
-
     function toggleModifier(flag) {
       if (flag === 'polyester') state.polyester = !state.polyester;
       if (flag === 'inch44') state.inch44 = !state.inch44;
-      saveStateToStorage();
       updateContextUI();
 
       const activeFlags = [
@@ -1552,14 +1527,11 @@
       state.subPkg = currentIsEmptyDirect ? state.subPkg : getNextDirectLabel(state.mainPkg);
       state.polyester = false;
       state.inch44 = false;
-      saveStateToStorage();
       updateContextUI();
       cueContextSwitch(state.subPkg);
     }
 
-    // Batch-aware Undo ("Pachad")
     function undoLastBatch() {
-      lastSingleTapBatchId = null;
       if (state.logs.length === 0) {
         cueError('Nothing to undo');
         showToast('No entries to undo', 'error');
@@ -1569,7 +1541,6 @@
       const removed = state.logs.filter(r => r.batchId === lastBatchId);
       state.logs = state.logs.filter(r => r.batchId !== lastBatchId);
 
-      saveStateToStorage();
       renderTables();
       const summary = removed.length === 1
         ? `Removed ${removed[0].category} ${removed[0].pieces}`
@@ -1581,12 +1552,10 @@
 
     function deleteSingleRow(rowId) {
       state.logs = state.logs.filter(r => r.id !== rowId);
-      saveStateToStorage();
       renderTables();
       showToast('Row deleted', 'info');
     }
 
-    // Package Modal Controls
     let modalTarget = 'main';
     function openPackageModal(target) {
       modalTarget = target;
@@ -1635,13 +1604,11 @@
         state.subPkg = getNextDirectLabel(cleanNum);
         state.polyester = false;
         state.inch44 = false;
-        saveStateToStorage();
         cueContextSwitch(`Main ${cleanNum}`);
       } else {
         state.subPkg = cleanNum;
         state.polyester = document.getElementById('modalPolyCheck').checked;
         state.inch44 = document.getElementById('modalInchCheck').checked;
-        saveStateToStorage();
         const label = [
           `Packet ${cleanNum}`,
           state.polyester ? 'Polyester' : null,
@@ -1659,11 +1626,9 @@
     // =========================================================================
     let recognition = null;
     let interimCommitTimer = null;
-    let restartTimer = null;
     let lastCommittedText = '';
     let lastCommittedAt = 0;
 
-    // Calibration Mode State (Guided prompts + automatic phone-level pronunciation rule learning)
     const LEARNED_ALIASES_KEY = 'vaarlog_learned_aliases_v1';
     let learnedAliases = {};
     try {
@@ -1673,7 +1638,6 @@
     }
 
     const CALIBRATION_PROMPTS = [
-      // --- SECTION 1: CORE FLOOR COMMANDS & BOUNDARY TRAPS ---
       { section: 'core', label: 'Main 3950', expected: 'main 3950', hint: 'Say: "મેઈન ઓગણચાલીસ પચાસ" or "Main 39 50"' },
       { section: 'core', label: 'Packet 40, 2 Vaar 50', expected: 'packet 40 2 vaar 50', hint: 'Boundary test — say: "પેકેટ ચાલીસ, બે વાર પચાસ"' },
       { section: 'core', label: 'Packet 2525', expected: 'packet 2525', hint: 'Double-pair ID — say: "પેકેટ 2 5 2 5" or "25 25"' },
@@ -1683,18 +1647,15 @@
       { section: 'core', label: 'Direct', expected: 'direct', hint: 'New unnumbered packet — say: "ડાયરેક્ટ"' },
       { section: 'core', label: 'Pachad (Undo)', expected: 'pachad', hint: 'Undo command — say: "પાછળ" or "Undo"' },
 
-      // --- SECTION 2: x9 MINUS-ONE DECADES (HIGHEST ASR ERROR GROUP IN GUJARATI/HINDI) ---
       { section: 'x9', label: '1 Vaar 19 & 29', expected: '1 vaar 19 29', hint: 'Ognis (19) & Ogantris (29)' },
       { section: 'x9', label: '2 Vaar 39 & 49', expected: '2 vaar 39 49', hint: 'Oganchalis (39) & Oganpachas (49)' },
       { section: 'x9', label: '3 Vaar 59 & 69', expected: '3 vaar 59 69', hint: 'Ogansaith (59) & Aganyositter (69)' },
       { section: 'x9', label: '4 Vaar 79, 89 & 99', expected: '4 vaar 79 89 99', hint: 'Oganyasi (79), Nevyasi (89), Navvanu (99)' },
 
-      // --- SECTION 3: x2 PHONETIC TRAPS (BA/BE/BO COLLISIONS) ---
       { section: 'x2', label: '1 Vaar 12, 22, 32', expected: '1 vaar 12 22 32', hint: 'Baar (12), Bavis (22), Batris (32)' },
       { section: 'x2', label: '2 Vaar 42, 52, 62', expected: '2 vaar 42 52 62', hint: 'Betalis (42), Bavan (52), Basath (62)' },
       { section: 'x2', label: '4 Vaar 72, 82, 92', expected: '4 vaar 72 82 92', hint: 'Boter (72), Byasi (82), Banu (92)' },
 
-      // --- SECTION 4: FULL 1 TO 100 SEQUENTIAL COVERAGE ---
       { section: 'count', label: 'Count 1 to 25', expectedRange: [1, 25], hint: 'Read aloud: 1, 2, 3 ... up to 25' },
       { section: 'count', label: 'Count 26 to 50', expectedRange: [26, 50], hint: 'Read aloud: 26, 27, 28 ... up to 50' },
       { section: 'count', label: 'Count 51 to 75', expectedRange: [51, 75], hint: 'Read aloud: 51, 52, 53 ... up to 75' },
@@ -1707,8 +1668,8 @@
     let calibAccumulatedRangeNums = new Set();
     let countGreenSet = new Set();
     let countFlashcardsBuilt = false;
-    let activeTrainerTab = 'smart'; // 'smart' | 'custom'
-    let activeCustomTarget = null; // { label, expected } when teaching in Custom tab
+    let activeTrainerTab = 'smart';
+    let activeCustomTarget = null;
 
     function switchTrainerTab(tab) {
       activeTrainerTab = tab;
@@ -1718,16 +1679,16 @@
       const customPane = document.getElementById('trainerCustomPane');
 
       if (tab === 'smart') {
-        smartBtn.className = 'py-2 px-3 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-xs flex items-center justify-center gap-1.5 transition';
-        customBtn.className = 'py-2 px-3 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5 transition';
+        smartBtn.className = 'min-h-[40px] py-2 px-3 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm flex items-center justify-center gap-1.5 transition';
+        customBtn.className = 'min-h-[40px] py-2 px-3 rounded-lg text-xs font-extrabold text-slate-700 hover:text-slate-900 flex items-center justify-center gap-1.5 transition';
         smartPane.classList.remove('hidden');
         customPane.classList.add('hidden');
         activeCustomTarget = null;
         const customBox = document.getElementById('customActiveTargetBox');
         if (customBox) customBox.classList.add('hidden');
       } else {
-        customBtn.className = 'py-2 px-3 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-xs flex items-center justify-center gap-1.5 transition';
-        smartBtn.className = 'py-2 px-3 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5 transition';
+        customBtn.className = 'min-h-[40px] py-2 px-3 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm flex items-center justify-center gap-1.5 transition';
+        smartBtn.className = 'min-h-[40px] py-2 px-3 rounded-lg text-xs font-extrabold text-slate-700 hover:text-slate-900 flex items-center justify-center gap-1.5 transition';
         customPane.classList.remove('hidden');
         smartPane.classList.add('hidden');
         setTimeout(() => {
@@ -1850,8 +1811,8 @@
         if (!pill) return;
         const isActive = prompt.section === sec;
         pill.className = isActive
-          ? 'track-pill px-2.5 py-2 rounded-xl bg-amber-500 text-slate-950 text-[11px] font-extrabold text-center shadow-2xs transition'
-          : 'track-pill px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold text-center transition';
+          ? 'track-pill min-h-[44px] px-2.5 py-2 rounded-xl bg-amber-500 text-slate-950 text-[11px] font-extrabold text-center shadow-sm transition'
+          : 'track-pill min-h-[44px] px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold text-center transition';
       });
 
       const stepLabel = document.getElementById('calibStepLabel');
@@ -1913,7 +1874,7 @@
       const tile = document.getElementById(`countTile_${num}`);
       if (tile) {
         tile.className = isGreen
-          ? 'mono py-1 rounded-md text-[10px] sm:text-[11px] font-extrabold bg-emerald-500 text-white border border-emerald-600 shadow-2xs transition-colors duration-100'
+          ? 'mono py-1 rounded-md text-[10px] sm:text-[11px] font-extrabold bg-emerald-500 text-white border border-emerald-600 shadow-sm transition-colors duration-100'
           : 'mono py-1 rounded-md text-[10px] sm:text-[11px] font-extrabold bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 transition-colors duration-100';
       }
       syncCountFlashcardProgress();
@@ -1951,13 +1912,13 @@
       if (!listEl) return;
       const entries = Object.entries(learnedAliases);
       if (entries.length === 0) {
-        listEl.innerHTML = '<span class="text-slate-500 text-[11px]">No custom rules learned yet. Run Smart Training above!</span>';
+        listEl.innerHTML = '<span class="text-slate-600 text-[11px]">No custom rules learned yet. Run Smart Training above!</span>';
         return;
       }
       listEl.innerHTML = entries.map(([k, v]) => `
         <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white border border-emerald-300 text-[11px] font-semibold text-slate-800">
-          <span>"${k}" → <strong class="text-emerald-700">${v}</strong></span>
-          <button type="button" onclick="deleteSingleLearnedAlias(${JSON.stringify(k)})" class="text-rose-500 hover:text-rose-700 font-extrabold ml-0.5">✕</button>
+          <span>"${k}" → <strong class="text-emerald-800">${v}</strong></span>
+          <button type="button" onclick="deleteSingleLearnedAlias(${JSON.stringify(k)})" class="text-rose-600 hover:text-rose-800 font-extrabold ml-0.5">✕</button>
         </span>
       `).join('');
     }
@@ -1974,7 +1935,6 @@
       updateCalibPromptUI();
     }
 
-    // Single authoritative definition that clears range progress when navigating backward
     function prevCalibPrompt() {
       calibPromptIndex = (calibPromptIndex - 1 + CALIBRATION_PROMPTS.length) % CALIBRATION_PROMPTS.length;
       calibAccumulatedRangeNums.clear();
@@ -2163,14 +2123,7 @@
       }
     }
 
-    function clearCalibrationTranscript() {
-      calibEntries = [];
-      const box = document.getElementById('calibTranscriptBox');
-      if (box) box.value = '';
-      showToast('Calibration box cleared', 'info');
-    }
-
-    function commitTranscriptSafely(rawText) {
+    function commitTranscriptSafely(rawText, alternatives = []) {
       const cleaned = (rawText || '').trim();
       if (!cleaned) return;
       const now = Date.now();
@@ -2181,7 +2134,26 @@
         appendCalibrationLine(cleaned);
         return;
       }
-      processVoiceOrTextCommand(cleaned);
+
+      const primaryOk = processVoiceOrTextCommand(cleaned);
+      if (!primaryOk && Array.isArray(alternatives) && alternatives.length > 1) {
+        for (let i = 1; i < alternatives.length; i++) {
+          const alt = (alternatives[i] || '').trim();
+          if (alt && alt !== cleaned) {
+            const altNorm = normalizeText(alt);
+            const looksValid =
+              /\bpachad\b/.test(altNorm) ||
+              /\b(?:main|packet)\s*\d+\b/.test(altNorm) ||
+              /\bdirect\b/.test(altNorm) ||
+              /\b(?:polyester|44)\b/.test(altNorm) ||
+              /\b(?:4\s*vaar\s*border|border|1\s*vaar|2\s*vaar|3\s*vaar|4\s*vaar(?:\s*allover)?)\b\s*\d+/.test(altNorm);
+            if (looksValid) {
+              processVoiceOrTextCommand(alt);
+              return;
+            }
+          }
+        }
+      }
     }
 
     function toggleMic() {
@@ -2192,29 +2164,46 @@
       }
     }
 
-    function createSpeechRecognitionInstance() {
+    let micRestartTimer = null;
+
+    function startMic() {
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRecognition) return null;
+      if (!SpeechRecognition) {
+        showToast('Live Speech API not supported in this browser — use the Command Simulator below.', 'error');
+        return;
+      }
 
-      const rec = new SpeechRecognition();
-      rec.lang = document.getElementById('langSelect').value;
-      rec.continuous = true;
-      rec.interimResults = true;
+      clearTimeout(micRestartTimer);
+      ensureAudioCtx();
+      if (recognition) {
+        try { recognition.onend = null; recognition.stop(); } catch (e) {}
+      }
 
-      rec.onstart = () => {
+      recognition = new SpeechRecognition();
+      recognition.lang = document.getElementById('langSelect').value;
+      recognition.continuous = true;
+      recognition.interimResults = true;
+      recognition.maxAlternatives = 3;
+
+      recognition.onstart = () => {
         state.isListening = true;
         updateMicUI(true);
       };
 
-      rec.onresult = (event) => {
+      recognition.onresult = (event) => {
         if (state.isSpeaking) return;
 
         let interim = '';
         for (let i = event.resultIndex; i < event.results.length; i++) {
-          const transcript = event.results[i][0].transcript;
-          if (event.results[i].isFinal) {
+          const resultObj = event.results[i];
+          const transcript = resultObj[0].transcript;
+          if (resultObj.isFinal) {
             clearTimeout(interimCommitTimer);
-            commitTranscriptSafely(transcript);
+            const alts = [];
+            for (let a = 0; a < resultObj.length; a++) {
+              alts.push(resultObj[a].transcript);
+            }
+            commitTranscriptSafely(transcript, alts);
           } else {
             interim += transcript;
           }
@@ -2237,59 +2226,34 @@
         }
       };
 
-      rec.onerror = (event) => {
-        const errCode = event && event.error ? event.error : 'unknown';
-        // Permission denied or unsupported hardware should stop listening cleanly without looping
-        if (errCode === 'not-allowed' || errCode === 'service-not-allowed' || errCode === 'audio-capture') {
+      recognition.onerror = (event) => {
+        const err = event && event.error ? event.error : 'unknown';
+        if (err === 'no-speech' || err === 'aborted') {
+          return;
+        }
+        if (err === 'not-allowed' || err === 'service-not-allowed') {
           state.isListening = false;
-          clearTimeout(restartTimer);
           updateMicUI(false);
-          showToast(`Microphone error (${errCode}) — check mic permission`, 'error');
+          showToast('Microphone permission denied — allow mic access in browser settings.', 'error');
           return;
         }
-        // Transient errors ('no-speech', 'network', 'aborted') allow onend guard to recover smoothly
-        if (errCode !== 'no-speech' && errCode !== 'aborted') {
-          document.getElementById('liveTranscript').textContent = `Mic hiccup (${errCode}) — recovering...`;
-        }
+        document.getElementById('liveTranscript').textContent = `Mic warning (${err}) — retrying...`;
       };
 
-      rec.onend = () => {
-        clearTimeout(interimCommitTimer);
-        if (!state.isListening) {
+      recognition.onend = () => {
+        if (state.isListening) {
+          micRestartTimer = setTimeout(() => {
+            if (state.isListening) {
+              startMic();
+            }
+          }, 250);
+        } else {
           updateMicUI(false);
-          return;
         }
-        // Safe backoff restart so continuous voice survives browser/network timeouts without aggressive loops
-        clearTimeout(restartTimer);
-        const backoffMs = state.isSpeaking ? 350 : 220;
-        restartTimer = setTimeout(() => {
-          if (!state.isListening) return;
-          try {
-            recognition = createSpeechRecognitionInstance();
-            if (recognition) recognition.start();
-          } catch (e) {
-            state.isListening = false;
-            updateMicUI(false);
-          }
-        }, backoffMs);
       };
-
-      return rec;
-    }
-
-    function startMic() {
-      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRecognition) {
-        showToast('Live Speech API not supported in this browser — use the Command Simulator below.', 'error');
-        return;
-      }
-
-      clearTimeout(restartTimer);
-      ensureAudioCtx();
-      state.isListening = true;
-      recognition = createSpeechRecognitionInstance();
 
       try {
+        state.isListening = true;
         recognition.start();
       } catch (e) {
         state.isListening = false;
@@ -2301,10 +2265,9 @@
     function stopMic() {
       state.isListening = false;
       clearTimeout(interimCommitTimer);
-      clearTimeout(restartTimer);
+      clearTimeout(micRestartTimer);
       if (recognition) {
         try { recognition.stop(); } catch (e) {}
-        recognition = null;
       }
       updateMicUI(false);
     }
@@ -2316,11 +2279,8 @@
       const label = sel.options[sel.selectedIndex].text;
       showToast(`Switched to ${label}`, 'info');
       if (state.isListening) {
-        const keepListening = true;
         stopMic();
-        if (keepListening) {
-          restartTimer = setTimeout(() => startMic(), 180);
-        }
+        setTimeout(() => startMic(), 150);
       }
     }
 
@@ -2329,23 +2289,38 @@
       const icon = document.getElementById('micIcon');
       const title = document.getElementById('micBtnTitle');
       const pill = document.getElementById('micStatusPill');
+      const dockBtn = document.getElementById('dockMicBtn');
+      const dockIcon = document.getElementById('dockMicIcon');
+      const dockLabel = document.getElementById('dockMicLabel');
 
       if (active) {
         btn.classList.remove('bg-slate-900', 'hover:bg-slate-800');
         btn.classList.add('bg-rose-600', 'hover:bg-rose-700', 'mic-active');
-        icon.className = 'w-9 h-9 rounded-full bg-white text-rose-600 flex items-center justify-center text-lg font-extrabold';
+        icon.className = 'w-9 h-9 rounded-full bg-white text-rose-600 flex items-center justify-center text-lg font-extrabold shrink-0';
         icon.textContent = '⏹';
         title.textContent = 'Listening Live — Tap to Stop';
         pill.textContent = 'LIVE MIC ON';
-        pill.className = 'px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-extrabold';
+        pill.className = 'px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px] font-extrabold';
+
+        if (dockBtn) {
+          dockBtn.className = 'col-span-2 min-h-[50px] px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-sm transition active:scale-[0.98] mic-active';
+          dockIcon.textContent = '⏹';
+          dockLabel.textContent = 'Stop Voice';
+        }
       } else {
         btn.classList.add('bg-slate-900', 'hover:bg-slate-800');
         btn.classList.remove('bg-rose-600', 'hover:bg-rose-700', 'mic-active');
-        icon.className = 'w-9 h-9 rounded-full bg-emerald-500 text-slate-950 flex items-center justify-center text-lg font-extrabold';
+        icon.className = 'w-9 h-9 rounded-full bg-emerald-400 text-slate-950 flex items-center justify-center text-lg font-extrabold shrink-0';
         icon.textContent = '🎤';
         title.textContent = 'Tap to Start Continuous Voice';
         pill.textContent = 'MIC IDLE';
-        pill.className = 'px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 text-[10px] font-bold';
+        pill.className = 'px-2 py-0.5 rounded-full bg-slate-200 text-slate-800 text-[10px] font-extrabold';
+
+        if (dockBtn) {
+          dockBtn.className = 'col-span-2 min-h-[50px] px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm flex items-center justify-center gap-2 shadow-sm transition active:scale-[0.98]';
+          dockIcon.textContent = '🎤';
+          dockLabel.textContent = 'Start Voice';
+        }
       }
     }
 
@@ -2357,40 +2332,35 @@
       input.value = '';
     }
 
-    function simulatePhrase(phrase) {
-      processVoiceOrTextCommand(phrase);
-    }
-
     // =========================================================================
     // 6. UI RENDERING & GOOGLE SHEETS / CSV EXPORT
     // =========================================================================
     function updateContextUI() {
       document.getElementById('activeMainDisplay').textContent = state.mainPkg;
       document.getElementById('activeSubDisplay').textContent = state.subPkg;
+      saveStateToStorage();
 
-      // Polyester Toggle Styling
       const polyBtn = document.getElementById('polyToggleBtn');
       const polyBadge = document.getElementById('polyBadge');
       if (state.polyester) {
-        polyBtn.className = 'rounded-xl p-2.5 border-2 transition flex items-center justify-between text-left bg-purple-950/80 border-purple-400 text-white shadow-sm';
+        polyBtn.className = 'min-h-[50px] rounded-xl px-3 py-2.5 border-2 transition flex items-center justify-between text-left bg-purple-950/90 border-purple-400 text-white shadow-sm active:scale-[0.98]';
         polyBadge.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-purple-500 text-white';
         polyBadge.textContent = 'YES';
       } else {
-        polyBtn.className = 'rounded-xl p-2.5 border transition flex items-center justify-between text-left bg-slate-900/70 border-slate-700 text-slate-300 hover:border-slate-500';
-        polyBadge.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-slate-800 text-slate-400';
+        polyBtn.className = 'min-h-[50px] rounded-xl px-3 py-2.5 border-2 transition flex items-center justify-between text-left bg-slate-950/80 border-slate-700 text-slate-200 hover:border-slate-500 active:scale-[0.98]';
+        polyBadge.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-slate-800 text-slate-300';
         polyBadge.textContent = 'OFF';
       }
 
-      // 44-Inch Toggle Styling
       const inchBtn = document.getElementById('inchToggleBtn');
       const inchBadge = document.getElementById('inchBadge');
       if (state.inch44) {
-        inchBtn.className = 'rounded-xl p-2.5 border-2 transition flex items-center justify-between text-left bg-teal-950/80 border-teal-400 text-white shadow-sm';
-        inchBadge.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-teal-500 text-slate-950';
+        inchBtn.className = 'min-h-[50px] rounded-xl px-3 py-2.5 border-2 transition flex items-center justify-between text-left bg-teal-950/90 border-teal-400 text-white shadow-sm active:scale-[0.98]';
+        inchBadge.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-teal-400 text-slate-950';
         inchBadge.textContent = 'YES';
       } else {
-        inchBtn.className = 'rounded-xl p-2.5 border transition flex items-center justify-between text-left bg-slate-900/70 border-slate-700 text-slate-300 hover:border-slate-500';
-        inchBadge.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-slate-800 text-slate-400';
+        inchBtn.className = 'min-h-[50px] rounded-xl px-3 py-2.5 border-2 transition flex items-center justify-between text-left bg-slate-950/80 border-slate-700 text-slate-200 hover:border-slate-500 active:scale-[0.98]';
+        inchBadge.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-slate-800 text-slate-300';
         inchBadge.textContent = 'OFF';
       }
 
@@ -2407,18 +2377,20 @@
       if (tab === 'raw') {
         rawView.classList.remove('hidden');
         sumView.classList.add('hidden');
-        rawBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm transition';
-        sumBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition';
+        rawBtn.className = 'min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm transition';
+        sumBtn.className = 'min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-700 hover:text-slate-900 transition';
       } else {
         rawView.classList.add('hidden');
         sumView.classList.remove('hidden');
-        sumBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm transition';
-        rawBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition';
+        sumBtn.className = 'min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm transition';
+        rawBtn.className = 'min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-700 hover:text-slate-900 transition';
       }
     }
 
     function renderTables() {
-      // Update Top Sticky Packet Umbrella Banner
+      saveStateToStorage();
+
+      // Update Dedicated Active Packet Breakdown Box
       const spotlight = document.getElementById('lastEntrySpotlight');
       const statusBadge = document.getElementById('lastEntryStatusBadge');
       const packetHeader = document.getElementById('lastEntryPacketHeader');
@@ -2457,8 +2429,8 @@
 
       if (activePacketRows.length === 0) {
         statusBadge.textContent = 'ACTIVE PACKET';
-        statusBadge.className = 'px-1.5 py-0.5 rounded-md bg-slate-700 text-slate-200 text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider shrink-0';
-        spotlight.className = 'max-w-6xl mx-auto mt-1.5 sm:mt-2.5 bg-slate-900/90 border border-slate-700 rounded-xl px-2.5 py-1.5 sm:px-3 sm:py-2 flex items-center justify-between gap-2 transition-all';
+        statusBadge.className = 'px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200 text-xs font-extrabold uppercase tracking-wider shrink-0';
+        spotlight.className = 'bg-slate-950/95 border-2 border-slate-700 rounded-xl p-3 flex items-center justify-between gap-2.5 transition-all';
         spotlightSummary.textContent = 'Empty packet — speak or tap a category to add pieces';
       } else {
         let packetTotal = 0;
@@ -2478,12 +2450,12 @@
 
         const lastRow = activePacketRows[activePacketRows.length - 1];
         statusBadge.textContent = `TOTAL: ${packetTotal} PCS`;
-        statusBadge.className = 'px-1.5 py-0.5 rounded-md bg-emerald-400 text-slate-950 text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider shrink-0';
-        spotlight.className = 'max-w-6xl mx-auto mt-1.5 sm:mt-2.5 bg-emerald-950/85 border border-emerald-500/50 rounded-xl px-2.5 py-1.5 sm:px-3 sm:py-2 flex items-center justify-between gap-2 transition-all';
-        spotlightSummary.innerHTML = `${breakdown} <span class="text-emerald-300 text-xs font-semibold">(Last: ${lastRow.pieces} ${shortLabels[lastRow.category]})</span>`;
+        statusBadge.className = 'px-2.5 py-1 rounded-lg bg-emerald-400 text-slate-950 text-xs font-extrabold uppercase tracking-wider shrink-0';
+        spotlight.className = 'bg-emerald-950/90 border-2 border-emerald-500/60 rounded-xl p-3 flex items-center justify-between gap-2.5 transition-all';
+        spotlightSummary.innerHTML = `${breakdown} <span class="text-emerald-300 text-xs font-bold block sm:inline">(Last: ${lastRow.pieces} ${shortLabels[lastRow.category]})</span>`;
       }
 
-      // Render Raw Sheet Log (Newest First so latest entry stays at top)
+      // Render Raw Sheet Log
       const rawBody = document.getElementById('rawTableBody');
       const emptyRaw = document.getElementById('emptyRawState');
 
@@ -2496,50 +2468,51 @@
         rawBody.innerHTML = [...state.logs].reverse().map(row => {
           const isLatest = row.batchId === latestBatchId;
           const catColor =
-            row.category === '4 Vaar Allover' ? 'text-emerald-700 font-bold' :
-            row.category === '4 Vaar Border' ? 'text-indigo-700 font-bold' :
-            'text-slate-800 font-semibold';
+            row.category === '4 Vaar Allover' ? 'text-emerald-800 font-bold' :
+            row.category === '4 Vaar Border' ? 'text-indigo-800 font-bold' :
+            'text-slate-900 font-semibold';
 
           return `
             <tr class="${isLatest ? 'bg-emerald-50/70' : 'hover:bg-slate-50'} transition-colors">
-              <td class="py-2.5 px-3 mono text-[11px] text-slate-500">${row.time}</td>
-              <td class="py-2.5 px-3 mono font-bold text-amber-700">${row.mainPkg}</td>
-              <td class="py-2.5 px-3 mono font-bold ${row.subPkg.startsWith('Direct') ? 'text-slate-500' : 'text-sky-700'}">${row.subPkg}</td>
+              <td class="py-2.5 px-3 mono text-[11px] text-slate-600">${row.time}</td>
+              <td class="py-2.5 px-3 mono font-bold text-amber-800">${row.mainPkg}</td>
+              <td class="py-2.5 px-3 mono font-bold ${row.subPkg.startsWith('Direct') ? 'text-slate-600' : 'text-sky-800'}">${row.subPkg}</td>
               <td class="py-2.5 px-3">
                 ${row.polyester
-                  ? '<span class="px-1.5 py-0.5 rounded bg-purple-100 text-purple-800 text-[10px] font-extrabold">Yes</span>'
-                  : '<span class="text-slate-300 text-xs">—</span>'}
+                  ? '<span class="px-1.5 py-0.5 rounded bg-purple-100 text-purple-900 text-[10px] font-extrabold">Yes</span>'
+                  : '<span class="text-slate-400 text-xs">—</span>'}
               </td>
               <td class="py-2.5 px-3">
                 ${row.inch44
-                  ? '<span class="px-1.5 py-0.5 rounded bg-teal-100 text-teal-800 text-[10px] font-extrabold">Yes</span>'
-                  : '<span class="text-slate-300 text-xs">—</span>'}
+                  ? '<span class="px-1.5 py-0.5 rounded bg-teal-100 text-teal-900 text-[10px] font-extrabold">Yes</span>'
+                  : '<span class="text-slate-400 text-xs">—</span>'}
               </td>
               <td class="py-2.5 px-3 ${catColor}">${row.category}</td>
               <td class="py-2.5 px-3 mono text-right font-extrabold text-slate-900">${row.pieces}</td>
               <td class="py-2.5 px-2 text-center">
-                <span class="mono text-[10px] px-1.5 py-0.5 rounded ${isLatest ? 'bg-emerald-200 text-emerald-900 font-bold' : 'bg-slate-100 text-slate-500'}">#${row.batchId}</span>
+                <span class="mono text-[10px] px-1.5 py-0.5 rounded ${isLatest ? 'bg-emerald-200 text-emerald-950 font-bold' : 'bg-slate-100 text-slate-600'}">#${row.batchId}</span>
               </td>
               <td class="py-2.5 px-2 text-center">
-                <button type="button" onclick="deleteSingleRow(${row.id})" class="text-slate-400 hover:text-rose-600 font-bold px-1.5 py-0.5 rounded" title="Delete row">✕</button>
+                <button type="button" onclick="deleteSingleRow(${row.id})" class="min-w-[36px] min-h-[36px] text-slate-500 hover:text-rose-700 font-bold px-1.5 py-0.5 rounded" title="Delete row">✕</button>
               </td>
             </tr>
           `;
         }).join('');
       }
 
-      // Compute and cache grouped pivot rows once per renderTables() pass
+      // Render Package Summary (Pivot View)
       cachedGroupedRows = getGroupedSubParcelRows();
+      const groupedRows = cachedGroupedRows;
       const sumBody = document.getElementById('summaryTableBody');
       const emptySum = document.getElementById('emptySummaryState');
 
-      if (cachedGroupedRows.length === 0) {
+      if (groupedRows.length === 0) {
         sumBody.innerHTML = '';
         emptySum.classList.remove('hidden');
       } else {
         emptySum.classList.add('hidden');
         const grand = { c1: 0, c2: 0, c3: 0, c4All: 0, c4Brd: 0, total: 0 };
-        const bodyHtml = cachedGroupedRows.map((g, idx) => {
+        const bodyHtml = groupedRows.map((g, idx) => {
           grand.c1 += g.c1;
           grand.c2 += g.c2;
           grand.c3 += g.c3;
@@ -2548,39 +2521,39 @@
           grand.total += g.total;
 
           const tagBadges = [
-            g.polyester ? '<span class="px-1.5 py-0.5 rounded bg-purple-100 text-purple-800 text-[10px] font-bold">Poly</span>' : '',
-            g.inch44 ? '<span class="px-1.5 py-0.5 rounded bg-teal-100 text-teal-800 text-[10px] font-bold">44"</span>' : ''
+            g.polyester ? '<span class="px-1.5 py-0.5 rounded bg-purple-100 text-purple-900 text-[10px] font-bold">Poly</span>' : '',
+            g.inch44 ? '<span class="px-1.5 py-0.5 rounded bg-teal-100 text-teal-900 text-[10px] font-bold">44"</span>' : ''
           ].filter(Boolean).join(' ');
 
           return `
             <tr class="hover:bg-slate-50 transition-colors">
-              <td onclick="openPivotMetaEdit(${idx})" title="Click to edit packet details" class="py-2.5 px-3 mono font-extrabold text-amber-700 cursor-pointer hover:bg-amber-50/70 rounded-l">${g.mainPkg}</td>
-              <td onclick="openPivotMetaEdit(${idx})" title="Click to edit packet number or Poly/44&quot; tags" class="py-2.5 px-3 cursor-pointer hover:bg-sky-50/70">
+              <td onclick="openPivotMetaEdit(${idx})" title="Click to edit packet details" class="py-3 px-3 mono font-extrabold text-amber-800 cursor-pointer hover:bg-amber-50/70 rounded-l">${g.mainPkg}</td>
+              <td onclick="openPivotMetaEdit(${idx})" title="Click to edit packet number or Poly/44&quot; tags" class="py-3 px-3 cursor-pointer hover:bg-sky-50/70">
                 <div class="flex flex-wrap items-center gap-1.5">
-                  <span class="mono font-bold ${g.subPkg.startsWith('Direct') ? 'text-slate-600' : 'text-sky-700'}">${g.subPkg}</span>
+                  <span class="mono font-bold ${g.subPkg.startsWith('Direct') ? 'text-slate-700' : 'text-sky-800'}">${g.subPkg}</span>
                   ${tagBadges}
                 </div>
               </td>
-              <td onclick="openPivotCellEdit(${idx}, '1 Vaar', ${g.c1})" title="Click to edit 1 Vaar" class="py-2.5 px-2 mono text-right text-slate-700 cursor-pointer hover:bg-emerald-50 hover:underline">${g.c1 || '—'}</td>
-              <td onclick="openPivotCellEdit(${idx}, '2 Vaar', ${g.c2})" title="Click to edit 2 Vaar" class="py-2.5 px-2 mono text-right text-slate-700 cursor-pointer hover:bg-emerald-50 hover:underline">${g.c2 || '—'}</td>
-              <td onclick="openPivotCellEdit(${idx}, '3 Vaar', ${g.c3})" title="Click to edit 3 Vaar" class="py-2.5 px-2 mono text-right text-slate-700 cursor-pointer hover:bg-emerald-50 hover:underline">${g.c3 || '—'}</td>
-              <td onclick="openPivotCellEdit(${idx}, '4 Vaar Allover', ${g.c4All})" title="Click to edit 4 Vaar Allover" class="py-2.5 px-2 mono text-right font-bold text-emerald-700 cursor-pointer hover:bg-emerald-50 hover:underline">${g.c4All || '—'}</td>
-              <td onclick="openPivotCellEdit(${idx}, '4 Vaar Border', ${g.c4Brd})" title="Click to edit 4 Vaar Border" class="py-2.5 px-2 mono text-right font-bold text-indigo-700 cursor-pointer hover:bg-indigo-50 hover:underline">${g.c4Brd || '—'}</td>
-              <td class="py-2.5 px-3 mono text-right font-extrabold text-slate-900 bg-slate-50">${g.total}</td>
+              <td onclick="openPivotCellEdit(${idx}, '1 Vaar', ${g.c1})" title="Click to edit 1 Vaar" class="py-3 px-2 mono text-right text-slate-800 cursor-pointer hover:bg-emerald-50 hover:underline">${g.c1 || '—'}</td>
+              <td onclick="openPivotCellEdit(${idx}, '2 Vaar', ${g.c2})" title="Click to edit 2 Vaar" class="py-3 px-2 mono text-right text-slate-800 cursor-pointer hover:bg-emerald-50 hover:underline">${g.c2 || '—'}</td>
+              <td onclick="openPivotCellEdit(${idx}, '3 Vaar', ${g.c3})" title="Click to edit 3 Vaar" class="py-3 px-2 mono text-right text-slate-800 cursor-pointer hover:bg-emerald-50 hover:underline">${g.c3 || '—'}</td>
+              <td onclick="openPivotCellEdit(${idx}, '4 Vaar Allover', ${g.c4All})" title="Click to edit 4 Vaar Allover" class="py-3 px-2 mono text-right font-bold text-emerald-800 cursor-pointer hover:bg-emerald-50 hover:underline">${g.c4All || '—'}</td>
+              <td onclick="openPivotCellEdit(${idx}, '4 Vaar Border', ${g.c4Brd})" title="Click to edit 4 Vaar Border" class="py-3 px-2 mono text-right font-bold text-indigo-800 cursor-pointer hover:bg-indigo-50 hover:underline">${g.c4Brd || '—'}</td>
+              <td class="py-3 px-3 mono text-right font-extrabold text-slate-900 bg-slate-50">${g.total}</td>
             </tr>
           `;
         }).join('');
 
         const totalRowHtml = `
           <tr class="bg-slate-900 text-white font-extrabold border-t-2 border-slate-700">
-            <td class="py-2.5 px-3 mono text-xs text-amber-300">TOTAL</td>
-            <td class="py-2.5 px-3 text-xs text-slate-300">${cachedGroupedRows.length} packet(s)</td>
-            <td class="py-2.5 px-2 mono text-right text-sky-300">${grand.c1 || '—'}</td>
-            <td class="py-2.5 px-2 mono text-right text-amber-300">${grand.c2 || '—'}</td>
-            <td class="py-2.5 px-2 mono text-right text-violet-300">${grand.c3 || '—'}</td>
-            <td class="py-2.5 px-2 mono text-right text-emerald-300">${grand.c4All || '—'}</td>
-            <td class="py-2.5 px-2 mono text-right text-indigo-300">${grand.c4Brd || '—'}</td>
-            <td class="py-2.5 px-3 mono text-right text-white bg-slate-800">${grand.total}</td>
+            <td class="py-3 px-3 mono text-xs text-amber-300">TOTAL</td>
+            <td class="py-3 px-3 text-xs text-slate-200">${groupedRows.length} packet(s)</td>
+            <td class="py-3 px-2 mono text-right text-sky-300">${grand.c1 || '—'}</td>
+            <td class="py-3 px-2 mono text-right text-amber-300">${grand.c2 || '—'}</td>
+            <td class="py-3 px-2 mono text-right text-violet-300">${grand.c3 || '—'}</td>
+            <td class="py-3 px-2 mono text-right text-emerald-300">${grand.c4All || '—'}</td>
+            <td class="py-3 px-2 mono text-right text-indigo-300">${grand.c4Brd || '—'}</td>
+            <td class="py-3 px-3 mono text-right text-white bg-slate-800">${grand.total}</td>
           </tr>
         `;
 
@@ -2672,12 +2645,12 @@
 
       rec.onerror = () => {
         stopPivotVoiceInput();
-        if (wasMainListening) restartTimer = setTimeout(() => startMic(), 200);
+        if (wasMainListening) setTimeout(() => startMic(), 200);
       };
 
       rec.onend = () => {
         stopPivotVoiceInput();
-        if (wasMainListening) restartTimer = setTimeout(() => startMic(), 200);
+        if (wasMainListening) setTimeout(() => startMic(), 200);
       };
 
       try {
@@ -2688,7 +2661,7 @@
     }
 
     function openPivotCellEdit(groupIndex, category, currentQty) {
-      const targetGroup = cachedGroupedRows[groupIndex];
+      const targetGroup = cachedGroupedRows[groupIndex] || getGroupedSubParcelRows()[groupIndex];
       if (!targetGroup) return;
 
       pivotEditContext = { mode: 'qty', group: targetGroup, category };
@@ -2709,7 +2682,7 @@
     }
 
     function openPivotMetaEdit(groupIndex) {
-      const targetGroup = cachedGroupedRows[groupIndex];
+      const targetGroup = cachedGroupedRows[groupIndex] || getGroupedSubParcelRows()[groupIndex];
       if (!targetGroup) return;
 
       pivotEditContext = { mode: 'meta', group: targetGroup };
@@ -2770,7 +2743,6 @@
           });
         }
 
-        saveStateToStorage();
         renderTables();
         showToast(newQty > 0 ? `Updated ${cat} to ${newQty}` : `Cleared ${cat}`, 'success');
       } else if (pivotEditContext.mode === 'meta') {
@@ -2792,8 +2764,6 @@
             r.inch44 = newInch;
           }
         });
-
-        saveStateToStorage();
 
         if (
           state.mainPkg === g.mainPkg &&
@@ -2824,7 +2794,6 @@
         r.polyester === g.polyester &&
         r.inch44 === g.inch44
       ));
-      saveStateToStorage();
       renderTables();
       closePivotEditModal();
       showToast(`Deleted Packet #${g.subPkg}`, 'info');
@@ -2834,13 +2803,10 @@
       if (state.logs.length === 0) return;
       state.logs = [];
       state.batchCounter = 0;
-      lastSingleTapBatchId = null;
-      saveStateToStorage();
       renderTables();
       showToast('All entries cleared', 'info');
     }
 
-    // Aggregates all raw log entries into 1 row per unique Sub-Parcel (Main # + Packet # + Poly + 44")
     function getGroupedSubParcelRows() {
       const map = new Map();
       state.logs.forEach(r => {
@@ -2870,13 +2836,12 @@
       return Array.from(map.values());
     }
 
-    // Export CSV File: 1 Row per Sub-Parcel with all 5 category counts across columns + Grand Total row
     function downloadCSV() {
       if (state.logs.length === 0) {
         showToast('No data to export yet', 'error');
         return;
       }
-      const groupedRows = cachedGroupedRows.length > 0 ? cachedGroupedRows : getGroupedSubParcelRows();
+      const groupedRows = getGroupedSubParcelRows();
       const headers = [
         'Main_Pkg_No',
         'Sub_Packet_No',
@@ -2938,13 +2903,12 @@
       showToast(`Exported ${groupedRows.length} sub-parcel row(s) + Category Totals to CSV!`, 'success');
     }
 
-    // Copy TSV rows (1 row per Sub-Parcel + Grand Total row) ready to paste directly into Google Sheets (Ctrl+V)
     function copyForGoogleSheets() {
       if (state.logs.length === 0) {
         showToast('No data to copy yet', 'error');
         return;
       }
-      const groupedRows = cachedGroupedRows.length > 0 ? cachedGroupedRows : getGroupedSubParcelRows();
+      const groupedRows = getGroupedSubParcelRows();
       const headers = [
         'Main Pkg #',
         'Sub-Packet #',
@@ -3012,14 +2976,12 @@
       const text = document.getElementById('toastText');
       text.textContent = msg;
 
-      banner.classList.remove('bg-rose-600', 'bg-emerald-600', 'bg-slate-900', 'text-white');
-      const statusBg =
-        type === 'error' ? 'bg-rose-600' :
-        type === 'success' ? 'bg-emerald-600' :
-        'bg-slate-900';
-      banner.classList.add(statusBg, 'text-white');
+      banner.classList.remove('bg-rose-600', 'bg-emerald-600', 'bg-slate-900', 'text-white', 'hidden');
+      banner.classList.add(
+        type === 'error' ? 'bg-rose-600' : type === 'success' ? 'bg-emerald-600' : 'bg-slate-900',
+        'text-white'
+      );
 
-      banner.classList.remove('hidden');
       clearTimeout(toastTimer);
       toastTimer = setTimeout(hideToast, 3200);
     }
@@ -3028,12 +2990,20 @@
       document.getElementById('toastBanner').classList.add('hidden');
     }
 
+    // Close any open modal cleanly with the Escape key
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closePackageModal();
+        closePivotEditModal();
+        closeTrainerModal();
+      }
+    });
+
     // Initialize on load
     window.addEventListener('DOMContentLoaded', () => {
       const hasSaved = loadStateFromStorage();
       if (!hasSaved) {
         seedSampleData();
-        saveStateToStorage();
       }
       const langSelect = document.getElementById('langSelect');
       if (langSelect && state.voiceLang) {
@@ -3045,7 +3015,6 @@
         icon.textContent = '🔇';
         label.textContent = 'Silent Flash';
       }
-      syncTapQtyBadge();
       updateCalibPromptUI();
       ensureCountFlashcardsBuilt();
       updateContextUI();
